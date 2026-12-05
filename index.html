@@ -404,6 +404,34 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
        en botones, sin bloquear el zoom con dos dedos.
      - En pantallas táctiles los campos usan 16px: con menos, iPhone acerca la
        pantalla sola cada vez que se toca un campo y no la regresa. */
+  /* Inventario: Importar / Exportar / + Agregar en la misma fila */
+  .inv-actions .pill-btn, .inv-actions .pill-btn-ghost{padding:12px 14px;}
+  @media (max-width:420px){
+    .inv-actions{gap:6px;}
+    .inv-actions .pill-btn, .inv-actions .pill-btn-ghost{padding:10px 11px; font-size:13.5px;}
+    #screen-inventario .row-head .label{font-size:19px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:8px;}
+  }
+  /* Vista previa de importación */
+  .imp-summary{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0 12px;}
+  .imp-summary div{background:var(--card-2); border-radius:12px; padding:10px; text-align:center;}
+  .imp-summary b{display:block; font-size:22px;}
+  .imp-summary span{font-size:12px; color:var(--text-dim);}
+  .imp-list{max-height:34vh; overflow:auto; background:var(--card-2); border-radius:12px; padding:4px 12px; margin-bottom:12px;}
+  .imp-row{display:flex; gap:8px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--divider); font-size:13.5px;}
+  .imp-row:last-child{border-bottom:none;}
+  .imp-row .tag{flex-shrink:0; font-size:11px; font-weight:700; padding:2px 7px; border-radius:8px; background:var(--card); color:var(--text-dim);}
+  .imp-row .tag.new{background:#1E4D2B; color:#8FE3A0;}
+  .imp-row .tag.upd{background:#1F3A5F; color:#9CC8FF;}
+  .imp-row .tag.err{background:#5A1E1E; color:#FF8A80;}
+  html[data-theme="light"] .imp-row .tag.new{background:#D7F5DD; color:#1E6B32;}
+  html[data-theme="light"] .imp-row .tag.upd{background:#DCEBFF; color:#1F4E8C;}
+  html[data-theme="light"] .imp-row .tag.err{background:#FFE1DE; color:#A3261B;}
+  .imp-row .sku{color:var(--text-dim); font-size:12px; flex-shrink:0;}
+  .imp-row .msg{color:var(--text-dim); font-size:12px;}
+  .imp-warn{font-size:12.5px; color:#FFD180; margin:0 0 12px;}
+  html[data-theme="light"] .imp-warn{color:#8A5A00;}
+  .imp-check{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; margin:4px 0 14px; cursor:pointer;}
+  .imp-check input{width:20px; height:20px; flex-shrink:0; margin-top:1px;}
   .update-banner{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:300;
     transform:translateX(-50%) translateY(160px); transition:transform .25s ease;
     background:#0A84FF; color:#fff; border:none; border-radius:999px; padding:12px 18px;
@@ -475,7 +503,11 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sticky-head">
         <div class="row-head">
           <span class="label" id="cat-label">Todos</span>
-          <button class="pill-btn admin-only" onclick="openAddItem()">+ Agregar</button>
+          <div class="row-head-actions inv-actions">
+            <button class="pill-btn-ghost admin-only" onclick="openImportItems()" title="Importar desde Excel o CSV">Importar</button>
+            <button class="pill-btn-ghost admin-only" onclick="exportInventoryXLSX()" title="Exportar a Excel">Exportar</button>
+            <button class="pill-btn admin-only" onclick="openAddItem()">+ Agregar</button>
+          </div>
         </div>
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -646,10 +678,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <label class="field"><span>Nombre</span><input id="f-name" placeholder="Ej. Filtro de aire 20x20"></label>
       <div class="field-row">
         <label class="field"><span>Categoría</span>
-          <select id="f-cat">
-            <option>Refacciones</option><option>Filtros</option><option>Lubricantes</option>
-            <option>Consumibles</option><option>Herramientas</option><option>EPP</option><option>Otro</option>
-          </select>
+          <select id="f-cat"></select>
         </label>
         <label class="field"><span>Unidad</span><input id="f-unit" placeholder="pza, lt, kg..."></label>
       </div>
@@ -903,6 +932,19 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <button class="btn btn-primary" onclick="exportChecklistsByMachinery('Chiller')">Chiller</button>
       <button class="btn btn-ghost" onclick="exportChecklistsByMachinery('Compresor')">Compresor</button>
       <button class="btn btn-ghost" onclick="exportChecklistsByMachinery('TUMA')">TUMA</button>
+    </div>
+  </div>
+
+  <!-- SHEET: Importar refacciones desde Excel / CSV -->
+  <div class="overlay" id="overlay-import-items">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>Importar refacciones</span><span class="close" onclick="closeOverlay('overlay-import-items')">✕</span></div>
+      <div class="sheet-sub">Sube un archivo de Excel (.xlsx) o CSV con el formato del catálogo de refacciones. Las refacciones nuevas se crean y las que ya existen (mismo SKU o mismo nombre) se actualizan.</div>
+      <input type="file" id="import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="onImportFileSelected(this)">
+      <button class="btn btn-primary" id="import-pick-btn" onclick="document.getElementById('import-file').click()">Elegir archivo</button>
+      <button class="btn btn-ghost" onclick="downloadInventoryTemplate()">Descargar plantilla</button>
+      <div id="import-preview"></div>
     </div>
   </div>
 
@@ -1402,7 +1444,38 @@ function renderInicio(){
    Depende de core.js. Autocontenido: nada más lo usa.
    ======================================================= */
 
-const CATS = ['Todos','Refacciones','Filtros','Lubricantes','Consumibles','Herramientas','EPP','Otro'];
+/* Categorías del catálogo de refacciones (con su código para el SKU) y los
+   5 sistemas (con su prefijo). Las categorías anteriores (Refacciones,
+   Herramientas, EPP) se conservan al final para los artículos que ya las
+   tienen, hasta que se reclasifiquen. */
+const ITEM_CATEGORIES = [
+  {name:'Mecánicas', code:'MEC'}, {name:'Eléctricas', code:'ELE'}, {name:'Filtros', code:'FIL'},
+  {name:'Lubricantes', code:'LUB'}, {name:'Químicos', code:'QUI'}, {name:'Plaguicidas', code:'PLA'},
+  {name:'Hidráulica', code:'HID'}, {name:'Tubería', code:'TUB'}, {name:'Sujeción', code:'SUJ'},
+  {name:'Consumibles', code:'CON'}, {name:'Otro', code:'OTR'}
+];
+const LEGACY_CATEGORIES = ['Refacciones','Herramientas','EPP'];
+const ITEM_SISTEMAS = [
+  {name:'HVAC', prefix:'HVAC'}, {name:'Pest Control', prefix:'PC'}, {name:'SCI', prefix:'SCI'},
+  {name:'Instalaciones', prefix:'INS'}, {name:'Ferretería', prefix:'FER'}
+];
+const CATS = ['Todos', ...ITEM_CATEGORIES.map(c=>c.name), ...LEGACY_CATEGORIES];
+// Íconos de las categorías nuevas (reutilizan los dibujos existentes).
+Object.assign(ITEM_ICONS, {
+  'Mecánicas': ITEM_ICONS['Refacciones'],
+  'Eléctricas': '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  'Químicos': '<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 001.3 2h11.4a1.5 1.5 0 001.3-2L14 9V3"/>',
+  'Plaguicidas': '<path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  'Hidráulica': ITEM_ICONS['Lubricantes'],
+  'Tubería': '<path d="M3 7h9a5 5 0 015 5v9"/><path d="M3 11h9a1 1 0 011 1v9"/>',
+  'Sujeción': '<circle cx="12" cy="6" r="3"/><path d="M12 9v12M9 13h6M9 17h6"/>'
+});
+(function fillItemCategorySelect(){
+  const sel = document.getElementById('f-cat');
+  if(!sel) return;
+  sel.innerHTML = ITEM_CATEGORIES.map(c=>`<option>${c.name}</option>`).join('') +
+    `<optgroup label="Anteriores">${LEGACY_CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</optgroup>`;
+})();
 let activeCat = 'Todos';
 function renderCatChips(){
   document.getElementById('cat-chips').innerHTML = CATS.map(c=>
@@ -1422,7 +1495,7 @@ function itemCardHTML(item){
     <div class="icon">${icon}</div>
     <div class="body">
       <div class="title">${escapeHtml(item.name)}${low ? '<span class="badge priority-media">BAJO</span>' : ''}</div>
-      <div class="desc">${escapeHtml(item.category)} · ${escapeHtml(item.qty)} ${escapeHtml(item.unit)} en stock · ${escapeHtml(item.sku||'sin SKU')}</div>
+      <div class="desc">${item.sistema?escapeHtml(item.sistema)+' · ':''}${escapeHtml(item.category)} · ${escapeHtml(item.qty)} ${escapeHtml(item.unit)} en stock · ${escapeHtml(item.sku||'sin SKU')}</div>
       ${stockBarHTML(item)}
     </div>
     ${CHEVRON}
@@ -1623,7 +1696,7 @@ function removeItemImage(ev){
 function openAddItem(){
   setText('item-form-title', 'Nuevo artículo');
   ['f-id','f-name','f-sku'].forEach(id=>setVal(id, ''));
-  setVal('f-cat', 'Refacciones');
+  setVal('f-cat', 'Mecánicas');
   setVal('f-unit', '');
   setVal('f-qty', 0);
   setVal('f-min', 1);
@@ -1744,6 +1817,368 @@ function editFromDetail(){
   const item = state.items.find(i=>i.id===id);
   closeOverlay('overlay-item-detail');
   if(item) openEditItem(item);
+}
+
+
+/* =======================================================
+   IMPORTAR / EXPORTAR INVENTARIO (Excel .xlsx o CSV)
+   - Exportar: un .xlsx con la pestaña "Refacciones" en el mismo formato
+     que el catálogo de Excel (se puede volver a importar tal cual) y la
+     pestaña "Movimientos" con el histórico completo.
+   - Importar: lee ese mismo formato. Crea las refacciones nuevas y
+     actualiza las que ya existen (mismo SKU o, si no trae SKU, mismo
+     nombre). Si una fila no trae SKU, la app lo genera:
+     prefijo del sistema - código de categoría - consecutivo.
+   La librería SheetJS (~900 KB) se descarga solo al usar estas opciones;
+   después el service worker la deja guardada en el celular.
+   ======================================================= */
+const XLSX_LIB_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let _xlsxLibPromise = null;
+function loadXLSXLib(){
+  if(typeof XLSX !== 'undefined') return Promise.resolve();
+  if(!_xlsxLibPromise){
+    _xlsxLibPromise = new Promise((resolve, reject)=>{
+      const s = document.createElement('script');
+      s.src = XLSX_LIB_URL;
+      s.onload = resolve;
+      s.onerror = ()=>{ _xlsxLibPromise = null; reject(new Error('No se pudo cargar el lector de Excel (revisa tu conexión)')); };
+      document.head.appendChild(s);
+    });
+  }
+  return _xlsxLibPromise;
+}
+
+// Columnas del catálogo, en el orden del Excel. `aliases` = nombres de
+// encabezado aceptados al importar (sin acentos, espacios ni signos).
+const INV_COLUMNS = [
+  {key:'sku',         header:'SKU',                  width:16, aliases:['sku','codigo','clave']},
+  {key:'name',        header:'Descripción',          width:38, aliases:['descripcion','nombre','articulo','refaccion']},
+  {key:'sistema',     header:'Sistema',              width:15, aliases:['sistema']},
+  {key:'category',    header:'Categoría',            width:15, aliases:['categoria']},
+  {key:'unit',        header:'Unidad',               width:10, aliases:['unidad','um']},
+  {key:'partNumber',  header:'No. de parte / Marca', width:24, aliases:['nodepartemarca','nodeparte','numerodeparte','numparte','marca']},
+  {key:'location',    header:'Ubicación',            width:12, aliases:['ubicacion','localizacion']},
+  {key:'qty',         header:'Stock actual',         width:11, aliases:['stockactual','stock','existencia','cantidad']},
+  {key:'min',         header:'Mínimo',               width:10, aliases:['minimo','stockminimo','min']},
+  {key:'reorder',     header:'Punto de reorden',     width:12, aliases:['puntodereorden','reorden']},
+  {key:'max',         header:'Máximo',               width:10, aliases:['maximo','stockmaximo','max']},
+  {key:'critical',    header:'Crítica',              width:9,  aliases:['critica','critico']},
+  {key:'estado',      header:'Estado',               width:13, aliases:['estado'], exportOnly:true},
+  {key:'aPedir',      header:'Cantidad a pedir',     width:12, aliases:['cantidadapedir'], exportOnly:true},
+  {key:'notes',       header:'Notas',                width:34, aliases:['notas','observaciones','comentarios']}
+];
+function normKey(v){
+  return String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function itemStockStatus(it){
+  const qty = Number(it.qty)||0, min = Number(it.min)||0;
+  const reorder = (it.reorder===undefined || it.reorder===null || it.reorder==='') ? min : Number(it.reorder)||0;
+  if(qty <= min) return 'Bajo mínimo';
+  if(qty <= reorder) return 'Pedir';
+  return 'OK';
+}
+function itemToRow(it){
+  const estado = itemStockStatus(it);
+  const max = Number(it.max)||0, qty = Number(it.qty)||0;
+  return {
+    sku: it.sku||'', name: it.name||'', sistema: it.sistema||'', category: it.category||'', unit: it.unit||'',
+    partNumber: it.partNumber||'', location: it.location||'', qty, min: Number(it.min)||0,
+    reorder: (it.reorder===undefined||it.reorder===null||it.reorder==='') ? '' : Number(it.reorder),
+    max, critical: it.critical ? 'Sí' : 'No', estado, aPedir: estado==='OK' ? 0 : Math.max(max-qty, 0),
+    notes: it.notes||''
+  };
+}
+function buildRefaccionesSheet(rows){
+  const aoa = [INV_COLUMNS.map(c=>c.header), ...rows.map(r=>INV_COLUMNS.map(c=>r[c.key]===undefined?'':r[c.key]))];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = INV_COLUMNS.map(c=>({wch:c.width}));
+  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:Math.max(aoa.length-1,1), c:INV_COLUMNS.length-1}})};
+  return ws;
+}
+function buildListasSheet(){
+  const n = Math.max(ITEM_SISTEMAS.length, ITEM_CATEGORIES.length);
+  const aoa = [['Sistema','Prefijo SKU','','Categoría','Código SKU','','Crítica']];
+  for(let i=0;i<n;i++){
+    const s = ITEM_SISTEMAS[i], c = ITEM_CATEGORIES[i];
+    aoa.push([s?s.name:'', s?s.prefix:'', '', c?c.name:'', c?c.code:'', '', i===0?'Sí':(i===1?'No':'')]);
+  }
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{wch:15},{wch:12},{wch:3},{wch:15},{wch:12},{wch:3},{wch:9}];
+  return ws;
+}
+
+async function exportInventoryXLSX(){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar el inventario'); return; }
+  toast('Preparando Excel...');
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  const sysOrder = n=>{ const i = ITEM_SISTEMAS.findIndex(s=>s.name===n); return i<0 ? 99 : i; };
+  const rows = state.items.slice()
+    .sort((a,b)=> sysOrder(a.sistema)-sysOrder(b.sistema) || lc(a.sku||'~').localeCompare(lc(b.sku||'~')) || lc(a.name).localeCompare(lc(b.name),'es'))
+    .map(itemToRow);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet(rows), 'Refacciones');
+  // Movimientos: histórico completo (en memoria solo están los recientes).
+  const allMoves = (db ? await fetchAllDocs(db.collection('moves')) : null) || state.moves;
+  const byId = new Map(state.items.map(i=>[i.id,i]));
+  const movAoa = [['Fecha','SKU','Descripción','Tipo','Cantidad','Usuario','Nota']];
+  allMoves.slice().sort((a,b)=>(b.date||0)-(a.date||0)).forEach(m=>{
+    const it = byId.get(m.itemId);
+    movAoa.push([m.date ? new Date(m.date) : '', it ? (it.sku||'') : '', it ? it.name : 'Artículo eliminado',
+      m.type==='in' ? 'Entrada' : 'Salida', Number(m.qty)||0, m.by||'', m.note||'']);
+  });
+  const wsMov = XLSX.utils.aoa_to_sheet(movAoa, {cellDates:true, dateNF:'dd/mm/yyyy hh:mm'});
+  wsMov['!cols'] = [{wch:17},{wch:16},{wch:34},{wch:9},{wch:9},{wch:16},{wch:34}];
+  XLSX.utils.book_append_sheet(wb, wsMov, 'Movimientos');
+  XLSX.utils.book_append_sheet(wb, buildListasSheet(), 'Listas');
+  XLSX.writeFile(wb, `Inventario PDM ${todayISO()}.xlsx`);
+  toast(`Inventario exportado: ${rows.length} refacciones`);
+}
+async function downloadInventoryTemplate(){
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  const example = {sku:'', name:'Filtro plisado 24x24x2 MERV 8', sistema:'HVAC', category:'Filtros', unit:'pza',
+    partNumber:'AAF PerfectPleat', location:'A1-N2', qty:36, min:12, reorder:20, max:48, critical:'No',
+    estado:'', aPedir:'', notes:'FILA DE EJEMPLO: bórrala o sobrescríbela (no se importa)'};
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet([example]), 'Refacciones');
+  XLSX.utils.book_append_sheet(wb, buildListasSheet(), 'Listas');
+  XLSX.writeFile(wb, 'Plantilla refacciones PDM.xlsx');
+}
+
+/* ---------- Importar ---------- */
+let pendingImport = null; // {plan:[...], errors:[...], warnings:[...], fileName}
+function openImportItems(){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede importar refacciones'); return; }
+  pendingImport = null;
+  document.getElementById('import-preview').innerHTML = '';
+  document.getElementById('import-pick-btn').textContent = 'Elegir archivo';
+  openOverlay('overlay-import-items');
+  loadXLSXLib().catch(()=>{}); // se adelanta la descarga mientras eligen el archivo
+}
+async function onImportFileSelected(input){
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  const box = document.getElementById('import-preview');
+  box.innerHTML = '<div class="sheet-sub" style="margin:14px 0 0;">Leyendo archivo...</div>';
+  try{
+    await loadXLSXLib();
+    const buf = await file.arrayBuffer();
+    const wb = /\.csv$/i.test(file.name) || /text\/csv/i.test(file.type)
+      ? XLSX.read(decodeCsvText(buf), {type:'string'})
+      : XLSX.read(buf, {type:'array'});
+    const sheetName = wb.SheetNames.find(n=>normKey(n)==='refacciones') || wb.SheetNames[0];
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {header:1, defval:null, raw:true, blankrows:false});
+    pendingImport = buildImportPlan(rows);
+    pendingImport.fileName = file.name;
+    renderImportPreview();
+  }catch(err){
+    console.error(err);
+    pendingImport = null;
+    box.innerHTML = `<div class="imp-warn" style="margin-top:14px;">No se pudo leer el archivo: ${escapeHtml(err.message||err)}</div>`;
+  }
+}
+/* Un CSV puede venir en UTF-8 (Google Sheets, "CSV UTF-8" de Excel) o en
+   Windows-1252 (el "CSV" normal de Excel en español). Leído como bytes
+   sueltos, "Descripción" llegaba como "DescripciÃ³n" y no se reconocía. */
+function decodeCsvText(buf){
+  let text;
+  try { text = new TextDecoder('utf-8', {fatal:true}).decode(buf); }
+  catch(_){ text = new TextDecoder('windows-1252').decode(buf); }
+  return text.replace(/^﻿/, '');
+}
+function importNumber(v){
+  if(v===null || v===undefined || v==='') return {empty:true};
+  if(typeof v === 'number') return {value:v};
+  const n = Number(String(v).replace(/,/g,'').trim());
+  return isNaN(n) ? {invalid:true} : {value:n};
+}
+function nextSkuFactory(){
+  // Mayor consecutivo usado por cada prefijo (ej. HVAC-FIL) en la app.
+  const maxBy = new Map();
+  const note = sku=>{
+    const m = /^([A-Z]+-[A-Z]+)-(\d+)$/.exec(String(sku||'').trim().toUpperCase());
+    if(m) maxBy.set(m[1], Math.max(maxBy.get(m[1])||0, Number(m[2])));
+  };
+  state.items.forEach(i=>note(i.sku));
+  return {
+    note,
+    next(sistema, category){
+      const s = ITEM_SISTEMAS.find(x=>x.name===sistema);
+      const c = ITEM_CATEGORIES.find(x=>x.name===category);
+      if(!s || !c) return '';
+      const base = s.prefix+'-'+c.code;
+      const n = (maxBy.get(base)||0) + 1;
+      maxBy.set(base, n);
+      return base+'-'+String(n).padStart(4,'0');
+    }
+  };
+}
+function buildImportPlan(rows){
+  const errors = [], warnings = [];
+  // Fila de encabezados: la primera (de las 10 primeras) que tenga "Descripción"/"Nombre".
+  let headerIdx = -1, colMap = {};
+  for(let r=0; r<Math.min(rows.length,10) && headerIdx<0; r++){
+    const map = {};
+    (rows[r]||[]).forEach((h,ci)=>{
+      const k = normKey(h);
+      const col = INV_COLUMNS.find(c=>c.aliases.includes(k));
+      if(col && map[col.key]===undefined) map[col.key] = ci;
+    });
+    if(map.name!==undefined){ headerIdx = r; colMap = map; }
+  }
+  if(headerIdx<0) throw new Error('No se encontró la columna "Descripción" (o "Nombre"). Usa la plantilla.');
+  const missing = ['sistema','category','qty'].filter(k=>colMap[k]===undefined).map(k=>INV_COLUMNS.find(c=>c.key===k).header);
+  if(missing.length) warnings.push('El archivo no trae las columnas: '+missing.join(', ')+'.');
+
+  const bySku = new Map(), byName = new Map();
+  state.items.forEach(i=>{ if(i.sku) bySku.set(normKey(i.sku), i); byName.set(lc(i.name).trim(), i); });
+  const sku = nextSkuFactory();
+  const seen = new Set();
+  const plan = [];
+  const cell = (row,key)=> colMap[key]===undefined ? null : row[colMap[key]];
+  const text = v => v===null||v===undefined ? '' : String(v).trim();
+
+  for(let r=headerIdx+1; r<rows.length; r++){
+    const row = rows[r] || [];
+    const line = r+1; // número de fila como en Excel
+    const name = text(cell(row,'name'));
+    if(!name) continue;
+    if(/fila de ejemplo/i.test(text(cell(row,'notes')))) continue;
+    const rowErrors = [], rowWarn = [];
+    const data = {name};
+
+    const sistemaRaw = text(cell(row,'sistema'));
+    if(sistemaRaw){
+      const s = ITEM_SISTEMAS.find(x=>normKey(x.name)===normKey(sistemaRaw));
+      if(s) data.sistema = s.name; else rowWarn.push(`sistema "${sistemaRaw}" no reconocido`);
+    }
+    const catRaw = text(cell(row,'category'));
+    if(catRaw){
+      const c = CATS.slice(1).find(x=>normKey(x)===normKey(catRaw));
+      if(c) data.category = c; else { data.category = 'Otro'; rowWarn.push(`categoría "${catRaw}" → Otro`); }
+    }
+    const unit = text(cell(row,'unit')); if(unit) data.unit = unit;
+    const part = text(cell(row,'partNumber')); if(part) data.partNumber = part;
+    const loc = text(cell(row,'location')); if(loc) data.location = loc;
+    const notes = text(cell(row,'notes')); if(notes) data.notes = notes;
+    const crit = normKey(cell(row,'critical'));
+    if(crit) data.critical = ['si','s','yes','y','true','x','1'].includes(crit);
+    for(const k of ['qty','min','reorder','max']){
+      const n = importNumber(cell(row,k));
+      if(n.invalid){ rowErrors.push(`${INV_COLUMNS.find(c=>c.key===k).header} no es un número`); continue; }
+      if(n.empty) continue;
+      if(n.value < 0){ rowErrors.push(`${INV_COLUMNS.find(c=>c.key===k).header} negativo`); continue; }
+      data[k] = n.value;
+    }
+
+    // ¿Existe ya? Primero por SKU, luego por nombre.
+    const skuRaw = text(cell(row,'sku')).toUpperCase();
+    let existing = (skuRaw && bySku.get(normKey(skuRaw))) || byName.get(lc(name)) || null;
+    const dupKey = skuRaw ? 'sku:'+normKey(skuRaw) : 'name:'+lc(name);
+    if(seen.has(dupKey)){ rowErrors.push('repetida en el archivo'); }
+    seen.add(dupKey);
+
+    if(skuRaw){ data.sku = skuRaw; sku.note(skuRaw); }
+    if(rowErrors.length){ errors.push({line, name, msg: rowErrors.join('; ')}); continue; }
+
+    const merged = {...(existing||{}), ...data};
+    if(!merged.unit) merged.unit = 'pza';
+    if(!merged.category) merged.category = 'Otro';
+    if(merged.min===undefined) merged.min = 0;
+    if(merged.max===undefined) merged.max = Math.max(Number(merged.qty)||0, Number(merged.min)||0, 1);
+    if(Number(merged.min) > Number(merged.max)) rowWarn.push('mínimo mayor que el máximo');
+
+    plan.push({line, existing, data, merged, warn: rowWarn});
+    if(rowWarn.length) warnings.push(`Fila ${line} (${name}): ${rowWarn.join('; ')}`);
+  }
+  // SKU para las filas que no traen y cuyo artículo tampoco tiene (después
+  // de leer todo el archivo, para no repetir consecutivos ya usados en él).
+  plan.forEach(p=>{
+    if(!p.merged.sku){
+      const s = sku.next(p.merged.sistema, p.merged.category);
+      if(s){ p.data.sku = s; p.merged.sku = s; p.skuGenerated = true; }
+    }
+  });
+  return {plan, errors, warnings};
+}
+function renderImportPreview(){
+  const box = document.getElementById('import-preview');
+  const {plan, errors, warnings, fileName} = pendingImport;
+  const nNew = plan.filter(p=>!p.existing).length, nUpd = plan.length - nNew;
+  const stockChanges = plan.filter(p=>p.existing && p.data.qty!==undefined && Number(p.data.qty)!==Number(p.existing.qty)).length;
+  const listRows = [
+    ...errors.map(e=>`<div class="imp-row"><span class="tag err">Error</span><span>Fila ${e.line}: ${escapeHtml(e.name)} <span class="msg">— ${escapeHtml(e.msg)}</span></span></div>`),
+    ...plan.slice(0,200).map(p=>`<div class="imp-row"><span class="tag ${p.existing?'upd':'new'}">${p.existing?'Actualiza':'Nueva'}</span>
+      <span class="sku">${escapeHtml(p.merged.sku||'sin SKU')}</span><span>${escapeHtml(p.merged.name)}${p.warn.length?` <span class="msg">— ${escapeHtml(p.warn.join('; '))}</span>`:''}</span></div>`)
+  ];
+  if(plan.length>200) listRows.push(`<div class="imp-row"><span class="msg">…y ${plan.length-200} más</span></div>`);
+  box.innerHTML = `
+    <div class="sheet-sub" style="margin:16px 0 0;">Archivo: <b>${escapeHtml(fileName)}</b></div>
+    <div class="imp-summary">
+      <div><b>${nNew}</b><span>Nuevas</span></div>
+      <div><b>${nUpd}</b><span>Se actualizan</span></div>
+      <div><b>${errors.length}</b><span>Con error (se omiten)</span></div>
+    </div>
+    ${warnings.length ? `<div class="imp-warn">${warnings.length} aviso${warnings.length>1?'s':''}: revisa la lista.</div>` : ''}
+    ${listRows.length ? `<div class="imp-list">${listRows.join('')}</div>` : ''}
+    ${stockChanges ? `<label class="imp-check"><input type="checkbox" id="import-update-stock">
+      <span>Actualizar también el stock de ${stockChanges} refacci${stockChanges>1?'ones':'ón'} que ya existe${stockChanges>1?'n':''}. Se registra como movimiento "Ajuste por importación".</span></label>` : ''}
+    ${plan.length ? `<button class="btn btn-primary" id="import-confirm-btn" onclick="confirmImportItems()">Importar ${plan.length} refacci${plan.length>1?'ones':'ón'}</button>` :
+      `<div class="imp-warn">No hay filas para importar.</div>`}`;
+  document.getElementById('import-pick-btn').textContent = 'Elegir otro archivo';
+}
+async function confirmImportItems(){
+  if(!pendingImport || !dbReady()) return;
+  const btn = document.getElementById('import-confirm-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Importando...'; }
+  const updateStock = !!(document.getElementById('import-update-stock')||{}).checked;
+  const by = currentSession.label || currentSession.user || '';
+  const ops = []; // [{ref, data, kind}]
+  let nNew = 0, nUpd = 0, nAdj = 0;
+  pendingImport.plan.forEach(p=>{
+    if(!p.existing){
+      const data = {...p.data};
+      data.unit = p.merged.unit; data.category = p.merged.category;
+      data.qty = Number(p.merged.qty)||0; data.min = Number(p.merged.min)||0;
+      data.max = Math.max(Number(p.merged.max)||1, 1);
+      data.importedAt = Date.now();
+      ops.push({kind:'set', ref: db.collection('items').doc(uid()), data});
+      nNew++;
+      return;
+    }
+    const data = {...p.data};
+    delete data.qty; // el stock de lo que ya existe solo cambia si se pidió
+    if(data.max!==undefined) data.max = Math.max(Number(data.max)||1, 1);
+    const ref = db.collection('items').doc(p.existing.id);
+    ops.push({kind:'merge', ref, data});
+    nUpd++;
+    if(updateStock && p.data.qty!==undefined){
+      const delta = Number(p.data.qty) - (Number(p.existing.qty)||0);
+      if(delta){
+        ops.push({kind:'merge', ref, data:{qty: firebase.firestore.FieldValue.increment(delta)}});
+        ops.push({kind:'set', ref: db.collection('moves').doc(), data:{itemId:p.existing.id, type: delta>0?'in':'out',
+          qty: Math.abs(delta), note:'Ajuste por importación', date:Date.now(), by}});
+        nAdj++;
+      }
+    }
+  });
+  try{
+    // Lotes de 400 escrituras (Firestore acepta máximo 500 por lote).
+    const commits = [];
+    for(let i=0;i<ops.length;i+=400){
+      const batch = db.batch();
+      ops.slice(i,i+400).forEach(o=> o.kind==='set' ? batch.set(o.ref, o.data) : batch.set(o.ref, o.data, {merge:true}));
+      commits.push(batch.commit());
+    }
+    closeOverlay('overlay-import-items');
+    toast(`Importadas: ${nNew} nuevas, ${nUpd} actualizadas${nAdj?`, ${nAdj} ajustes de stock`:''}`);
+    pendingImport = null;
+    // Sin red, Firestore guarda los lotes y los sube al reconectar.
+    Promise.all(commits).catch(err=>toast('Error al guardar la importación: '+err.message));
+  }catch(err){
+    toast('Error al importar: '+err.message);
+    if(btn){ btn.disabled = false; btn.textContent = 'Reintentar'; }
+  }
 }
 
 
