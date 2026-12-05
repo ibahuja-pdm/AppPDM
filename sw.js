@@ -1,16 +1,26 @@
 /* Service Worker de PDM · Mantenimiento
-   - La app (index.html, manifest, íconos) se abre desde caché si la red tarda
-     más de 3 s, así no se queda en blanco con datos móviles lentos.
+   - La app (index.html, manifest, íconos) se abre AL INSTANTE desde la copia
+     guardada en el celular. En segundo plano se descarga la versión del
+     servidor; si cambió, se guarda y la página muestra el aviso "Hay una
+     versión nueva · Toca para actualizar". Antes se esperaba a la red hasta
+     3 s en cada apertura, que con datos móviles se sentía en todas.
+   - Solo la primerísima vez (sin copia guardada) se usa la red, con el
+     mismo respaldo de 3 s.
    - Las librerías de Firebase / QR (CDN) se guardan en caché la primera vez y
      después se sirven al instante: ya no se descargan en cada apertura.
    - Firestore, Monday.com y Open-Meteo NO se tocan (van directo a la red).
-   Cambia CACHE_VERSION cada vez que subas cambios para forzar la actualización. */
+   ¿Cuándo cambiar CACHE_VERSION?
+   - Cambios solo en index.html: NO hace falta. La copia guardada se
+     actualiza sola y el usuario ve el aviso para recargar.
+   - Cambios en este sw.js, en los íconos, o al cambiar la versión de una
+     librería de CDN: SÍ, súbela (pdm-v4 → pdm-v5...). Así se borran las
+     cachés viejas y no se acumulan versiones en el celular. */
 
-const CACHE_VERSION = 'pdm-v2';
+const CACHE_VERSION = 'pdm-v4';
 const APP_CACHE = CACHE_VERSION + '-app';
 const CDN_CACHE = CACHE_VERSION + '-cdn';
 
-const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
+const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
 const CDN_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com'];
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -46,11 +56,41 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    event.respondWith(networkWithTimeout(req, './index.html'));
+    // Toda navegación (/, /index.html, /#nueva-ot...) usa la misma copia.
+    const cachedShell = caches.match('./index.html');
+    event.respondWith(cachedShell.then((c) => c || networkWithTimeout(req, './index.html')));
+    event.waitUntil(cachedShell.then((c) => c ? refreshShell(req) : null));
     return;
   }
-  event.respondWith(networkWithTimeout(req));
+  // manifest, íconos: copia guardada al instante y se actualiza en segundo plano.
+  const cachedAsset = caches.match(req, { ignoreSearch: true });
+  event.respondWith(cachedAsset.then((c) => c || networkWithTimeout(req)));
+  event.waitUntil(cachedAsset.then((c) => c ? refreshAsset(req) : null));
 });
+
+/* Baja la versión del servidor (sin usar la caché HTTP del navegador, para
+   no recibir una copia vieja de GitHub Pages) y, si es distinta de la que se
+   acaba de mostrar, la guarda y avisa a la página. */
+async function refreshShell(req) {
+  try {
+    const res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+    if (!res || !res.ok) return;
+    // Se vuelve a leer de la caché: la copia de respondWith ya se entregó.
+    const cached = await caches.match('./index.html');
+    const [fresh, old] = await Promise.all([res.clone().text(), cached ? cached.text() : '']);
+    if (fresh === old) return;
+    const cache = await caches.open(APP_CACHE);
+    await cache.put('./index.html', res);
+    const wins = await self.clients.matchAll({ type: 'window' });
+    wins.forEach((w) => w.postMessage({ type: 'APP_UPDATED' }));
+  } catch (_) { /* sin red: se queda la copia guardada */ }
+}
+async function refreshAsset(req) {
+  try {
+    const res = await fetch(req, { cache: 'no-cache' });
+    if (res && res.ok) (await caches.open(APP_CACHE)).put(req, res);
+  } catch (_) {}
+}
 
 async function cacheFirst(req, cacheName) {
   const cached = await caches.match(req);

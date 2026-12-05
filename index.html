@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PDM · Mantenimiento</title>
 
 <!-- PWA -->
@@ -17,8 +17,12 @@
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<!-- defer: Firebase se descarga en paralelo sin bloquear el dibujo de la
+     pantalla. Antes la app se quedaba en negro hasta bajar ~400 KB por datos
+     móviles. Se inicializa en bootFirebase() (DOMContentLoaded). Storage ni
+     siquiera se carga al abrir: solo al subir una foto (ensureStorage). -->
+<script defer src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <style>
   :root{
     --app-vh: 1vh;
@@ -394,11 +398,29 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   .dash-spinner{width:32px; height:32px; border:3px solid var(--divider); border-top-color:var(--text);
     border-radius:50%; animation:dashSpin .8s linear infinite;}
   @keyframes dashSpin{to{transform:rotate(360deg);}}
+
+  /* Zoom permitido (pellizcar para leer números pequeños en campo).
+     - touch-action:manipulation quita el zoom por doble toque (y su retraso)
+       en botones, sin bloquear el zoom con dos dedos.
+     - En pantallas táctiles los campos usan 16px: con menos, iPhone acerca la
+       pantalla sola cada vez que se toca un campo y no la regresa. */
+  .update-banner{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:300;
+    transform:translateX(-50%) translateY(160px); transition:transform .25s ease;
+    background:#0A84FF; color:#fff; border:none; border-radius:999px; padding:12px 18px;
+    font:600 14px/1.2 inherit; font-family:inherit; box-shadow:0 6px 20px rgba(0,0,0,.35); cursor:pointer; white-space:nowrap;}
+  .update-banner.show{transform:translateX(-50%) translateY(0);}
+  html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;}
+  @media (pointer:coarse){
+    input, select, textarea,
+    .field input, .field select, .field textarea,
+    .searchbar input, .cl-select, .cl-textarea, .cl-value-input{font-size:16px;}
+  }
 </style>
 </head>
 <body>
 
 <div class="net-banner" id="net-banner" role="status">Sin conexión · se sincroniza al volver</div>
+<button class="update-banner" id="update-banner" type="button" onclick="location.reload()">Hay una versión nueva · Toca para actualizar</button>
 
 <!-- PANTALLA DE INICIO DE SESIÓN -->
 <div id="login-screen">
@@ -1025,25 +1047,74 @@ const firebaseConfig = {
 let currentSession = null;
 
 let db = null;
-try {
-  firebase.initializeApp(firebaseConfig);
-  db = firebase.firestore();
-  db.enablePersistence({synchronizeTabs:true}).catch(err=>{
-    console.warn('Persistencia offline no disponible:', err.code);
-  });
-} catch(err){
-  console.error('No se pudo inicializar Firebase:', err);
+let storage = null;
+
+/* Arranque de Firebase. Sus scripts tienen `defer`, así que terminan de
+   bajar DESPUÉS de que esta página ya se dibujó. Todo lo que necesita `db`
+   antes de eso se encola con whenFirebaseReady() y corre al terminar. */
+let firebaseReady = false;
+const _firebaseQueue = [];
+function whenFirebaseReady(cb){ if(firebaseReady) cb(); else _firebaseQueue.push(cb); }
+function bootFirebase(){
+  if(firebaseReady) return;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    db.enablePersistence({synchronizeTabs:true}).catch(err=>{
+      console.warn('Persistencia offline no disponible:', err.code);
+    });
+  } catch(err){
+    // Sin red y sin copia en caché del CDN: la app abre, pero sin base de datos.
+    console.error('No se pudo inicializar Firebase:', err);
+  }
+  firebaseReady = true;
+  _firebaseQueue.splice(0).forEach(cb=>{ try{ cb(); }catch(e){ console.error(e); } });
 }
+document.addEventListener('DOMContentLoaded', bootFirebase);
+
+/* Storage es opcional y pesado: se descarga solo la primera vez que se sube
+   o borra una foto. Si el bucket no está habilitado o no hay red, regresa
+   null y las fotos van a la colección 'item_images' (ver inventario.js). */
+let _storagePromise = null;
+function ensureStorage(){
+  if(storage) return Promise.resolve(storage);
+  if(!_storagePromise){
+    _storagePromise = new Promise((resolve)=>{
+      if(typeof firebase==='undefined' || !db) return resolve(null);
+      if(firebase.storage){ try{ storage = firebase.storage(); }catch(_){ } return resolve(storage); }
+      const s = document.createElement('script');
+      s.src = 'https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js';
+      s.onload = ()=>{ try{ storage = firebase.storage(); }catch(err){ console.warn('Firebase Storage no disponible:', err); } resolve(storage); };
+      s.onerror = ()=>resolve(null);
+      document.head.appendChild(s);
+    }).then(st=>{ if(!st) _storagePromise = null; return st; }); // reintentar la próxima vez
+  }
+  return _storagePromise;
+}
+
+// Límites de lo que se mantiene sincronizado en vivo. Lo más viejo no se
+// pierde: sigue en Firestore y se consulta completo al exportar CSV o al
+// abrir el historial de un equipo.
+const SYNC_DAYS = 90;          // OTs cerradas y checklists de los últimos N días
+const MOVES_LIMIT = 300;       // últimos N movimientos de inventario
+function syncCutoff(){ return Date.now() - SYNC_DAYS*24*60*60*1000; }
 
 let state = { items: [], equipos: [], ots: [], moves: [], checklists: [], users: [] };
 
 function dbReady(){
-  if(!db){ toast('Sin conexión a la base de datos. Revisa tu configuración de Firebase.'); return false; }
+  if(!db){
+    toast(firebaseReady ? 'Sin conexión a la base de datos. Revisa tu configuración de Firebase.'
+                        : 'Conectando con la base de datos, intenta de nuevo en un momento');
+    return false;
+  }
   return true;
 }
 
 let firestoreSyncStarted = false;
 function startFirestoreSync(){
+  // Sesión restaurada antes de que Firebase terminara de cargar: la app se
+  // muestra al instante y la sincronización arranca en cuanto esté lista.
+  if(!firebaseReady){ whenFirebaseReady(startFirestoreSync); return; }
   if(!db){ console.warn('Firestore no disponible: revisa firebaseConfig y tu conexión.'); return; }
   if(firestoreSyncStarted) return;
   firestoreSyncStarted = true;
@@ -1058,28 +1129,36 @@ function startFirestoreSync(){
   db.collection('items').onSnapshot(snap=>{
     state.items = snap.docs.map(d=>({...d.data(), id:d.id}));
     renderInicio(); renderInventario();
+    migrateLegacyItemImages();
   }, err=>syncError('items', err));
   db.collection('equipos').onSnapshot(snap=>{
     state.equipos = snap.docs.map(d=>({...d.data(), id:d.id}));
     renderEquipos();
   }, err=>syncError('equipos', err));
-  db.collection('ots').onSnapshot(snap=>{
-    state.ots = snap.docs.map(d=>({...d.data(), id:d.id}));
+  // OTs: antes se descargaba la colección completa (años de OTs cerradas).
+  // Ahora: TODAS las abiertas/en proceso (sin importar su antigüedad) +
+  // todas las creadas en los últimos SYNC_DAYS días. Son dos consultas de un
+  // solo campo cada una, así que no requieren índices compuestos.
+  const cutoff = syncCutoff();
+  const otsOpen = new Map(), otsRecent = new Map();
+  const mergeOTs = ()=>{
+    const all = new Map(otsRecent);
+    otsOpen.forEach((v,k)=>all.set(k,v));
+    state.ots = Array.from(all.values());
     renderInicio(); renderOTs(); renderEquipos();
+  };
+  const fillMap = (map, snap)=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id, {...d.data(), id:d.id})); };
+  db.collection('ots').where('status','in',['Abierta','Proceso']).onSnapshot(snap=>{
+    fillMap(otsOpen, snap); mergeOTs();
   }, err=>syncError('ots', err));
-  db.collection('checklists').onSnapshot(snap=>{
-    state.checklists = snap.docs.map(d=>({...d.data(), id:d.id}));
-    // Checklists guardados antes de que existiera el campo `invert` no lo traen
-    // en Firestore. Se repara en memoria por etiqueta para que el color de los
-    // botones SI/NO y el conteo de "fallas" sean correctos también en registros
-    // viejos, sin tener que volver a abrir y guardar cada uno.
-    state.checklists.forEach(o=>{
-      if(!Array.isArray(o.checklist)) return;
-      o.checklist.forEach(it=>{ if(INVERT_LABELS.includes(it.label)) it.invert = true; });
-    });
+  db.collection('ots').where('created','>=',cutoff).onSnapshot(snap=>{
+    fillMap(otsRecent, snap); mergeOTs();
+  }, err=>syncError('ots', err));
+  db.collection('checklists').where('created','>=',cutoff).onSnapshot(snap=>{
+    state.checklists = snap.docs.map(d=>repairChecklist({...d.data(), id:d.id}));
     renderChecklistLog();
   }, err=>syncError('checklists', err));
-  db.collection('moves').onSnapshot(snap=>{
+  db.collection('moves').orderBy('date','desc').limit(MOVES_LIMIT).onSnapshot(snap=>{
     state.moves = snap.docs.map(d=>({...d.data(), id:d.id}));
     renderInventario();
   }, err=>syncError('moves', err));
@@ -1088,6 +1167,31 @@ function startFirestoreSync(){
     state.users = snap.docs.map(d=>({...d.data(), id:d.id}));
     if(document.getElementById('overlay-users').classList.contains('open')) renderUsersList();
   }, err=>syncError('usuarios', err));
+}
+
+// Checklists guardados antes de que existiera el campo `invert` no lo traen
+// en Firestore. Se repara en memoria por etiqueta para que el color de los
+// botones SI/NO y el conteo de "fallas" sean correctos también en registros
+// viejos, sin tener que volver a abrir y guardar cada uno.
+function repairChecklist(o){
+  if(Array.isArray(o.checklist)){
+    o.checklist.forEach(it=>{ if(INVERT_LABELS.includes(it.label)) it.invert = true; });
+  }
+  return o;
+}
+
+/* Consulta completa (una sola vez, sin quedarse escuchando) de una colección.
+   La usan los exportes CSV y el historial de equipo, que sí necesitan todo
+   el histórico y no solo lo que se sincroniza en vivo. Si falla (sin red y
+   sin caché), regresa null para que quien llama use lo que hay en memoria. */
+async function fetchAllDocs(query){
+  try{
+    const snap = await query.get();
+    return snap.docs.map(d=>({...d.data(), id:d.id}));
+  }catch(err){
+    console.warn('Consulta completa falló, se usan los datos en memoria:', err);
+    return null;
+  }
 }
 
 function buildChecklist(type){
@@ -1308,8 +1412,9 @@ function setCat(c){ activeCat=c; renderCatChips(); renderInventario(); }
 
 function itemCardHTML(item){
   const low = item.qty <= item.min;
-  const icon = item.image
-    ? `<img src="${item.image}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`
+  const src = itemImageSrc(item);
+  const icon = src
+    ? `<img src="${escapeHtml(src)}" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`
     : svgIcon(ITEM_ICONS[item.category]||ITEM_ICONS.Otro);
   return `<div class="card" onclick="openItemDetail('${item.id}')">
     <div class="icon">${icon}</div>
@@ -1356,8 +1461,124 @@ function movesHTML(moves){
   }).join('');
 }
 
+/* =========== Fotos de artículos ===========
+   Antes la foto (dataURL base64 de ~40-80 KB) vivía DENTRO del documento del
+   artículo: cada cambio en cualquier artículo volvía a bajar todas las fotos
+   por onSnapshot. Ahora el documento solo guarda una referencia:
+     - imageUrl / imagePath → foto en Firebase Storage (lo normal). El
+       navegador la descarga una vez y la guarda en su caché HTTP.
+     - hasImage + imageVersion → respaldo si Storage no está habilitado o no
+       hay red al guardar: la foto va a la colección aparte 'item_images/{id}'
+       y se lee una sola vez por artículo, solo cuando se necesita mostrar.
+     - image → formato viejo (base64 dentro del artículo). Se sigue mostrando y
+       se migra solo al iniciar sesión un admin (migrateLegacyItemImages). */
+const ITEM_IMAGES_COL = 'item_images';
+const itemImageCache = new Map();   // `${id}:${version}` -> dataURL | null
+const itemImageLoading = new Set();
+let _imgRerenderQueued = false;
+function itemImageSrc(item){
+  if(!item) return null;
+  if(item.imageUrl) return item.imageUrl;
+  if(item.image) return item.image; // formato viejo, aún sin migrar
+  if(item.hasImage){
+    const key = item.id+':'+(item.imageVersion||0);
+    if(itemImageCache.has(key)) return itemImageCache.get(key);
+    loadFallbackItemImage(item.id, key);
+  }
+  return null;
+}
+function loadFallbackItemImage(id, key){
+  if(!db || itemImageLoading.has(key)) return;
+  itemImageLoading.add(key);
+  db.collection(ITEM_IMAGES_COL).doc(id).get().then(doc=>{
+    itemImageCache.set(key, doc.exists ? (doc.data().data || null) : null);
+    // Varias fotos llegan casi juntas: se repinta una sola vez por cuadro.
+    if(!_imgRerenderQueued){
+      _imgRerenderQueued = true;
+      requestAnimationFrame(()=>{ _imgRerenderQueued = false; renderInicio(); renderInventario(); });
+    }
+  }).catch(err=>console.warn('No se pudo cargar la foto de', id, err))
+    .finally(()=>itemImageLoading.delete(key));
+}
+function dataUrlToBlob(dataUrl){
+  const [meta, b64] = dataUrl.split(',');
+  const mime = (meta.match(/data:([^;]+)/)||[])[1] || 'image/jpeg';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type:mime});
+}
+function withTimeout(promise, ms, label){
+  return Promise.race([promise, new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+': tiempo agotado')), ms))]);
+}
+/* Guarda la foto de un artículo y regresa los campos que hay que escribir en
+   su documento. Intenta Storage; si falla, usa la colección de respaldo.
+   Nunca rechaza: en el peor caso la foto queda en 'item_images'. */
+async function storeItemImage(itemId, dataUrl, oldPath){
+  const FV = firebase.firestore.FieldValue;
+  if(navigator.onLine !== false) await ensureStorage();
+  if(storage && navigator.onLine !== false){
+    try{
+      // Nombre único por versión: así la caché del navegador nunca muestra
+      // una foto vieja después de cambiarla.
+      const path = `items/${itemId}/${Date.now()}.jpg`;
+      const ref = storage.ref(path);
+      await withTimeout(ref.put(dataUrlToBlob(dataUrl), {contentType:'image/jpeg', cacheControl:'public,max-age=31536000'}), 30000, 'Subida de foto');
+      const url = await ref.getDownloadURL();
+      if(oldPath && oldPath !== path) deleteStoragePath(oldPath);
+      db.collection(ITEM_IMAGES_COL).doc(itemId).delete().catch(()=>{});
+      return {imageUrl:url, imagePath:path, image:FV.delete(), hasImage:FV.delete(), imageVersion:FV.delete()};
+    }catch(err){
+      console.warn('Storage no disponible, se usa la colección de respaldo:', err);
+    }
+  }
+  // Sin await: sin red, Firestore deja la escritura en cola y la promesa no
+  // se resuelve hasta reconectar. Así el artículo se actualiza de inmediato.
+  db.collection(ITEM_IMAGES_COL).doc(itemId).set({data:dataUrl, updated:Date.now()})
+    .catch(err=>toast('No se pudo guardar la foto: '+err.message));
+  if(oldPath) deleteStoragePath(oldPath);
+  return {hasImage:true, imageVersion:Date.now(), image:FV.delete(), imageUrl:FV.delete(), imagePath:FV.delete()};
+}
+function deleteStoragePath(path){
+  if(!path) return;
+  ensureStorage().then(st=>{
+    if(!st) return;
+    st.ref(path).delete().catch(err=>console.warn('No se pudo borrar la foto anterior:', path, err.code||err));
+  });
+}
+function clearItemImageFields(item){
+  const FV = firebase.firestore.FieldValue;
+  if(item && item.imagePath) deleteStoragePath(item.imagePath);
+  if(item && item.hasImage) db.collection(ITEM_IMAGES_COL).doc(item.id).delete().catch(()=>{});
+  return {image:FV.delete(), imageUrl:FV.delete(), imagePath:FV.delete(), hasImage:FV.delete(), imageVersion:FV.delete()};
+}
+/* Migración única de fotos viejas (base64 dentro del artículo). La hace
+   solo un admin, en segundo plano y de una en una, al iniciar sesión. Al
+   terminar, los documentos de 'items' ya no traen la foto adentro y la
+   sincronización se vuelve ligera para todos los dispositivos. */
+let _imageMigrationStarted = false;
+async function migrateLegacyItemImages(){
+  if(_imageMigrationStarted || !db || !currentSession || currentSession.role!=='admin') return;
+  if(navigator.onLine === false) return;
+  const pending = state.items.filter(i=>typeof i.image==='string' && i.image.startsWith('data:'));
+  if(pending.length===0) return;
+  _imageMigrationStarted = true;
+  let ok = 0;
+  for(const item of pending){
+    try{
+      const fields = await storeItemImage(item.id, item.image, item.imagePath);
+      await withTimeout(db.collection('items').doc(item.id).update(fields), 30000, 'Migración');
+      ok++;
+    }catch(err){
+      console.warn('No se pudo migrar la foto de', item.name, err);
+    }
+  }
+  if(ok) toast(`Fotos optimizadas: ${ok} de ${pending.length}`);
+}
+
 /* Formulario: agregar / editar artículo */
-let pendingItemImage = null; // dataURL comprimido, o null si no hay foto
+let pendingItemImage = null;      // dataURL nuevo, URL/dataURL actual, o null si no hay foto
+let pendingItemImageChanged = false;
 function setImagePreview(dataUrl){
   const img = document.getElementById('f-img-preview');
   const ph = document.getElementById('f-img-placeholder');
@@ -1383,6 +1604,7 @@ function onItemImageSelected(input){
       const w = src.width*scale, h = src.height*scale;
       ctx.drawImage(src, (SIZE-w)/2, (SIZE-h)/2, w, h);
       pendingItemImage = canvas.toDataURL('image/jpeg', 0.75);
+      pendingItemImageChanged = true;
       setImagePreview(pendingItemImage);
     };
     src.src = e.target.result;
@@ -1393,6 +1615,7 @@ function onItemImageSelected(input){
 function removeItemImage(ev){
   ev.stopPropagation();
   pendingItemImage = null;
+  pendingItemImageChanged = true;
   setImagePreview(null);
 }
 function openAddItem(){
@@ -1404,6 +1627,7 @@ function openAddItem(){
   setVal('f-min', 1);
   setVal('f-max', 10);
   pendingItemImage = null;
+  pendingItemImageChanged = false;
   setImagePreview(null);
   openOverlay('overlay-item');
 }
@@ -1417,7 +1641,8 @@ function openEditItem(item){
   setVal('f-qty', item.qty);
   setVal('f-min', item.min);
   setVal('f-max', item.max);
-  pendingItemImage = item.image || null;
+  pendingItemImage = itemImageSrc(item);
+  pendingItemImageChanged = false;
   setImagePreview(pendingItemImage);
   openOverlay('overlay-item');
 }
@@ -1429,6 +1654,7 @@ function saveItem(){
   if(Number(val('f-qty')) < 0){ toast('El stock actual no puede ser negativo'); return; }
   if(fMin > fMax){ toast('El stock mínimo no puede ser mayor que el máximo'); return; }
   const id = val('f-id') || uid();
+  const existing = state.items.find(i=>i.id===id) || null;
   const data = {
     name,
     category: val('f-cat'),
@@ -1437,12 +1663,27 @@ function saveItem(){
     qty: Number(val('f-qty'))||0,
     min: Number(val('f-min'))||0,
     max: Math.max(Number(val('f-max'))||1, 1),
-    image: pendingItemImage,
   };
-  db.collection('items').doc(id).set(data)
+  const newImage = pendingItemImageChanged ? pendingItemImage : undefined;
+  closeOverlay('overlay-item');
+  const ref = db.collection('items').doc(id);
+  // merge:true para no borrar los campos de la foto cuando no cambió.
+  ref.set(data, {merge:true})
     .then(()=>toast('Artículo guardado'))
     .catch(err=>toast('Error al guardar: '+err.message));
-  closeOverlay('overlay-item');
+  if(newImage === undefined) return;            // la foto no cambió
+  if(newImage === null){                        // se quitó la foto
+    ref.set(clearItemImageFields(existing), {merge:true}).catch(err=>toast('Error al quitar la foto: '+err.message));
+    return;
+  }
+  toast('Subiendo foto...');
+  storeItemImage(id, newImage, existing && existing.imagePath)
+    .then(fields=>{
+      // set+merge (no update): si el artículo es nuevo y su primer set aún no
+      // llega al servidor, update() fallaría con "documento no existe".
+      ref.set(fields, {merge:true}).catch(err=>toast('No se pudo guardar la foto: '+err.message));
+      toast('Foto guardada');
+    });
 }
 
 /* Detalle de artículo / movimiento de stock */
@@ -1461,7 +1702,8 @@ function openItemDetail(id){
   setText('detail-num', 'Disponible: ' + item.qty);
   setText('detail-meta', `${item.category} · ${item.sku||'sin SKU'}`);
   const img = document.getElementById('detail-img');
-  if(item.image){ img.src = item.image; img.style.display='block'; }
+  const imgSrc = itemImageSrc(item);
+  if(imgSrc){ img.src = imgSrc; img.style.display='block'; }
   else { img.removeAttribute('src'); img.style.display='none'; }
   selectMoveType('out');
   setVal('move-qty', 1);
@@ -1578,11 +1820,24 @@ function openEqDetail(id){
   setText('eqd-tag', e.tag);
   setText('eqd-meta', `${e.name||'—'} · ${e.loc||'—'} · Tipo ${e.type||'—'}`);
   const tag = lc(e.tag).trim();
-  const hist = state.ots.filter(o=>o.equipoId && lc(o.equipoId).trim()===tag).sort((a,b)=>(b.created||0)-(a.created||0));
-  document.getElementById('eqd-ot-history').innerHTML = hist.length===0
-    ? `<div class="empty"><div class="t">Sin historial</div>Este equipo aún no tiene órdenes de trabajo</div>`
-    : hist.map(otCardHTML).join('');
+  const paint = (list)=>{
+    const hist = list.filter(o=>o.equipoId && lc(o.equipoId).trim()===tag).sort((a,b)=>(b.created||0)-(a.created||0));
+    document.getElementById('eqd-ot-history').innerHTML = hist.length===0
+      ? `<div class="empty"><div class="t">Sin historial</div>Este equipo aún no tiene órdenes de trabajo</div>`
+      : hist.map(otCardHTML).join('');
+  };
+  paint(state.ots); // al instante con lo sincronizado (últimos SYNC_DAYS días + abiertas)
   openOverlay('overlay-eq-detail');
+  // Luego se completa con las OTs más viejas de este equipo, consultadas solo
+  // para él (no se descarga toda la colección).
+  if(!db || !e.tag) return;
+  const tagVariants = Array.from(new Set([e.tag, e.tag.trim(), e.tag.trim().toUpperCase(), e.tag.trim().toLowerCase()])).slice(0,10);
+  fetchAllDocs(db.collection('ots').where('equipoId','in',tagVariants)).then(older=>{
+    if(!older || currentEqDetailId!==id) return;
+    const merged = new Map(older.map(o=>[o.id,o]));
+    state.ots.forEach(o=>merged.set(o.id,o));
+    paint(Array.from(merged.values()));
+  });
 }
 function editEquipoFromDetail(){
   const e = equipoById(currentEqDetailId);
@@ -1825,7 +2080,8 @@ function closeOT(){
   // explícita para evitar cierres accidentales (p. ej. un toque de más en el celular).
   openConfirm(
     'Cerrar orden de trabajo',
-    '',
+    `Se cerrará la OT "${o.title||'Sin título'}" y quedarás registrado como el técnico que la cerró (${currentSession.label}). `+
+    'Una vez cerrada ya no se puede reabrir ni editar la descripción, causa, horas ni notas.',
     'Cerrar OT',
     ()=>doCloseOT(o, fields.data)
   );
@@ -2178,25 +2434,39 @@ function downloadCSV(filename, rows){
 // La foto del artículo es un dataURL de decenas de KB: metida en el CSV lo
 // hacía pesadísimo e ilegible en Excel. Se exporta solo si tiene foto o no.
 function itemsForExport(){
-  return state.items.map(({image, ...rest})=>({...rest, foto: image ? 'sí' : 'no'}));
+  return state.items.map(({image, imagePath, hasImage, imageVersion, ...rest})=>
+    ({...rest, foto: (rest.imageUrl || image || hasImage) ? 'sí' : 'no'}));
 }
-function exportData(){
+// En memoria solo están los últimos SYNC_DAYS días de OTs/checklists y los
+// últimos MOVES_LIMIT movimientos; el respaldo CSV consulta todo el histórico.
+async function exportData(){
+  if(!db){ toast('Sin conexión a la base de datos'); return; }
+  toast('Preparando respaldo...');
+  const [ots, checklists, moves] = await Promise.all([
+    fetchAllDocs(db.collection('ots')),
+    fetchAllDocs(db.collection('checklists')),
+    fetchAllDocs(db.collection('moves'))
+  ]);
+  const partial = !ots || !checklists || !moves;
   const datasets = [
     {name:'inventario', rows:itemsForExport()},
     {name:'equipos', rows:state.equipos},
-    {name:'ots', rows:state.ots},
-    {name:'checklists', rows:state.checklists},
-    {name:'movimientos', rows:state.moves}
+    {name:'ots', rows:ots || state.ots},
+    {name:'checklists', rows:checklists || state.checklists},
+    {name:'movimientos', rows:moves || state.moves}
   ];
+  if(partial) toast('Sin conexión: el respaldo solo incluye lo sincronizado recientemente');
   // Pequeño retraso entre cada descarga para que el navegador no bloquee
   // las descargas múltiples como si fueran pop-ups.
   datasets.forEach((d, i)=> setTimeout(()=>downloadCSV(`pdm-${d.name}.csv`, d.rows), i*300));
-  toast('Respaldo CSV descargado');
+  if(!partial) toast('Respaldo CSV descargado');
 }
-function exportOTs(){
-  if(state.ots.length===0){ toast('No hay OTs para exportar'); return; }
-  downloadCSV('pdm-ots.csv', state.ots);
-  toast('OTs exportadas');
+async function exportOTs(){
+  const all = db ? await fetchAllDocs(db.collection('ots')) : null;
+  const rows = all || state.ots;
+  if(rows.length===0){ toast('No hay OTs para exportar'); return; }
+  downloadCSV('pdm-ots.csv', rows);
+  toast(all ? 'OTs exportadas' : `Sin conexión: se exportaron solo las OTs recientes (${rows.length})`);
 }
 // Texto legible para un punto de revisión booleano (SI/NO/N.A.) — los campos
 // con isValue/isSelect/isText usan su propio `note` en vez de este estado.
@@ -2211,9 +2481,13 @@ function openExportChecklistsMenu(){ openOverlay('overlay-export-checklists'); }
 // (Chiller/Compresor/TUMA/etc.), uno por columna, tomando el orden y las
 // etiquetas directamente de CHECKLIST_TEMPLATES — así la exportación se
 // mantiene al día sola si la plantilla cambia, sin tocar esta función.
-function exportChecklistsByMachinery(type){
+async function exportChecklistsByMachinery(type){
   closeOverlay('overlay-export-checklists');
-  const docs = state.checklists.filter(o=>o.machinery===type);
+  const all = db ? await fetchAllDocs(db.collection('checklists').where('machinery','==',type)) : null;
+  if(!all) toast('Sin conexión: se exportan solo los checklists recientes');
+  const docs = (all ? all.map(repairChecklist) : state.checklists)
+    .filter(o=>o.machinery===type)
+    .sort((a,b)=>(a.created||0)-(b.created||0));
   if(docs.length===0){ toast(`No hay checklists de ${type} para exportar`); return; }
   const tpl = buildChecklist(type); // plantilla "vacía": define columnas y su orden
   const rows = docs.map(o=>{
@@ -2266,14 +2540,17 @@ function confirmReset(){
   if(!dbReady()) return;
   openConfirm(
     'Borrar todos los datos',
-    'Se borrará todo el inventario, equipos, OTs y checklists guardados en la nube. Esta acción no se puede deshacer.',
+    'Se borrará todo el inventario (con sus fotos), movimientos, equipos, OTs y checklists guardados en la nube. Las cuentas de usuario NO se borran: se administran en Ajustes > Usuarios. Esta acción no se puede deshacer.',
     'Borrar todo',
     doConfirmReset
   );
 }
 function doConfirmReset(){
   toast('Borrando datos...');
-  const collections = ['items','equipos','ots','checklists','moves'];
+  // La colección 'users' queda fuera a propósito (ver mensaje de confirmReset).
+  const collections = ['items','equipos','ots','checklists','moves', ITEM_IMAGES_COL];
+  // Fotos en Storage: se borran aparte (Firestore no las elimina solo).
+  state.items.forEach(i=>{ if(i.imagePath) deleteStoragePath(i.imagePath); });
   // Un batch de Firestore acepta máximo 500 operaciones: con más documentos
   // el borrado fallaba completo. Se parte en lotes de 400.
   Promise.all(collections.map(name =>
@@ -2326,6 +2603,10 @@ function doLogin(){
   if(staticMatch){ loginWithAccount(staticMatch); return; }
   // No es una de las cuentas fijas del código: se busca entre las creadas
   // desde Ajustes > Usuarios (colección 'users' en Firestore).
+  if(!firebaseReady){ setText('login-error', 'Conectando...'); whenFirebaseReady(()=>{ setText('login-error',''); lookupDynamicLogin(u, p); }); return; }
+  lookupDynamicLogin(u, p);
+}
+function lookupDynamicLogin(u, p){
   if(!db){ setText('login-error', 'Usuario o contraseña incorrectos'); return; }
   db.collection('users').where('user','==',u).where('pass','==',p).limit(1).get()
     .then(snap=>{
@@ -2371,6 +2652,11 @@ function initSession(){
   }
   // No es una cuenta fija: se confirma contra Firestore antes de restaurar la
   // sesión guardada (por si el usuario fue eliminado desde otro dispositivo).
+  // Las cuentas fijas (arriba) se restauran al instante, sin esperar a Firebase.
+  if(!firebaseReady){ whenFirebaseReady(()=>restoreDynamicSession(saved)); return; }
+  restoreDynamicSession(saved);
+}
+function restoreDynamicSession(saved){
   if(db){
     db.collection('users').where('user','==',saved.user).where('role','==',saved.role).limit(1).get()
       .then(snap=>{
@@ -2679,17 +2965,78 @@ async function dashFetchMondayAPI(query, attempt=1) {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
     const data = await res.json();
-    if (data.errors) throw new Error(data.errors.map(e=>e.message).join(', '));
+    if (data.errors) {
+      const e = new Error(data.errors.map(e=>e.message).join(', '));
+      e.isGraphQL = true; // consulta rechazada por Monday (no es falla de red)
+      throw e;
+    }
     if (!data.data)  throw new Error('Respuesta inesperada de la API.');
     return data;
   } catch (err) {
-    if (attempt < DASH_CONFIG.MAX_RETRIES) {
+    // Reintentar una consulta mal formada no sirve; solo se reintentan fallas
+    // de red/HTTP y los límites de uso de la API (complexity / rate limit).
+    const retryable = !err.isGraphQL || /complexity|rate|limit/i.test(err.message);
+    if (retryable && attempt < DASH_CONFIG.MAX_RETRIES) {
       await new Promise(r => setTimeout(r, DASH_CONFIG.RETRY_DELAY_MS));
       return dashFetchMondayAPI(query, attempt+1);
     }
     throw err;
   }
 }
+/* Solo la lectura MÁS RECIENTE de cada equipo. Antes se descargaba el
+   tablero completo (todas las lecturas históricas, de 100 en 100 y una
+   página tras otra) cada minuto: con datos móviles eran decenas de
+   peticiones seguidas y crecía cada día. Ahora:
+     1) Se piden los registros del más nuevo al más viejo, con solo las
+        columnas que usa el dashboard, y se para en cuanto ya apareció
+        cada equipo (normalmente basta 1 petición).
+     2) Si algún equipo no aparece en las primeras páginas (lleva mucho sin
+        lectura), se busca solo ese equipo por nombre.
+   Si Monday rechaza la consulta ordenada, se usa la descarga completa
+   anterior para que el dashboard nunca se quede sin datos. */
+const DASH_PAGE_SIZE = 100;
+const DASH_MAX_PAGES = 3;
+let dashOrderedQueryOK = true;
+async function dashFetchLatestItems(boardId, names, colIds) {
+  if (!dashOrderedQueryOK) return dashFetchAllItemsFromBoard(boardId);
+  const cols = JSON.stringify(colIds);
+  const fields = `cursor items { id name created_at column_values(ids: ${cols}) { id text } }`;
+  const wanted = new Set(names);
+  const found = new Set();
+  const items = [];
+  const take = list => list.forEach(it => {
+    items.push(it);
+    const n = (it.name || '').trim().toUpperCase();
+    if (wanted.has(n)) found.add(n);
+  });
+  try {
+    let data = await dashFetchMondayAPI(`query { boards(ids: ${boardId}) {
+      items_page(limit: ${DASH_PAGE_SIZE}, query_params: {order_by: [{column_id: "__creation_log__", direction: desc}]}) { ${fields} } } }`);
+    let page = data.data.boards[0].items_page;
+    take(page.items);
+    let pages = 1;
+    while (page.cursor && found.size < wanted.size && pages < DASH_MAX_PAGES) {
+      data = await dashFetchMondayAPI(`query { next_items_page(limit: ${DASH_PAGE_SIZE}, cursor: "${page.cursor}") { ${fields} } }`);
+      page = data.data.next_items_page;
+      take(page.items);
+      pages++;
+    }
+    const missing = names.filter(n => !found.has(n));
+    if (missing.length && page.cursor) {
+      data = await dashFetchMondayAPI(`query { boards(ids: ${boardId}) {
+        items_page(limit: ${DASH_PAGE_SIZE}, query_params: {rules: [{column_id: "name", compare_value: ${JSON.stringify(missing)}, operator: any_of}],
+          order_by: [{column_id: "__creation_log__", direction: desc}]}) { ${fields} } } }`);
+      take(data.data.boards[0].items_page.items);
+    }
+    return items;
+  } catch (err) {
+    if (!err.isGraphQL) throw err; // red caída o HTTP: se reporta como antes
+    console.warn('Monday rechazó la consulta ordenada; se usa la descarga completa:', err);
+    dashOrderedQueryOK = false;
+    return dashFetchAllItemsFromBoard(boardId);
+  }
+}
+// Respaldo: descarga completa del tablero (comportamiento anterior).
 async function dashFetchAllItemsFromBoard(boardId) {
   const allItems = [];
   let cursor = null;
@@ -2754,8 +3101,8 @@ async function dashRefresh() {
   const statusEl = document.getElementById('dash-sync-label');
   try {
     const [chillerItems, compresorItems] = await Promise.all([
-      dashFetchAllItemsFromBoard(DASH_CONFIG.BOARD_CHILLERS),
-      dashFetchAllItemsFromBoard(DASH_CONFIG.BOARD_COMPRESORES)
+      dashFetchLatestItems(DASH_CONFIG.BOARD_CHILLERS, DASH_CONFIG.CHILLER_NAMES, Object.values(DASH_CONFIG.COL_CH)),
+      dashFetchLatestItems(DASH_CONFIG.BOARD_COMPRESORES, DASH_CONFIG.COMPRESOR_NAMES, Object.values(DASH_CONFIG.COL_CP))
     ]);
 
     const latestCH = new Map();
@@ -2942,6 +3289,11 @@ fitAppWidth();
 
 // Registro del Service Worker (PWA)
 if ('serviceWorker' in navigator) {
+  // La app abre desde la copia guardada en el celular; si el service worker
+  // encontró una versión nueva en el servidor, avisa para recargar.
+  navigator.serviceWorker.addEventListener('message', (e)=>{
+    if(e.data && e.data.type==='APP_UPDATED') document.getElementById('update-banner').classList.add('show');
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch((err) => {
       console.warn('No se pudo registrar el service worker:', err);
