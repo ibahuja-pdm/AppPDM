@@ -9,7 +9,7 @@
    - Solo la primerísima vez (sin copia guardada) se usa la red. Si no
      responde en NO_CACHE_TIMEOUT_MS, se muestra una pantalla de "Conectando"
      con botón de reintentar, en lugar de dejar la pantalla en negro.
-   - Las librerías de Firebase / QR / Excel (CDN) se guardan la primera vez
+   - Las librerías de Firebase / QR / lector de QR / Excel (CDN) se guardan la primera vez
      y se sirven al instante. Su caché no depende de CACHE_VERSION (sus
      direcciones ya incluyen la versión), así que no se vuelven a bajar
      cada vez que se publica un cambio.
@@ -17,15 +17,15 @@
    ¿Cuándo cambiar CACHE_VERSION?
    - Cambios solo en index.html: NO hace falta. La copia guardada se
      actualiza sola y el usuario ve el aviso para recargar.
-   - Cambios en este sw.js o en los íconos: SÍ, súbela (pdm-v5 → pdm-v6...). */
+   - Cambios en este sw.js o en los íconos: SÍ, súbela (pdm-v6 → pdm-v7...). */
 
-const CACHE_VERSION = 'pdm-v5';
+const CACHE_VERSION = 'pdm-v6';
 const APP_CACHE = CACHE_VERSION + '-app';
 const CDN_CACHE = 'pdm-cdn';                  // estable entre versiones
 const SHELL_URL = './index.html';
 
 const APP_SHELL = ['./index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
-const CDN_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com'];
+const CDN_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 const INSTALL_FETCH_TIMEOUT_MS = 8000;
 const NO_CACHE_TIMEOUT_MS = 10000;
 const REFRESH_TIMEOUT_MS = 20000;

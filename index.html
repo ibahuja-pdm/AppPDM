@@ -278,9 +278,12 @@ body.role-pdm div.seg.pdm-only{display:flex;}
 
 /* Movimientos de inventario (entrada/salida): solo admin y usuario pueden registrar */
 body.role-user div.salida-only:not(.seg),
+body.role-pdm div.salida-only:not(.seg),
 body.role-admin div.salida-only:not(.seg) {display:block;}
 body.role-user div.seg.salida-only,
+body.role-pdm div.seg.salida-only,
 body.role-admin div.seg.salida-only {display:flex;}
+body.role-admin div.seg.admin-only {display:flex;}
 
 /* Menú inferior: cada rol solo ve las pantallas a las que tiene acceso.
    Admin ve las 6 pestañas; Usuario (técnico) no ve Equipos; PDM solo OTs y Ajustes. */
@@ -404,6 +407,56 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
        en botones, sin bloquear el zoom con dos dedos.
      - En pantallas táctiles los campos usan 16px: con menos, iPhone acerca la
        pantalla sola cada vez que se toca un campo y no la regresa. */
+  /* ---------- Módulo QR de refacciones ---------- */
+  .scan-btn{flex-shrink:0; width:40px; height:40px; margin:-6px -8px -6px 0; border:none; border-radius:10px;
+    background:var(--card-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .chip-row-sys{padding-bottom:8px;}
+  .chip-row-sys .chip{min-height:38px; padding:8px 14px; font-size:13.5px;}
+  .chip .sys-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px;}
+  .qty-label{display:block; font-size:12px; color:var(--text-dim); font-weight:600; margin-bottom:6px;}
+  .qty-stepper{display:flex; gap:8px; align-items:stretch; margin-bottom:14px;}
+  .qty-stepper button{width:56px; min-height:52px; border:none; border-radius:12px; background:var(--card-2); color:var(--text);
+    font-size:26px; font-weight:600; cursor:pointer; touch-action:manipulation;}
+  .qty-stepper input{flex:1; min-width:0; text-align:center; font-size:22px; font-weight:700; background:var(--card-2);
+    border:none; border-radius:12px; color:var(--text); font-family:inherit; outline:none;}
+  .login-notice{background:#1F3A5F; color:#CFE3FF; border-radius:12px; padding:12px 14px; font-size:14px; margin:0 0 14px; line-height:1.4;}
+  html[data-theme="light"] .login-notice{background:#DCEBFF; color:#1F3A5F;}
+  .qr-box{display:flex; justify-content:center; margin:6px 0 4px;}
+  .qr-box canvas, .qr-box img{width:220px !important; height:220px !important; background:#fff; padding:12px; border-radius:14px;}
+  .move-tag{display:inline-block; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:6px; margin-left:6px; vertical-align:1px;}
+  .move-tag.dif{background:#5A1E1E; color:#FF8A80;}
+  html[data-theme="light"] .move-tag.dif{background:#FFE1DE; color:#A3261B;}
+  .labels-tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;}
+  .labels-tools .pill-btn-ghost{min-height:38px; padding:8px 14px;}
+  .labels-start{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); margin-left:auto;}
+  .labels-start select{background:var(--card-2); color:var(--text); border:none; border-radius:10px; padding:8px 10px; font-size:16px;}
+  .imp-row input[type=checkbox]{width:20px; height:20px; flex-shrink:0; margin:0;}
+  .imp-row label{display:flex; gap:10px; align-items:baseline; width:100%; cursor:pointer;}
+  .scanner-sheet{padding-bottom:24px;}
+  .scanner-view{position:relative; width:100%; aspect-ratio:1/1; max-height:62vh; background:#000; border-radius:16px; overflow:hidden;}
+  .scanner-view video{width:100%; height:100%; object-fit:cover;}
+  .scanner-frame{position:absolute; inset:18%; border:3px solid rgba(255,255,255,.85); border-radius:18px; box-shadow:0 0 0 2000px rgba(0,0,0,.35);}
+  #print-area{display:none;}
+  @media print{
+    @page{size:letter; margin:0;}
+    html, body{background:#fff !important; overflow:visible !important; height:auto !important;}
+    body > *:not(#print-area){display:none !important;}
+    #print-area{display:block !important;}
+    .lbl-page{position:relative; width:8.5in; height:11in; page-break-after:always; break-after:page; overflow:hidden;}
+    .lbl-page:last-child{page-break-after:auto; break-after:auto;}
+    .lbl{position:absolute; width:4in; height:2in; box-sizing:border-box; padding:0.12in 0.14in 0.12in 0.2in;
+      display:flex; gap:0.12in; align-items:center; font-family:Arial, Helvetica, sans-serif; color:#000; overflow:hidden;}
+    .lbl .band{position:absolute; left:0; top:0; bottom:0; width:0.11in;}
+    .lbl .qr{width:1.62in; flex-shrink:0; text-align:center;}
+    .lbl .qr img{width:1.62in; height:1.62in; display:block;}
+    .lbl .qr .id{font-size:6.5pt; color:#444; margin-top:1px; letter-spacing:.2px;}
+    .lbl .txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:0.05in;}
+    .lbl .name{font-size:12pt; font-weight:700; line-height:1.15; max-height:0.83in; overflow:hidden;}
+    .lbl .sku{font-size:10.5pt; font-weight:700; font-family:'Courier New', monospace;}
+    .lbl .sys{font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:.4px;}
+    .lbl .meta{font-size:7.5pt; color:#444;}
+  }
+
   /* Inventario: Importar / Exportar / + Agregar en la misma fila */
   .inv-actions .pill-btn, .inv-actions .pill-btn-ghost{padding:12px 14px;}
   @media (max-width:420px){
@@ -458,6 +511,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   <div class="login-title">Iniciar sesión</div>
   <div class="login-sub">Ingresa tus credenciales para continuar</div>
 
+  <div class="login-notice" id="login-notice" style="display:none;"></div>
   <div class="login-error" id="login-error"></div>
 
   <label class="field"><span>Usuario</span><input id="login-user" placeholder="Usuario" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()"></label>
@@ -512,7 +566,11 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input id="search-input" placeholder="Buscar artículo o SKU..." oninput="renderInventario()">
+          <button class="scan-btn" type="button" onclick="openScanner()" title="Escanear QR de refacción" aria-label="Escanear QR">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M7 12h10"/></svg>
+          </button>
         </div>
+        <div class="chip-row chip-row-sys" id="sys-chips"></div>
         <div class="chip-row" id="cat-chips"></div>
       </div>
       <div id="inventario-list"></div>
@@ -622,6 +680,11 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <div class="body"><div class="title">QR para crear OT</div><div class="desc">Genera un código QR para que producción reporte fallas y cree OTs directamente.</div></div>
         <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
       </div>
+      <div class="card admin-only" onclick="openLabelsSheet()">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div>
+        <div class="body"><div class="title">Imprimir etiquetas QR</div><div class="desc">Etiquetas de refacciones para hoja carta Avery 5523 (2" × 4", 10 por hoja).</div></div>
+        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
       <div class="card" onclick="exportData()">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13M7 11l5 5 5-5"/><path d="M5 21h14"/></svg></div>
         <div class="body"><div class="title">Exportar datos</div><div class="desc">Descarga un respaldo en CSV de inventario, equipos, OTs, checklists y movimientos.</div></div>
@@ -677,17 +740,27 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       </label>
       <label class="field"><span>Nombre</span><input id="f-name" placeholder="Ej. Filtro de aire 20x20"></label>
       <div class="field-row">
-        <label class="field"><span>Categoría</span>
-          <select id="f-cat"></select>
-        </label>
-        <label class="field"><span>Unidad</span><input id="f-unit" placeholder="pza, lt, kg..."></label>
+        <label class="field"><span>Sistema</span><select id="f-sistema"></select></label>
+        <label class="field"><span>Categoría</span><select id="f-cat"></select></label>
       </div>
-      <label class="field"><span>SKU / código</span><input id="f-sku" placeholder="Opcional"></label>
+      <div class="field-row">
+        <label class="field"><span>Unidad</span><input id="f-unit" placeholder="pza, lt, kg..."></label>
+        <label class="field"><span>Ubicación</span><input id="f-location" placeholder="Ej. A1-N2"></label>
+      </div>
+      <label class="field"><span>SKU / código</span><input id="f-sku" placeholder="Se genera solo si lo dejas vacío"></label>
+      <label class="field"><span>No. de parte / Marca</span><input id="f-part" placeholder="Opcional"></label>
       <div class="field-row">
         <label class="field"><span>Stock actual</span><input id="f-qty" type="number" min="0"></label>
         <label class="field"><span>Stock máximo</span><input id="f-max" type="number" min="1"></label>
       </div>
-      <label class="field"><span>Stock mínimo (alerta)</span><input id="f-min" type="number" min="0"></label>
+      <div class="field-row">
+        <label class="field"><span>Stock mínimo (alerta)</span><input id="f-min" type="number" min="0"></label>
+        <label class="field"><span>Punto de reorden</span><input id="f-reorder" type="number" min="0" placeholder="= mínimo"></label>
+      </div>
+      <label class="field"><span>¿Crítica?</span>
+        <select id="f-critical"><option value="no">No</option><option value="si">Sí: sin ella un equipo se para</option></select>
+      </label>
+      <label class="field"><span>Notas (opcional)</span><textarea id="f-notes" rows="2" placeholder="Proveedor, equipos donde se usa…"></textarea></label>
       <button class="btn btn-primary" onclick="saveItem()">Guardar artículo</button>
     </div>
   </div>
@@ -701,17 +774,28 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="detail-qty"><div class="num" id="detail-num">Disponible: 0</div></div>
       <div class="sheet-sub" id="detail-meta" style="text-align:center;"></div>
 
-      <input type="hidden" id="move-type" value="in">
+      <input type="hidden" id="move-type" value="out">
       <input type="hidden" id="move-item-id">
-      <div class="seg salida-only">
-        <button id="btn-sel-in" class="admin-only" onclick="selectMoveType('in')">▲ Entrada</button>
+      <div class="seg admin-only" id="move-type-seg">
         <button class="on" id="btn-sel-out" onclick="selectMoveType('out')">▼ Salida</button>
+        <button id="btn-sel-in" onclick="selectMoveType('in')">▲ Entrada</button>
       </div>
       <div class="salida-only">
-        <label class="field"><span>Cantidad</span><input id="move-qty" type="number" min="1" placeholder="0"></label>
-        <label class="field"><span>Nota (opcional)</span><input id="move-note" placeholder="Ej. Orden de trabajo #245"></label>
-        <button class="btn btn-primary" onclick="registerMove()">Registrar movimiento</button>
+        <div class="field"><span class="qty-label">Cantidad</span>
+          <div class="qty-stepper">
+            <button type="button" onclick="stepMoveQty(-1)" aria-label="Menos">−</button>
+            <input id="move-qty" type="number" min="1" inputmode="numeric" value="1">
+            <button type="button" onclick="stepMoveQty(1)" aria-label="Más">+</button>
+          </div>
+        </div>
+        <label class="field" id="move-equipo-field"><span>Equipo</span>
+          <select id="move-equipo"></select>
+        </label>
+        <div class="sheet-sub" id="move-ferreteria-note" style="display:none; margin:-4px 0 14px;">Ferretería: se registra sin equipo.</div>
+        <label class="field"><span>Nota (opcional)</span><input id="move-note" placeholder="Ej. Cambio por desgaste"></label>
+        <button class="btn btn-primary" id="move-submit-btn" onclick="registerMove()">Registrar salida</button>
       </div>
+      <button class="btn btn-ghost admin-only" onclick="openItemQR()">Ver QR / imprimir etiqueta</button>
       <button class="btn btn-ghost admin-only" onclick="editFromDetail()">Editar artículo</button>
     </div>
   </div>
@@ -727,10 +811,12 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <label class="field"><span>Tipo</span>
           <select id="eq-type">
             <option value="UMA">UMA</option><option value="TUMA">TUMA</option><option value="CEN">CEN</option>
-            <option value="CH">CH (Chiller)</option><option value="HEAT">HEAT</option><option value="BOMB">BOMB</option><option value="Otro">Otro</option>
+            <option value="CH">CH (Chiller)</option><option value="HEAT">HEAT</option><option value="BOMB">BOMB</option>
+            <option value="COMP">COMP (Compresor)</option><option value="SCI">SCI</option><option value="PC">Pest Control</option><option value="Otro">Otro</option>
           </select>
         </label>
       </div>
+      <label class="field"><span>Sistema</span><select id="eq-sistema"></select></label>
       <label class="field"><span>Nombre / descripción</span><input id="eq-name" placeholder="Ej. Unidad manejadora piso 2"></label>
       <label class="field"><span>Ubicación</span><input id="eq-loc" placeholder="Ej. Azotea - Zona B"></label>
       <button class="btn btn-primary" onclick="saveEquipo()">Guardar equipo</button>
@@ -747,6 +833,8 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <button class="btn btn-ghost admin-only" onclick="editEquipoFromDetail()">Editar equipo</button>
       <div class="row-head"><span class="label sm">Historial de OT</span></div>
       <div id="eqd-ot-history"></div>
+      <div class="row-head"><span class="label sm">Refacciones usadas</span></div>
+      <div id="eqd-moves"></div>
     </div>
   </div>
 
@@ -934,6 +1022,52 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <button class="btn btn-ghost" onclick="exportChecklistsByMachinery('TUMA')">TUMA</button>
     </div>
   </div>
+
+  <!-- SHEET: QR de una refacción -->
+  <div class="overlay" id="overlay-item-qr">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>QR de la refacción</span><span class="close" onclick="closeOverlay('overlay-item-qr')">✕</span></div>
+      <div class="sheet-sub" id="item-qr-name" style="text-align:center;"></div>
+      <div id="item-qr-box" class="qr-box"></div>
+      <div class="sheet-sub" style="text-align:center; margin-top:10px;">Al escanearlo se abre la hoja de salida de esta refacción.</div>
+      <button class="btn btn-primary" onclick="printSingleLabel()">Imprimir etiqueta</button>
+      <button class="btn btn-ghost" onclick="copyItemQRLink()">Copiar enlace</button>
+    </div>
+  </div>
+
+  <!-- SHEET: Imprimir etiquetas QR (Avery 5523) -->
+  <div class="overlay" id="overlay-labels">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>Imprimir etiquetas QR</span><span class="close" onclick="closeOverlay('overlay-labels')">✕</span></div>
+      <div class="sheet-sub">Hoja carta Avery 5523 (o 5163): 2" × 4", 10 etiquetas por hoja, impresora láser. Al imprimir, elige tamaño Carta y escala 100%.</div>
+      <div class="chip-row" id="labels-sys-chips"></div>
+      <div class="labels-tools">
+        <button class="pill-btn-ghost" type="button" onclick="setAllLabelChecks(true)">Todas</button>
+        <button class="pill-btn-ghost" type="button" onclick="setAllLabelChecks(false)">Ninguna</button>
+        <label class="labels-start">Empezar en la etiqueta
+          <select id="labels-start"></select>
+        </label>
+      </div>
+      <div class="imp-list" id="labels-list"></div>
+      <div class="sheet-sub" id="labels-count" style="margin:0 0 12px;"></div>
+      <button class="btn btn-primary" onclick="printSelectedLabels()">Imprimir</button>
+    </div>
+  </div>
+
+  <!-- SHEET: Escáner QR -->
+  <div class="overlay" id="overlay-scanner">
+    <div class="sheet scanner-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>Escanear refacción</span><span class="close" onclick="closeScanner()">✕</span></div>
+      <div class="scanner-view"><video id="scanner-video" playsinline muted></video><div class="scanner-frame"></div></div>
+      <div class="sheet-sub" id="scanner-status" style="text-align:center; margin-top:12px;">Apunta la cámara al QR de la etiqueta</div>
+    </div>
+  </div>
+
+  <!-- Área de impresión de etiquetas (solo visible al imprimir) -->
+  <div id="print-area"></div>
 
   <!-- SHEET: Importar refacciones desde Excel / CSV -->
   <div class="overlay" id="overlay-import-items">
@@ -1175,10 +1309,14 @@ function startFirestoreSync(){
     state.items = snap.docs.map(d=>({...d.data(), id:d.id}));
     renderInicio(); renderInventario();
     migrateLegacyItemImages();
+    if(pendingSalidaId) tryOpenPendingSalida();
   }, err=>syncError('items', err));
   db.collection('equipos').onSnapshot(snap=>{
     state.equipos = snap.docs.map(d=>({...d.data(), id:d.id}));
     renderEquipos();
+    // Solo con datos del servidor: con la copia local (sin red) podría
+    // parecer que faltan equipos y se duplicarían.
+    if(!(snap.metadata && snap.metadata.fromCache)) ensureDefaultEquipos();
   }, err=>syncError('equipos', err));
   // OTs: antes se descargaba la colección completa (años de OTs cerradas).
   // Ahora: TODAS las abiertas/en proceso (sin importar su antigüedad) +
@@ -1300,7 +1438,7 @@ function refreshAsignadoSelect(kind, preselect){
 
 function onAreaChange(kind){ refreshAsignadoSelect(kind); }
 
-function closeOverlay(id){ document.getElementById(id).classList.remove('open'); }
+function closeOverlay(id){ if(id==='overlay-scanner') stopScannerStream(); document.getElementById(id).classList.remove('open'); }
 function openOverlay(id){ document.getElementById(id).classList.add('open'); }
 
 /* Modal de confirmación genérico para acciones irreversibles (cerrar OT, borrar
@@ -1473,6 +1611,32 @@ Object.assign(ITEM_ICONS, {
   'Tubería': '<path d="M3 7h9a5 5 0 015 5v9"/><path d="M3 11h9a1 1 0 011 1v9"/>',
   'Sujeción': '<circle cx="12" cy="6" r="3"/><path d="M12 9v12M9 13h6M9 17h6"/>'
 });
+// Color de cada sistema: chips, tarjetas y franja de las etiquetas impresas.
+const SISTEMA_COLORS = {'HVAC':'#1F6FD1','Pest Control':'#2E9E4A','SCI':'#D23A2E','Instalaciones':'#E8890C','Ferretería':'#7A7A7A'};
+const FERRETERIA = 'Ferretería';
+// Los equipos pertenecen a 4 sistemas (Ferretería no tiene equipos).
+const EQUIPO_SISTEMAS = ITEM_SISTEMAS.map(s=>s.name).filter(n=>n!==FERRETERIA);
+// Equipos que se dan de alta solos (los de HVAC son los del catálogo actual).
+const DEFAULT_EQUIPOS = [
+  {tag:'Tincat', sistema:'Pest Control', type:'PC', name:'Trampas Tincat', loc:''},
+  {tag:'Stealth Máxima', sistema:'Pest Control', type:'PC', name:'Estaciones Stealth Máxima', loc:''},
+  {tag:'Checkpoint', sistema:'Pest Control', type:'PC', name:'Trampas Checkpoint', loc:''},
+  {tag:'Bomba SCI 1', sistema:'SCI', type:'SCI', name:'Bomba contra incendio 1', loc:''},
+  {tag:'Motor 1', sistema:'SCI', type:'SCI', name:'Motor de bomba SCI', loc:''},
+  {tag:'Riser OW', sistema:'SCI', type:'SCI', name:'Riser OW', loc:''},
+  {tag:'COMP001', sistema:'Instalaciones', type:'COMP', name:'Compresor 1', loc:''},
+  {tag:'COMP002', sistema:'Instalaciones', type:'COMP', name:'Compresor 2', loc:''}
+];
+// Equipo sin sistema guardado = catálogo anterior = HVAC.
+function equipoSistema(e){ return (e && e.sistema) || 'HVAC'; }
+function sysDot(name){ return `<span class="sys-dot" style="background:${SISTEMA_COLORS[name]||'#888'}"></span>`; }
+(function fillSistemaSelects(){
+  const f = document.getElementById('f-sistema');
+  if(f) f.innerHTML = '<option value="">Elegir…</option>' + ITEM_SISTEMAS.map(s=>`<option>${s.name}</option>`).join('');
+  const e = document.getElementById('eq-sistema');
+  if(e) e.innerHTML = EQUIPO_SISTEMAS.map(n=>`<option>${n}</option>`).join('');
+})();
+
 (function fillItemCategorySelect(){
   const sel = document.getElementById('f-cat');
   if(!sel) return;
@@ -1487,6 +1651,17 @@ function renderCatChips(){
   scrollActiveChipIntoView('cat-chips');
 }
 function setCat(c){ activeCat=c; renderCatChips(); renderInventario(); }
+// Filtro por sistema (encima del de categorías).
+const SYS_FILTERS = ['Todos', ...ITEM_SISTEMAS.map(s=>s.name), 'Sin sistema'];
+let activeSys = 'Todos';
+function renderSysChips(){
+  const box = document.getElementById('sys-chips');
+  if(!box) return;
+  const hasUnassigned = state.items.some(i=>!i.sistema);
+  box.innerHTML = SYS_FILTERS.filter(s=>s!=='Sin sistema' || hasUnassigned || activeSys==='Sin sistema').map(s=>
+    `<div class="chip ${s===activeSys?'active':''}" onclick="setSys('${s}')">${s==='Todos'||s==='Sin sistema'?'':sysDot(s)}${s}</div>`).join('');
+}
+function setSys(s){ activeSys=s; renderInventario(); }
 
 function itemCardHTML(item){
   const low = item.qty <= item.min;
@@ -1513,11 +1688,13 @@ function stockBarHTML(item){
   return `<div class="stock-bar"><div style="width:${pct}%;${low?'background:#FFD60A;':''}"></div></div>`;
 }
 function renderInventario(){
+  renderSysChips();
   renderCatChips();
   const q = lc(val('search-input')).trim();
   let list = state.items.filter(i=>
+    (activeSys==='Todos' || (activeSys==='Sin sistema' ? !i.sistema : i.sistema===activeSys)) &&
     (activeCat==='Todos' || i.category===activeCat) &&
-    (lc(i.name).includes(q) || lc(i.sku).includes(q))
+    (lc(i.name).includes(q) || lc(i.sku).includes(q) || lc(i.location).includes(q))
   ).sort((a,b)=>lc(a.name).localeCompare(lc(b.name),'es'));
   document.getElementById('inventario-list').innerHTML = list.length===0
     ? `<div class="empty"><div class="t">Sin resultados</div>Ajusta la búsqueda o el filtro</div>`
@@ -1529,11 +1706,11 @@ function movesHTML(moves){
   if(moves.length===0) return `<div class="empty"><div class="t">Sin movimientos</div>Aún no hay actividad registrada</div>`;
   return moves.map(m=>{
     const item = state.items.find(i=>i.id===m.itemId);
-    const name = item ? item.name : 'Artículo eliminado';
+    const name = item ? item.name : (m.itemName || 'Artículo eliminado');
     const inner = m.type==='in' ? '<path d="M12 19V5M5 12l7-7 7 7"/>' : '<path d="M12 5v14M5 12l7 7 7-7"/>';
     return `<div class="card" style="cursor:default;">
       <div class="icon">${svgIcon(inner)}</div>
-      <div class="body"><div class="title" style="font-size:15px;">${escapeHtml(name)}</div><div class="desc">${fmtDate(m.date)}${m.by?' · '+escapeHtml(m.by):''}${m.note?' · '+escapeHtml(m.note):''}</div></div>
+      <div class="body"><div class="title" style="font-size:15px;">${escapeHtml(name)}${m.diferencia?'<span class="move-tag dif">DIFERENCIA</span>':''}</div><div class="desc">${fmtDate(m.date)}${m.by?' · '+escapeHtml(m.by):''}${m.equipoTag?' · '+escapeHtml(m.equipoTag):(m.type==='out'&&m.sistema===FERRETERIA?' · Ferretería':'')}${m.note?' · '+escapeHtml(m.note):''}</div></div>
       <div style="font-weight:700; color:${m.type==='in'?'#8FE3A0':'#FF8A80'};">${m.type==='in'?'+':'-'}${escapeHtml(m.qty)}</div>
     </div>`;
   }).join('');
@@ -1696,14 +1873,18 @@ function removeItemImage(ev){
   pendingItemImageChanged = true;
   setImagePreview(null);
 }
+let itemFormLoadedQty = null; // stock que mostraba el formulario al abrirse (para editar sin pisar salidas)
 function openAddItem(){
   setText('item-form-title', 'Nuevo artículo');
-  ['f-id','f-name','f-sku'].forEach(id=>setVal(id, ''));
-  setVal('f-cat', 'Mecánicas');
+  ['f-id','f-name','f-sku','f-location','f-part','f-reorder','f-notes'].forEach(id=>setVal(id, ''));
+  setVal('f-sistema', ITEM_SISTEMAS.some(x=>x.name===activeSys) ? activeSys : '');
+  setVal('f-cat', CATS.includes(activeCat) && activeCat!=='Todos' ? activeCat : 'Mecánicas');
   setVal('f-unit', '');
   setVal('f-qty', 0);
   setVal('f-min', 1);
   setVal('f-max', 10);
+  setVal('f-critical', 'no');
+  itemFormLoadedQty = null;
   pendingItemImage = null;
   pendingItemImageChanged = false;
   setImagePreview(null);
@@ -1716,9 +1897,16 @@ function openEditItem(item){
   setVal('f-cat', item.category);
   setVal('f-unit', item.unit);
   setVal('f-sku', item.sku||'');
+  setVal('f-sistema', item.sistema||'');
+  setVal('f-location', item.location||'');
+  setVal('f-part', item.partNumber||'');
+  setVal('f-reorder', item.reorder===undefined||item.reorder===null ? '' : item.reorder);
+  setVal('f-critical', item.critical ? 'si' : 'no');
+  setVal('f-notes', item.notes||'');
   setVal('f-qty', item.qty);
   setVal('f-min', item.min);
   setVal('f-max', item.max);
+  itemFormLoadedQty = Number(item.qty)||0;
   pendingItemImage = itemImageSrc(item);
   pendingItemImageChanged = false;
   setImagePreview(pendingItemImage);
@@ -1731,17 +1919,34 @@ function saveItem(){
   const fMin = Number(val('f-min'))||0, fMax = Number(val('f-max'))||1;
   if(Number(val('f-qty')) < 0){ toast('El stock actual no puede ser negativo'); return; }
   if(fMin > fMax){ toast('El stock mínimo no puede ser mayor que el máximo'); return; }
+  const sistema = val('f-sistema');
+  if(!sistema){ toast('Elige el sistema de la refacción'); return; }
   const id = val('f-id') || uid();
   const existing = state.items.find(i=>i.id===id) || null;
+  const category = val('f-cat');
+  let sku = valTrim('f-sku').toUpperCase();
+  const skuTaken = sku && state.items.some(i=>i.id!==id && lc(i.sku)===lc(sku));
+  if(skuTaken){ toast('Ese SKU ya lo tiene otra refacción'); return; }
+  if(!sku) sku = nextSkuFactory().next(sistema, category);
+  const reorderRaw = val('f-reorder');
   const data = {
-    name,
-    category: val('f-cat'),
+    name, sistema, category, sku,
     unit: valTrim('f-unit') || 'pza',
-    sku: valTrim('f-sku'),
-    qty: Number(val('f-qty'))||0,
     min: Number(val('f-min'))||0,
     max: Math.max(Number(val('f-max'))||1, 1),
+    reorder: reorderRaw==='' ? firebase.firestore.FieldValue.delete() : Math.max(Number(reorderRaw)||0, 0),
+    critical: val('f-critical')==='si',
+    location: valTrim('f-location'),
+    partNumber: valTrim('f-part'),
+    notes: valTrim('f-notes'),
   };
+  // Stock: en un artículo nuevo se escribe tal cual. Al editar, solo se
+  // aplica la DIFERENCIA que hizo quien edita (increment), para no borrar
+  // una salida que alguien registró con QR mientras el formulario estaba abierto.
+  const formQty = Number(val('f-qty'))||0;
+  if(!existing) data.qty = formQty;
+  else if(itemFormLoadedQty!==null && formQty!==itemFormLoadedQty)
+    data.qty = firebase.firestore.FieldValue.increment(formQty - itemFormLoadedQty);
   const newImage = pendingItemImageChanged ? pendingItemImage : undefined;
   closeOverlay('overlay-item');
   const ref = db.collection('items').doc(id);
@@ -1766,53 +1971,116 @@ function saveItem(){
 
 /* Detalle de artículo / movimiento de stock */
 let currentMoveType = 'out';
+let currentMoveSource = 'app'; // 'qr' cuando la hoja se abrió escaneando la etiqueta
 function selectMoveType(type){
+  // Entradas: solo el administrador.
+  if(type==='in' && !(currentSession && currentSession.role==='admin')) type = 'out';
   currentMoveType = type;
   setVal('move-type', type);
   document.getElementById('btn-sel-in').classList.toggle('on', type==='in');
   document.getElementById('btn-sel-out').classList.toggle('on', type==='out');
+  updateMoveFormForItem();
 }
-function openItemDetail(id){
-  const item = state.items.find(i=>i.id===id);
+function stepMoveQty(d){
+  const el = document.getElementById('move-qty');
+  el.value = Math.max(1, (Math.floor(Number(el.value))||0) + d);
+}
+/* Lista de equipos para la salida, agrupada por sistema. El sistema de la
+   refacción va primero (es lo más probable), pero se puede elegir cualquier
+   equipo: el consumo se carga al sistema del EQUIPO elegido. */
+function fillMoveEquipoSelect(item){
+  const sel = document.getElementById('move-equipo');
+  const prev = sel.value;
+  const order = [item.sistema, ...EQUIPO_SISTEMAS.filter(s=>s!==item.sistema)].filter(s=>EQUIPO_SISTEMAS.includes(s));
+  const groups = order.map(sys=>{
+    const eqs = state.equipos.filter(e=>equipoSistema(e)===sys)
+      .sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}));
+    if(!eqs.length) return '';
+    return `<optgroup label="${escapeHtml(sys)}">${eqs.map(e=>
+      `<option value="${escapeHtml(e.id)}">${escapeHtml(e.tag)}${e.name?' · '+escapeHtml(e.name):''}</option>`).join('')}</optgroup>`;
+  }).join('');
+  sel.innerHTML = `<option value="">Elige el equipo…</option>` + groups;
+  if(prev && state.equipos.some(e=>e.id===prev)) sel.value = prev;
+}
+function updateMoveFormForItem(){
+  const item = state.items.find(i=>i.id===val('move-item-id'));
   if(!item) return;
+  const isOut = currentMoveType==='out';
+  const ferre = item.sistema===FERRETERIA;
+  document.getElementById('move-equipo-field').style.display = (isOut && !ferre) ? '' : 'none';
+  document.getElementById('move-ferreteria-note').style.display = (isOut && ferre) ? '' : 'none';
+  setText('move-submit-btn', isOut ? 'Registrar salida' : 'Registrar entrada');
+}
+function openItemDetail(id, source){
+  const item = state.items.find(i=>i.id===id);
+  if(!item) return false;
+  currentMoveSource = source==='qr' ? 'qr' : 'app';
   setText('detail-name', item.name);
   setVal('move-item-id', id);
-  setText('detail-num', 'Disponible: ' + item.qty);
-  setText('detail-meta', `${item.category} · ${item.sku||'sin SKU'}`);
+  setText('detail-num', `Disponible: ${item.qty} ${item.unit||''}`.trim());
+  setText('detail-meta', [item.sku||'sin SKU', item.sistema||'Sin sistema', item.category, item.location?'Ubicación '+item.location:''].filter(Boolean).join(' · '));
   const img = document.getElementById('detail-img');
   const imgSrc = itemImageSrc(item);
   if(imgSrc){ img.src = imgSrc; img.style.display='block'; }
   else { img.removeAttribute('src'); img.style.display='none'; }
-  selectMoveType('out');
   setVal('move-qty', 1);
   setVal('move-note', '');
+  fillMoveEquipoSelect(item);
+  document.getElementById('move-equipo').value = '';
+  selectMoveType('out');
   openOverlay('overlay-item-detail');
+  return true;
 }
+/* Registrar salida (técnicos, PDM y admin) o entrada (solo admin).
+   - Salida: pide equipo, salvo refacciones de Ferretería. El sistema del
+     consumo es el del equipo (o Ferretería).
+   - Si la salida es mayor que el stock en el sistema, se pide confirmar y se
+     registra marcada como "diferencia de inventario": la pieza ya salió
+     físicamente y bloquear el registro solo haría que el inventario quedara peor. */
 function registerMove(){
   if(!dbReady()) return;
-  if(currentSession.role==='pdm'){ toast('No tienes permiso para movimientos de inventario'); return; }
-  if(currentSession.role==='user' && currentMoveType!=='out'){ toast('Solo puedes registrar salidas de material'); return; }
+  const role = currentSession && currentSession.role;
+  if(!role){ toast('Inicia sesión para registrar movimientos'); return; }
+  const type = currentMoveType;
+  if(type==='in' && role!=='admin'){ toast('Solo el administrador registra entradas'); return; }
   const id = val('move-item-id');
   const item = state.items.find(i=>i.id===id);
   if(!item){ toast('Este artículo ya no existe'); closeOverlay('overlay-item-detail'); return; }
-  const qty = Number(val('move-qty'));
+  const qty = Math.floor(Number(val('move-qty')));
   if(!qty || qty<=0){ toast('Ingresa una cantidad válida'); return; }
-  if(currentMoveType==='out' && qty > item.qty){ toast('No hay suficiente stock disponible'); return; }
-  const note = valTrim('move-note');
-  const type = currentMoveType;
-  // Antes se escribía qty = (stock leído en este celular ± cantidad). Si dos
-  // técnicos sacaban material casi al mismo tiempo, el segundo pisaba al primero
-  // y el stock quedaba mal. Ahora se usa increment() (lo resuelve el servidor)
-  // y el artículo + el movimiento se guardan juntos en un batch: o se guardan
-  // los dos o ninguno. Sigue funcionando sin conexión (se sincroniza después).
+  let equipo = null;
+  if(type==='out' && item.sistema!==FERRETERIA){
+    equipo = state.equipos.find(e=>e.id===val('move-equipo')) || null;
+    if(!equipo){ toast('Elige el equipo donde se usa la refacción'); document.getElementById('move-equipo').focus(); return; }
+  }
+  const stock = Number(item.qty)||0;
+  if(type==='out' && qty > stock){
+    openConfirm('Stock insuficiente',
+      `En el sistema hay ${stock} ${item.unit||''} de "${item.name}" y vas a sacar ${qty}. `+
+      'Si de verdad la tomaste, regístrala: quedará marcada como diferencia de inventario para que el administrador la revise.',
+      'Registrar de todos modos', ()=>commitMove(item, type, qty, equipo, true));
+    return;
+  }
+  commitMove(item, type, qty, equipo, false);
+}
+function commitMove(item, type, qty, equipo, diferencia){
+  // increment() en el servidor + movimiento en el mismo batch: dos salidas
+  // casi simultáneas no se pisan, y funciona sin conexión (se sube después).
   const delta = type==='in' ? qty : -qty;
+  const move = {itemId:item.id, type, qty, note:valTrim('move-note'), date:Date.now(),
+    by: currentSession.label || currentSession.user || '', source: currentMoveSource,
+    sku: item.sku||'', itemName: item.name};
+  if(type==='out'){
+    move.sistema = equipo ? equipoSistema(equipo) : (item.sistema||'');
+    if(equipo){ move.equipoId = equipo.id; move.equipoTag = equipo.tag; }
+    if(diferencia){ move.diferencia = true; move.stockAntes = Number(item.qty)||0; }
+  }
   const batch = db.batch();
-  batch.update(db.collection('items').doc(id), {qty: firebase.firestore.FieldValue.increment(delta)});
-  batch.set(db.collection('moves').doc(), {itemId:id, type, qty, note, date:Date.now(),
-    by: currentSession.label || currentSession.user || ''});
-  batch.commit()
-    .then(()=>toast(type==='in' ? 'Entrada registrada' : 'Salida registrada'))
-    .catch(err=>toast('Error al guardar: '+err.message));
+  batch.update(db.collection('items').doc(item.id), {qty: firebase.firestore.FieldValue.increment(delta)});
+  batch.set(db.collection('moves').doc(), move);
+  batch.commit().catch(err=>toast('Error al guardar: '+err.message));
+  toast(type==='in' ? `Entrada registrada: ${qty} ${item.unit||''}` :
+    `Salida registrada: ${qty} ${item.unit||''}${equipo?' → '+equipo.tag:''}${diferencia?' (diferencia)':''}`);
   closeOverlay('overlay-item-detail');
 }
 function editFromDetail(){
@@ -1923,14 +2191,15 @@ async function exportInventoryXLSX(){
   // Movimientos: histórico completo (en memoria solo están los recientes).
   const allMoves = (db ? await fetchAllDocs(db.collection('moves')) : null) || state.moves;
   const byId = new Map(state.items.map(i=>[i.id,i]));
-  const movAoa = [['Fecha','SKU','Descripción','Tipo','Cantidad','Usuario','Nota']];
+  const movAoa = [['Fecha','SKU','Descripción','Tipo','Cantidad','Equipo','Sistema','Usuario','Origen','Diferencia','Nota']];
   allMoves.slice().sort((a,b)=>(b.date||0)-(a.date||0)).forEach(m=>{
     const it = byId.get(m.itemId);
-    movAoa.push([m.date ? new Date(m.date) : '', it ? (it.sku||'') : '', it ? it.name : 'Artículo eliminado',
-      m.type==='in' ? 'Entrada' : 'Salida', Number(m.qty)||0, m.by||'', m.note||'']);
+    movAoa.push([m.date ? new Date(m.date) : '', it ? (it.sku||'') : (m.sku||''), it ? it.name : (m.itemName||'Artículo eliminado'),
+      m.type==='in' ? 'Entrada' : 'Salida', Number(m.qty)||0, m.equipoTag||'', m.sistema||'', m.by||'',
+      m.source==='qr' ? 'QR' : 'App', m.diferencia ? 'Sí' : '', m.note||'']);
   });
   const wsMov = XLSX.utils.aoa_to_sheet(movAoa, {cellDates:true, dateNF:'dd/mm/yyyy hh:mm'});
-  wsMov['!cols'] = [{wch:17},{wch:16},{wch:34},{wch:9},{wch:9},{wch:16},{wch:34}];
+  wsMov['!cols'] = [{wch:17},{wch:16},{wch:34},{wch:9},{wch:9},{wch:16},{wch:14},{wch:16},{wch:8},{wch:10},{wch:34}];
   XLSX.utils.book_append_sheet(wb, wsMov, 'Movimientos');
   XLSX.utils.book_append_sheet(wb, buildListasSheet(), 'Listas');
   XLSX.writeFile(wb, `Inventario PDM ${todayISO()}.xlsx`);
@@ -2186,16 +2455,249 @@ async function confirmImportItems(){
 
 
 /* =======================================================
+   QR DE REFACCIONES: QR individual, etiquetas Avery 5523 y escáner
+   ======================================================= */
+async function qrDataUrl(text, size){
+  await loadQRLib();
+  const div = document.createElement('div');
+  new QRCode(div, {text, width:size||320, height:size||320, correctLevel:QRCode.CorrectLevel.Q});
+  const c = div.querySelector('canvas');
+  return c ? c.toDataURL('image/png') : div.querySelector('img').src;
+}
+let qrItemId = null;
+async function openItemQR(){
+  const item = state.items.find(i=>i.id===val('move-item-id'));
+  if(!item) return;
+  qrItemId = item.id;
+  closeOverlay('overlay-item-detail');
+  setText('item-qr-name', `${item.name}${item.sku?' · '+item.sku:''}`);
+  const box = document.getElementById('item-qr-box');
+  box.innerHTML = '';
+  openOverlay('overlay-item-qr');
+  try{
+    const src = await qrDataUrl(itemQrUrl(item.id), 440);
+    box.innerHTML = `<img src="${src}" alt="QR de ${escapeHtml(item.name)}">`;
+  }catch(_){
+    box.innerHTML = '<div class="imp-warn">No se pudo generar el QR (revisa tu conexión).</div>';
+  }
+}
+function copyItemQRLink(){
+  if(!qrItemId) return;
+  const url = itemQrUrl(qrItemId);
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+    .then(()=>toast('Enlace copiado')).catch(()=>prompt('Copia el enlace:', url));
+}
+function printSingleLabel(){
+  if(!qrItemId) return;
+  closeOverlay('overlay-item-qr');
+  openLabelsSheet([qrItemId]);
+}
+
+/* ---------- Etiquetas (hoja carta Avery 5523 / 5163) ----------
+   2 columnas × 5 filas de 4" × 2". Margen superior 0.5", lateral 5/32",
+   separación entre columnas 3/16". "Empezar en la etiqueta" permite
+   aprovechar hojas a medio usar (se cuentan de izquierda a derecha y de
+   arriba abajo). */
+const LABEL_LAYOUT = {perPage:10, cols:2, top:0.5, left:0.15625, w:4, h:2, gapX:0.1875};
+// La hoja de impresión debe colgar directo de <body>: al imprimir se oculta todo lo demás.
+document.body.appendChild(document.getElementById('print-area'));
+let labelsSys = 'Todos';
+let labelsChecked = new Set();
+function labelItemsFiltered(){
+  const sysOrder = n=>{ const i = ITEM_SISTEMAS.findIndex(s=>s.name===n); return i<0 ? 99 : i; };
+  return state.items.filter(i=>labelsSys==='Todos' || i.sistema===labelsSys)
+    .sort((a,b)=> sysOrder(a.sistema)-sysOrder(b.sistema) || lc(a.sku||'~').localeCompare(lc(b.sku||'~')) || lc(a.name).localeCompare(lc(b.name),'es'));
+}
+function openLabelsSheet(onlyIds){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador imprime etiquetas'); return; }
+  labelsSys = 'Todos';
+  labelsChecked = new Set(onlyIds || state.items.map(i=>i.id));
+  const sel = document.getElementById('labels-start');
+  sel.innerHTML = Array.from({length:LABEL_LAYOUT.perPage}, (_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  sel.value = '1';
+  renderLabelsSheet();
+  openOverlay('overlay-labels');
+  loadQRLib().catch(()=>{});
+}
+function setLabelsSys(s){ labelsSys = s; renderLabelsSheet(); }
+function setAllLabelChecks(on){
+  labelItemsFiltered().forEach(i=> on ? labelsChecked.add(i.id) : labelsChecked.delete(i.id));
+  renderLabelsSheet();
+}
+function toggleLabelCheck(id, on){ on ? labelsChecked.add(id) : labelsChecked.delete(id); updateLabelsCount(); }
+function renderLabelsSheet(){
+  document.getElementById('labels-sys-chips').innerHTML = ['Todos', ...ITEM_SISTEMAS.map(s=>s.name)].map(s=>
+    `<div class="chip ${s===labelsSys?'active':''}" onclick="setLabelsSys('${s}')">${s==='Todos'?'':sysDot(s)}${s}</div>`).join('');
+  const list = labelItemsFiltered();
+  document.getElementById('labels-list').innerHTML = list.length===0
+    ? '<div class="imp-row"><span class="msg">No hay refacciones en este sistema</span></div>'
+    : list.map(i=>`<div class="imp-row"><label><input type="checkbox" ${labelsChecked.has(i.id)?'checked':''}
+        onchange="toggleLabelCheck('${escapeHtml(i.id)}', this.checked)">
+        <span class="sku">${escapeHtml(i.sku||'sin SKU')}</span><span>${escapeHtml(i.name)}</span></label></div>`).join('');
+  updateLabelsCount();
+}
+function selectedLabelItems(){ return labelItemsFiltered().filter(i=>labelsChecked.has(i.id)); }
+function updateLabelsCount(){
+  const n = selectedLabelItems().length;
+  const start = Number(val('labels-start'))||1;
+  const sheets = n ? Math.ceil((start-1+n)/LABEL_LAYOUT.perPage) : 0;
+  setText('labels-count', n ? `${n} etiqueta${n>1?'s':''} · ${sheets} hoja${sheets>1?'s':''}` : 'Ninguna refacción seleccionada');
+}
+document.getElementById('labels-start').addEventListener('change', updateLabelsCount);
+async function printSelectedLabels(){
+  const items = selectedLabelItems();
+  if(!items.length){ toast('Selecciona al menos una refacción'); return; }
+  const start = (Number(val('labels-start'))||1) - 1;
+  toast('Preparando etiquetas...');
+  let qrs;
+  try{ qrs = []; for(const it of items) qrs.push(await qrDataUrl(itemQrUrl(it.id), 360)); }
+  catch(_){ toast('No se pudo generar el QR (revisa tu conexión)'); return; }
+  const L = LABEL_LAYOUT;
+  const pages = [];
+  items.forEach((it, i)=>{
+    const p = start + i, page = Math.floor(p / L.perPage), slot = p % L.perPage;
+    const col = slot % L.cols, row = Math.floor(slot / L.cols);
+    const left = L.left + col*(L.w + L.gapX), top = L.top + row*L.h;
+    const color = SISTEMA_COLORS[it.sistema] || '#888';
+    const meta = [it.location?'Ubicación '+it.location:'', it.unit?'Unidad: '+it.unit:''].filter(Boolean).join(' · ');
+    (pages[page] = pages[page] || []).push(`<div class="lbl" style="left:${left}in; top:${top}in;">
+      <div class="band" style="background:${color}"></div>
+      <div class="qr"><img src="${qrs[i]}" alt=""><div class="id">ID ${escapeHtml(it.id)}</div></div>
+      <div class="txt">
+        <div class="sys" style="color:${color}">${escapeHtml(it.sistema||'Sin sistema')}</div>
+        <div class="name">${escapeHtml(it.name)}</div>
+        <div class="sku">${escapeHtml(it.sku||'')}</div>
+        ${meta?`<div class="meta">${escapeHtml(meta)}</div>`:''}
+        <div class="meta">Escanea para registrar salida · PDM</div>
+      </div></div>`);
+  });
+  const area = document.getElementById('print-area');
+  area.innerHTML = pages.map(p=>`<div class="lbl-page">${(p||[]).join('')}</div>`).join('');
+  await Promise.all(Array.from(area.querySelectorAll('img')).map(img=>img.complete ? 0 : new Promise(r=>{ img.onload = img.onerror = r; })));
+  closeOverlay('overlay-labels');
+  const cleanup = ()=>{ area.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(()=>window.print(), 50);
+}
+
+/* ---------- Escáner dentro de la app ----------
+   Usa el lector de códigos del navegador (Chrome en Android) y, si no lo
+   hay (iPhone), la librería jsQR, que se descarga solo la primera vez. */
+const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+let _jsqrPromise = null;
+function loadJsQR(){
+  if(typeof jsQR !== 'undefined') return Promise.resolve();
+  if(!_jsqrPromise){
+    _jsqrPromise = new Promise((resolve, reject)=>{
+      const s = document.createElement('script');
+      s.src = JSQR_URL; s.onload = resolve;
+      s.onerror = ()=>{ _jsqrPromise = null; reject(new Error('No se pudo cargar el lector de QR')); };
+      document.head.appendChild(s);
+    });
+  }
+  return _jsqrPromise;
+}
+let scanStream = null, scanTimer = null, scanActive = false;
+async function openScanner(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast('Este navegador no permite usar la cámara aquí. Escanea la etiqueta con la cámara del celular.');
+    return;
+  }
+  openOverlay('overlay-scanner');
+  setText('scanner-status', 'Abriendo cámara…');
+  scanActive = true;
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false});
+  }catch(err){
+    scanActive = false;
+    setText('scanner-status', err && err.name==='NotAllowedError'
+      ? 'Sin permiso para usar la cámara. Actívalo en la configuración del sitio o escanea con la cámara del celular.'
+      : 'No se pudo abrir la cámara.');
+    return;
+  }
+  if(!scanActive){ stopScannerStream(); return; }
+  const video = document.getElementById('scanner-video');
+  video.srcObject = scanStream;
+  try{ await video.play(); }catch(_){}
+  let detect;
+  try{
+    if('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')){
+      const det = new BarcodeDetector({formats:['qr_code']});
+      detect = async ()=>{ const r = await det.detect(video); return r.length ? r[0].rawValue : null; };
+    } else {
+      await loadJsQR();
+      const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently:true});
+      detect = async ()=>{
+        const w = video.videoWidth, h = video.videoHeight;
+        if(!w || !h) return null;
+        const scale = Math.min(1, 640/Math.max(w,h));
+        canvas.width = Math.round(w*scale); canvas.height = Math.round(h*scale);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(img.data, img.width, img.height, {inversionAttempts:'dontInvert'});
+        return code ? code.data : null;
+      };
+    }
+  }catch(err){
+    setText('scanner-status', 'No se pudo iniciar el lector de QR. Escanea con la cámara del celular.');
+    return;
+  }
+  setText('scanner-status', 'Apunta la cámara al QR de la etiqueta');
+  let ignored = null; // QR que no es de una refacción: no se vuelve a avisar
+  const loop = async ()=>{
+    if(!scanActive) return;
+    let text = null;
+    try{ text = await detect(); }catch(_){}
+    if(text && scanActive && text!==ignored){
+      if(handleScannedText(text)) return;
+      ignored = text;
+      setText('scanner-status', 'Ese QR no es de una refacción de PDM. Apunta a la etiqueta de la refacción.');
+    }
+    scanTimer = setTimeout(loop, 180);
+  };
+  loop();
+}
+function stopScannerStream(){
+  scanActive = false;
+  clearTimeout(scanTimer);
+  if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; }
+  const v = document.getElementById('scanner-video');
+  if(v) v.srcObject = null;
+}
+function closeScanner(){ stopScannerStream(); closeOverlay('overlay-scanner'); }
+/* Acepta el QR de la etiqueta (enlace con #salida=<id>) o, por si acaso,
+   un código con el SKU de la refacción. */
+function itemIdFromScan(text){
+  const t = String(text||'').trim();
+  const i = t.indexOf(SALIDA_HASH_PREFIX);
+  if(i >= 0){ const id = decodeURIComponent(t.slice(i+SALIDA_HASH_PREFIX.length)).trim(); if(id) return id; }
+  const bySku = state.items.find(it=>it.sku && lc(it.sku)===lc(t));
+  return bySku ? bySku.id : null;
+}
+function handleScannedText(text){
+  const id = itemIdFromScan(text);
+  if(!id) return false;
+  if(navigator.vibrate) try{ navigator.vibrate(60); }catch(_){}
+  closeScanner();
+  pendingSalidaId = id;
+  if(currentSession && currentSession.role!=='pdm') goScreen('inventario');
+  tryOpenPendingSalida();
+  return true;
+}
+
+
+/* =======================================================
    EQUIPOS.JS — pantalla de Equipos
    Depende de core.js. Llama a openAddOT() (ots.js) solo al
    crear una OT desde un equipo.
    ======================================================= */
 
-const EQ_CATS = ['Todos','UMA','TUMA','CEN','CH','HEAT','BOMB','Otro'];
+// Filtro de equipos por sistema (antes era por tipo; el tipo se conserva en cada equipo).
+const EQ_CATS = ['Todos', ...EQUIPO_SISTEMAS];
 let activeEqCat = 'Todos';
 function renderEqChips(){
   document.getElementById('eq-chips').innerHTML = EQ_CATS.map(c=>
-    `<div class="chip ${c===activeEqCat?'active':''}" onclick="setEqCat('${c}')">${c}</div>`).join('');
+    `<div class="chip ${c===activeEqCat?'active':''}" onclick="setEqCat('${c}')">${c==='Todos'?'':sysDot(c)}${c}</div>`).join('');
   setText('eq-cat-label', activeEqCat);
   scrollActiveChipIntoView('eq-chips');
 }
@@ -2207,7 +2709,7 @@ function equipoCardHTML(e){
     <div class="icon">${svgIcon(TYPE_ICONS[e.type]||TYPE_ICONS.Otro)}</div>
     <div class="body">
       <div class="title">${escapeHtml(e.tag)}${openOTs>0 ? `<span class="badge">${openOTs} OT abierta${openOTs>1?'s':''}</span>` : ''}</div>
-      <div class="desc">${escapeHtml(e.name)} · ${escapeHtml(e.loc)}</div>
+      <div class="desc">${escapeHtml(equipoSistema(e))} · ${escapeHtml(e.name||'—')}${e.loc?' · '+escapeHtml(e.loc):''}</div>
     </div>
     ${CHEVRON}
   </div>`;
@@ -2216,7 +2718,7 @@ function renderEquipos(){
   renderEqChips();
   const q = lc(val('eq-search')).trim();
   let list = state.equipos.filter(e =>
-    (activeEqCat==='Todos' || e.type===activeEqCat) &&
+    (activeEqCat==='Todos' || equipoSistema(e)===activeEqCat) &&
     (lc(e.tag).includes(q) || lc(e.loc).includes(q) || lc(e.name).includes(q))
   ).sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}));
   document.getElementById('equipos-list').innerHTML = list.length===0
@@ -2228,6 +2730,7 @@ function openAddEquipo(){
   setVal('eq-id', '');
   setVal('eq-tag', '');
   setVal('eq-type', 'UMA');
+  setVal('eq-sistema', EQUIPO_SISTEMAS.includes(activeEqCat) ? activeEqCat : 'HVAC');
   setVal('eq-name', ''); setVal('eq-loc', '');
   openOverlay('overlay-equipo');
 }
@@ -2236,6 +2739,7 @@ function editEquipo(e){
   setVal('eq-id', e.id);
   setVal('eq-tag', e.tag);
   setVal('eq-type', e.type);
+  setVal('eq-sistema', equipoSistema(e));
   setVal('eq-name', e.name);
   setVal('eq-loc', e.loc);
   openOverlay('overlay-equipo');
@@ -2245,12 +2749,29 @@ function saveEquipo(){
   const tag = valTrim('eq-tag');
   if(!tag){ toast('Escribe un tag para el equipo'); return; }
   const id = val('eq-id') || uid();
-  const data = {tag, type:val('eq-type'),
+  const id0 = val('eq-id');
+  if(state.equipos.some(x=>x.id!==id0 && lc(x.tag).trim()===lc(tag))){ toast('Ya existe un equipo con ese tag'); return; }
+  const data = {tag, type:val('eq-type'), sistema:val('eq-sistema'),
     name:valTrim('eq-name'), loc:valTrim('eq-loc')};
   db.collection('equipos').doc(id).set(data)
     .then(()=>toast('Equipo guardado'))
     .catch(err=>toast('Error al guardar: '+err.message));
   closeOverlay('overlay-equipo');
+}
+/* Da de alta (una vez, al entrar un admin) los equipos de Pest Control, SCI
+   e Instalaciones. Si ya existe uno con el mismo tag (p. ej. COMP001), solo
+   se le asigna su sistema; nunca se duplica ni se cambia nada más. */
+let _defaultEquiposChecked = false;
+function ensureDefaultEquipos(){
+  if(_defaultEquiposChecked || !db || !currentSession || currentSession.role!=='admin') return;
+  _defaultEquiposChecked = true;
+  const batch = db.batch(); let n = 0;
+  DEFAULT_EQUIPOS.forEach(d=>{
+    const found = state.equipos.find(e=>lc(e.tag).trim()===lc(d.tag));
+    if(!found){ batch.set(db.collection('equipos').doc(uid()), {...d}); n++; }
+    else if(found.sistema!==d.sistema){ batch.set(db.collection('equipos').doc(found.id), {sistema:d.sistema}, {merge:true}); n++; }
+  });
+  if(n) batch.commit().catch(err=>console.warn('No se pudieron dar de alta los equipos:', err));
 }
 let currentEqDetailId = null;
 function openEqDetail(id){
@@ -2258,7 +2779,7 @@ function openEqDetail(id){
   const e = equipoById(id);
   if(!e) return;
   setText('eqd-tag', e.tag);
-  setText('eqd-meta', `${e.name||'—'} · ${e.loc||'—'} · Tipo ${e.type||'—'}`);
+  setText('eqd-meta', `${equipoSistema(e)} · ${e.name||'—'} · ${e.loc||'—'} · Tipo ${e.type||'—'}`);
   const tag = lc(e.tag).trim();
   const paint = (list)=>{
     const hist = list.filter(o=>o.equipoId && lc(o.equipoId).trim()===tag).sort((a,b)=>(b.created||0)-(a.created||0));
@@ -2267,6 +2788,20 @@ function openEqDetail(id){
       : hist.map(otCardHTML).join('');
   };
   paint(state.ots); // al instante con lo sincronizado (últimos SYNC_DAYS días + abiertas)
+  // Refacciones que se han sacado para este equipo (salidas con QR o desde Inventario).
+  const paintMoves = (list)=>{
+    const ms = list.filter(m=>m.equipoId===id).sort((a,b)=>(b.date||0)-(a.date||0));
+    document.getElementById('eqd-moves').innerHTML = ms.length===0
+      ? `<div class="empty"><div class="t">Sin refacciones</div>Aún no se registran salidas para este equipo</div>`
+      : movesHTML(ms.slice(0,50));
+  };
+  paintMoves(state.moves);
+  if(db) fetchAllDocs(db.collection('moves').where('equipoId','==',id)).then(all=>{
+    if(all && currentEqDetailId===id){
+      const merged = new Map(all.map(m=>[m.id,m])); state.moves.forEach(m=>merged.set(m.id,m));
+      paintMoves(Array.from(merged.values()));
+    }
+  });
   openOverlay('overlay-eq-detail');
   // Luego se completa con las OTs más viejas de este equipo, consultadas solo
   // para él (no se descarga toda la colección).
@@ -3057,6 +3592,10 @@ function lookupDynamicLogin(u, p){
 }
 function doLogout(){
   currentSession = null;
+  pendingSalidaId = null;
+  document.getElementById('login-notice').style.display = 'none';
+  // Que no quede abierta ninguna hoja (ni la cámara) de la sesión anterior.
+  document.querySelectorAll('.overlay.open').forEach(ov=>closeOverlay(ov.id));
   localStorage.removeItem(SESSION_KEY);
   document.body.classList.remove('logged-in','role-admin','role-user','role-pdm');
   document.getElementById('login-screen').classList.remove('hidden');
@@ -3070,7 +3609,16 @@ function applySession(){
   setText('session-role', currentSession.title || currentSession.label);
   startFirestoreSync();
   renderInicio(); renderInventario(); renderEquipos(); renderOTs(); renderChecklistLog();
-  if(location.hash === NEW_OT_HASH){
+  if(currentSession.role==='admin' && state.equipos.length) ensureDefaultEquipos();
+  const salidaId = readSalidaHash() || pendingSalidaId;
+  if(salidaId){
+    // Llegó escaneando la etiqueta de una refacción: directo a su hoja de salida.
+    history.replaceState(null, '', location.pathname + location.search);
+    document.getElementById('login-notice').style.display = 'none';
+    goScreen(currentSession.role==='pdm' ? 'ots' : 'inventario');
+    pendingSalidaId = salidaId;
+    tryOpenPendingSalida();
+  } else if(location.hash === NEW_OT_HASH){
     history.replaceState(null, '', location.pathname + location.search);
     goScreen('ots');
     openAddOT();
@@ -3078,6 +3626,59 @@ function applySession(){
     goScreen(currentSession.role==='pdm' ? 'ots' : 'inicio');
   }
 }
+
+/* ========== QR de refacciones: enlace #salida=<id> ==========
+   La etiqueta lleva la dirección de la app + #salida=<id del artículo>.
+   Se escanea con la cámara del celular (abre la app) o con el botón
+   Escanear de Inventario. Sin sesión, se pide iniciar sesión y después se
+   abre directo la hoja de salida de esa refacción. */
+const SALIDA_HASH_PREFIX = '#salida=';
+let pendingSalidaId = null;
+let _pendingSalidaTimer = null;
+function itemQrUrl(id){ return location.origin + location.pathname + SALIDA_HASH_PREFIX + encodeURIComponent(id); }
+function readSalidaHash(){
+  return location.hash.startsWith(SALIDA_HASH_PREFIX) ? decodeURIComponent(location.hash.slice(SALIDA_HASH_PREFIX.length)).trim() || null : null;
+}
+function tryOpenPendingSalida(){
+  if(!pendingSalidaId || !currentSession) return;
+  if(openItemDetail(pendingSalidaId, 'qr')){ pendingSalidaId = null; clearTimeout(_pendingSalidaTimer); return; }
+  // Aún no llegan los artículos (señal lenta): se reintenta con cada
+  // actualización de inventario y, si tarda, se consulta el artículo directo.
+  clearTimeout(_pendingSalidaTimer);
+  _pendingSalidaTimer = setTimeout(()=>whenFirebaseReady(()=>{
+    const id = pendingSalidaId;
+    if(!id || !db) return;
+    db.collection('items').doc(id).get().then(doc=>{
+      if(pendingSalidaId!==id) return;
+      if(!doc.exists){ pendingSalidaId = null; toast('Este QR no corresponde a ninguna refacción (¿se eliminó?)'); return; }
+      if(!state.items.some(i=>i.id===id)) state.items.push({...doc.data(), id});
+      tryOpenPendingSalida();
+    }).catch(()=>toast('Sin conexión: la refacción se abrirá en cuanto carguen los datos'));
+  }), 6000);
+}
+// Aviso en la pantalla de inicio de sesión cuando se llegó escaneando un QR.
+function showSalidaLoginNotice(id){
+  const el = document.getElementById('login-notice');
+  el.textContent = 'Inicia sesión para registrar la salida de la refacción escaneada.';
+  el.style.display = '';
+  whenFirebaseReady(()=>{
+    if(!db) return;
+    db.collection('items').doc(id).get().then(doc=>{
+      if(doc.exists && !currentSession) el.textContent = `Inicia sesión para registrar la salida de: ${doc.data().name}`;
+    }).catch(()=>{});
+  });
+}
+// QR escaneado con la app ya abierta (o el enlace abierto en esta pestaña).
+window.addEventListener('hashchange', ()=>{
+  const id = readSalidaHash();
+  if(!id) return;
+  pendingSalidaId = id;
+  if(currentSession){
+    history.replaceState(null, '', location.pathname + location.search);
+    if(currentSession.role!=='pdm') goScreen('inventario');
+    tryOpenPendingSalida();
+  } else showSalidaLoginNotice(id);
+});
 function initSession(){
   // Un valor corrupto en localStorage hacía tronar el arranque completo
   // (pantalla en blanco). Ahora simplemente se pide iniciar sesión.
@@ -3686,7 +4287,7 @@ updateNetBanner();
    para no perder lo escrito en un formulario por un toque accidental).
    El detalle de checklist se excluye a propósito: cerrarlo lo BLOQUEA, así
    que solo se cierra con su ✕ o "Guardar cambios". */
-const BACKDROP_CLOSABLE = ['overlay-eq-detail','overlay-users','overlay-export-checklists','overlay-ot-qr'];
+const BACKDROP_CLOSABLE = ['overlay-eq-detail','overlay-users','overlay-export-checklists','overlay-ot-qr','overlay-item-qr','overlay-labels','overlay-scanner'];
 document.querySelectorAll('.overlay').forEach(ov=>{
   ov.addEventListener('click', e=>{
     if(e.target !== ov) return;
@@ -3704,6 +4305,8 @@ document.addEventListener('keydown', e=>{
 
 initTheme();
 renderInicio();
+pendingSalidaId = readSalidaHash();
+if(pendingSalidaId) showSalidaLoginNotice(pendingSalidaId);
 initSession();
 fitAppWidth();
 
