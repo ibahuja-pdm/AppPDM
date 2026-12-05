@@ -1357,7 +1357,9 @@ function goScreen(name){
   if(name==='equipos') renderEquipos();
   if(name==='ots') renderOTs();
   if(name==='checklists') renderChecklistLog();
-  if(name==='dashboard'){ const first=!dashStarted; dashInit(); dashRenderCachedOrLoading(); if(!first && Date.now()-dashLastRefresh > DASH_CONFIG.REFRESH_MS) dashRefresh(); }
+  // Dashboard: consulta Monday.com SOLO al abrir la pantalla (sin
+  // actualizaciones automáticas). Mientras llega, se muestra lo último cargado.
+  if(name==='dashboard'){ dashRenderCachedOrLoading(); dashRefresh(); }
 }
 
 
@@ -2733,17 +2735,16 @@ function doDeleteUser(id){
 
 /* =======================================================
    DASHBOARD.JS — Monitoreo en vivo de Chillers y Compresores
-   (datos desde Monday.com). Independiente de Firestore; se
-   inicia una sola vez al iniciar sesión (ver applySession) y
-   sigue actualizándose en segundo plano cada DASH_CONFIG.REFRESH_MS,
-   sin importar si la pestaña Dashboard está visible o no.
+   (datos desde Monday.com). Independiente de Firestore.
+   Consulta Monday.com SOLO cuando se abre la pantalla Dashboard
+   (ver goScreen): no hay actualizaciones automáticas ni consultas
+   en segundo plano. Para datos nuevos, sal y vuelve a entrar.
    ======================================================= */
 
 const DASH_CONFIG = {
   API_TOKEN:      'eyJhbGciOiJIUzI1NiJ9.eyJ0aWQiOjYyMzQyMjcyOSwiYWFpIjoxMSwidWlkIjoxMDA3NjU5OSwiaWFkIjoiMjAyNi0wMi0xOVQxNjoxMjo1Ni4wMDBaIiwicGVyIjoibWU6d3JpdGUiLCJhY3RpZCI6NDQ3Njg5MSwicmduIjoidXNlMSJ9.nY2MXM-x6fb95m2BvxmhUFVMHLxHrJpnl8ZNyjcFfVA',
   BOARD_CHILLERS:    '18403987245',
   BOARD_COMPRESORES: '18406608853',
-  REFRESH_MS:     60_000,
   MAX_RETRIES:    3,
   RETRY_DELAY_MS: 3_000,
   CHILLER_NAMES:   ['CH001','CH002','CH003','CH004','CH005','CH006','CH007','CH008','CH009','CH010'],
@@ -2777,7 +2778,6 @@ const DASH_COMPRESOR_SUB = {
   COMP003:'Compresor CR4'
 };
 
-let dashStarted = false;
 let dashActiveTab = 'chillers';
 let dashCache = { chillers: null, compresores: null };
 
@@ -3088,13 +3088,8 @@ function dashPaintCompresores(list) {
 let dashLastRefresh = 0;
 let dashInFlight = false;
 async function dashRefresh() {
-  // Con la app en segundo plano (celular bloqueado, otra pestaña) no tiene
-  // caso seguir consultando Monday.com cada minuto: gasta datos, batería y
-  // cuota de la API. Al volver a primer plano se refresca (ver dashInit).
-  // Solo consulta Monday.com mientras el Dashboard está en pantalla: antes se
-  // descargaban TODOS los registros de ambos tableros cada minuto desde que el
-  // usuario iniciaba sesión, aunque nunca abriera el Dashboard. Con datos
-  // móviles eso competía con Firestore y hacía lenta toda la app.
+  // Se llama solo al abrir la pantalla Dashboard (goScreen) o desde el botón
+  // "Reintentar". Si ya hay una consulta en curso no se lanza otra.
   if (document.hidden || !currentSession || dashInFlight) return;
   if (!document.getElementById('screen-dashboard').classList.contains('active')) return;
   dashInFlight = true;
@@ -3176,19 +3171,6 @@ async function dashRefresh() {
   }
 }
 
-/* Arranca el ciclo de datos una sola vez por sesión (ver applySession, justo
-   después de iniciar la sincronización de Firestore) y sigue en segundo
-   plano cada DASH_CONFIG.REFRESH_MS aunque el usuario no esté en la
-   pestaña Dashboard. */
-function dashInit() {
-  if (dashStarted) return;
-  dashStarted = true;
-  dashRefresh();
-  setInterval(dashRefresh, DASH_CONFIG.REFRESH_MS);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() - dashLastRefresh > DASH_CONFIG.REFRESH_MS) dashRefresh();
-  });
-}
 
 
 /* =======================================================
