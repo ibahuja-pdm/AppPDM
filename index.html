@@ -1113,6 +1113,9 @@ function bootFirebase(){
   _firebaseQueue.splice(0).forEach(cb=>{ try{ cb(); }catch(e){ console.error(e); } });
 }
 document.addEventListener('DOMContentLoaded', bootFirebase);
+// Con señal muy débil Firebase puede tardar en bajar la primera vez: se avisa
+// en lugar de dejar la app sin datos y sin explicación.
+setTimeout(()=>{ if(!firebaseReady) toast('Conexión lenta: cargando la base de datos…'); }, 12000);
 
 /* Storage es opcional y pesado: se descarga solo la primera vez que se sube
    o borra una foto. Si el bucket no está habilitado o no hay red, regresa

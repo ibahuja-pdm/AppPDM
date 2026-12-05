@@ -2,44 +2,100 @@
    - La app (index.html, manifest, íconos) se abre AL INSTANTE desde la copia
      guardada en el celular. En segundo plano se descarga la versión del
      servidor; si cambió, se guarda y la página muestra el aviso "Hay una
-     versión nueva · Toca para actualizar". Antes se esperaba a la red hasta
-     3 s en cada apertura, que con datos móviles se sentía en todas.
-   - Solo la primerísima vez (sin copia guardada) se usa la red, con el
-     mismo respaldo de 3 s.
-   - Las librerías de Firebase / QR (CDN) se guardan en caché la primera vez y
-     después se sirven al instante: ya no se descargan en cada apertura.
+     versión nueva · Toca para actualizar".
+   - Publicar una versión nueva no frena la apertura ni borra la copia
+     guardada: la instalación reutiliza lo que ya está en el celular y lo
+     nuevo se descarga en segundo plano (ver "Instalación").
+   - Solo la primerísima vez (sin copia guardada) se usa la red. Si no
+     responde en NO_CACHE_TIMEOUT_MS, se muestra una pantalla de "Conectando"
+     con botón de reintentar, en lugar de dejar la pantalla en negro.
+   - Las librerías de Firebase / QR / Excel (CDN) se guardan la primera vez
+     y se sirven al instante. Su caché no depende de CACHE_VERSION (sus
+     direcciones ya incluyen la versión), así que no se vuelven a bajar
+     cada vez que se publica un cambio.
    - Firestore, Monday.com y Open-Meteo NO se tocan (van directo a la red).
    ¿Cuándo cambiar CACHE_VERSION?
    - Cambios solo en index.html: NO hace falta. La copia guardada se
      actualiza sola y el usuario ve el aviso para recargar.
-   - Cambios en este sw.js, en los íconos, o al cambiar la versión de una
-     librería de CDN: SÍ, súbela (pdm-v4 → pdm-v5...). Así se borran las
-     cachés viejas y no se acumulan versiones en el celular. */
+   - Cambios en este sw.js o en los íconos: SÍ, súbela (pdm-v5 → pdm-v6...). */
 
-const CACHE_VERSION = 'pdm-v4';
+const CACHE_VERSION = 'pdm-v5';
 const APP_CACHE = CACHE_VERSION + '-app';
-const CDN_CACHE = CACHE_VERSION + '-cdn';
+const CDN_CACHE = 'pdm-cdn';                  // estable entre versiones
+const SHELL_URL = './index.html';
 
-const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
+const APP_SHELL = ['./index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
 const CDN_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com'];
-const NETWORK_TIMEOUT_MS = 3000;
+const INSTALL_FETCH_TIMEOUT_MS = 8000;
+const NO_CACHE_TIMEOUT_MS = 10000;
+const REFRESH_TIMEOUT_MS = 20000;
 
+function fetchWithTimeout(url, ms, init) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    fetch(url, init).then((r) => { clearTimeout(t); resolve(r); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
+/* Instalación. IMPORTANTE: mientras un service worker nuevo se instala,
+   Chrome detiene la apertura de la app hasta que termina. Por eso la
+   instalación NO espera a la red cuando ya hay una copia guardada: copia la
+   que ya existe (instantáneo) y la versión nueva se descarga después, en
+   segundo plano (refreshShell / refreshStaticFiles), con el aviso de
+   "Hay una versión nueva". Antes se descargaba todo aquí, sin límite de
+   tiempo: con datos móviles débiles, la primera apertura después de cada
+   publicación se quedaba en negro.
+   Solo la primerísima instalación (sin copia) descarga de la red, con
+   límite de tiempo; si no logra guardar index.html, falla y se reintenta
+   en la siguiente apertura. */
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(APP_CACHE).then((cache) =>
-      // Uno por uno: si falta un archivo (p. ej. icon-512) no truena la instalación.
-      Promise.all(APP_SHELL.map((url) => cache.add(url).catch(() => null)))
-    ).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(APP_CACHE);
+    await Promise.all(APP_SHELL.map(async (url) => {
+      const old = await caches.match(url, { ignoreSearch: true });
+      if (old) { await cache.put(url, old); return; }
+      try {
+        const res = await fetchWithTimeout(url, INSTALL_FETCH_TIMEOUT_MS, { cache: 'no-cache' });
+        if (res && res.ok) await cache.put(url, res);
+      } catch (_) { /* sin copia y sin red: se reintenta después */ }
+    }));
+    if (!(await cache.match(SHELL_URL))) {
+      await caches.delete(APP_CACHE);
+      throw new Error('No se pudo guardar la app; se reintenta en la siguiente apertura');
+    }
+    await self.skipWaiting();
+  })());
 });
 
+/* Activación: primero pasa las librerías de las cachés viejas de CDN a la
+   estable (para no volver a bajarlas) y solo después borra lo viejo. */
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(CACHE_VERSION)).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const cdn = await caches.open(CDN_CACHE);
+    for (const k of keys.filter((k) => /^pdm-v\d+-cdn$/.test(k))) {
+      const old = await caches.open(k);
+      for (const req of await old.keys()) {
+        if (!(await cdn.match(req))) { const r = await old.match(req); if (r) await cdn.put(req, r); }
+      }
+    }
+    await Promise.all(keys.filter((k) => k !== APP_CACHE && k !== CDN_CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    refreshStaticFiles(); // sin await: no debe retrasar la apertura
+  })());
 });
+
+/* Manifest e íconos de la versión nueva, en segundo plano y sin prisa. Si
+   no hay señal se quedan los guardados y se reintenta en la próxima versión. */
+async function refreshStaticFiles() {
+  const cache = await caches.open(APP_CACHE);
+  await Promise.all(APP_SHELL.filter((u) => u !== SHELL_URL).map(async (url) => {
+    try {
+      const res = await fetchWithTimeout(url, 30000, { cache: 'no-cache' });
+      if (res && res.ok) await cache.put(url, res);
+    } catch (_) {}
+  }));
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -48,7 +104,7 @@ self.addEventListener('fetch', (event) => {
 
   // Librerías de CDN (versión fija en la URL): caché primero.
   if (CDN_HOSTS.includes(url.hostname)) {
-    event.respondWith(cacheFirst(req, CDN_CACHE));
+    event.respondWith(cacheFirst(req));
     return;
   }
 
@@ -57,15 +113,16 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     // Toda navegación (/, /index.html, /#nueva-ot...) usa la misma copia.
-    const cachedShell = caches.match('./index.html');
-    event.respondWith(cachedShell.then((c) => c || networkWithTimeout(req, './index.html')));
+    const cachedShell = caches.match(SHELL_URL);
+    event.respondWith(cachedShell.then((c) => c || firstLoad(req)));
     event.waitUntil(cachedShell.then((c) => c ? refreshShell(req) : null));
     return;
   }
-  // manifest, íconos: copia guardada al instante y se actualiza en segundo plano.
-  const cachedAsset = caches.match(req, { ignoreSearch: true });
-  event.respondWith(cachedAsset.then((c) => c || networkWithTimeout(req)));
-  event.waitUntil(cachedAsset.then((c) => c ? refreshAsset(req) : null));
+  // manifest, íconos: copia guardada. No se vuelven a pedir en cada apertura:
+  // solo cambian al publicar un service worker nuevo, que los descarga al
+  // instalarse. (Una actualización en segundo plano colgada por mala señal
+  // podía además retrasar la apertura de la app.)
+  event.respondWith(caches.match(req, { ignoreSearch: true }).then((c) => c || fetch(req)));
 });
 
 /* Baja la versión del servidor (sin usar la caché HTTP del navegador, para
@@ -73,64 +130,64 @@ self.addEventListener('fetch', (event) => {
    acaba de mostrar, la guarda y avisa a la página. */
 async function refreshShell(req) {
   try {
-    const res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+    // Con límite de tiempo: mientras esté pendiente, una versión nueva del
+    // service worker no puede activarse.
+    const res = await fetchWithTimeout(req.url, REFRESH_TIMEOUT_MS, { cache: 'no-cache', credentials: 'same-origin' });
     if (!res || !res.ok) return;
     // Se vuelve a leer de la caché: la copia de respondWith ya se entregó.
-    const cached = await caches.match('./index.html');
+    const cached = await caches.match(SHELL_URL);
     const [fresh, old] = await Promise.all([res.clone().text(), cached ? cached.text() : '']);
     if (fresh === old) return;
     const cache = await caches.open(APP_CACHE);
-    await cache.put('./index.html', res);
+    await cache.put(SHELL_URL, res);
     const wins = await self.clients.matchAll({ type: 'window' });
     wins.forEach((w) => w.postMessage({ type: 'APP_UPDATED' }));
   } catch (_) { /* sin red: se queda la copia guardada */ }
 }
-async function refreshAsset(req) {
-  try {
-    const res = await fetch(req, { cache: 'no-cache' });
-    if (res && res.ok) (await caches.open(APP_CACHE)).put(req, res);
-  } catch (_) {}
-}
 
-async function cacheFirst(req, cacheName) {
+async function cacheFirst(req) {
   const cached = await caches.match(req);
   if (cached) return cached;
   const res = await fetch(req);
   if (res && (res.ok || res.type === 'opaque')) {
-    const cache = await caches.open(cacheName);
+    const cache = await caches.open(CDN_CACHE);
     cache.put(req, res.clone());
   }
   return res;
 }
 
-/* Red primero, pero si no responde en NETWORK_TIMEOUT_MS se usa la copia en
-   caché. La respuesta de red, cuando llega, actualiza la caché para la
-   próxima vez. */
-function networkWithTimeout(req, fallbackUrl) {
+/* Primera apertura en este celular (no hay copia guardada): se usa la red.
+   Si no contesta a tiempo o falla, se muestra la pantalla de "Conectando"
+   en lugar de dejar la pantalla en negro sin explicación. */
+function firstLoad(req) {
   return new Promise((resolve) => {
-    let settled = false;
-    const finish = (res) => { if (!settled && res) { settled = true; resolve(res); } };
-
-    const fromCache = () => caches.match(req, { ignoreSearch: true })
-      .then((c) => c || (fallbackUrl ? caches.match(fallbackUrl) : null));
-
-    const timer = setTimeout(() => fromCache().then(finish), NETWORK_TIMEOUT_MS);
-
+    let done = false;
+    const finish = (r) => { if (!done) { done = true; resolve(r); } };
+    const timer = setTimeout(() => finish(connectingPage()), NO_CACHE_TIMEOUT_MS);
     fetch(req).then((res) => {
       clearTimeout(timer);
       if (res && res.ok) {
-        // Los clones se hacen aquí mismo, antes de entregar la respuesta al navegador.
         const copy = res.clone();
-        const shellCopy = req.mode === 'navigate' ? res.clone() : null;
-        caches.open(APP_CACHE).then((cache) => {
-          cache.put(req, copy);
-          if (shellCopy) cache.put('./index.html', shellCopy);
-        });
+        caches.open(APP_CACHE).then((cache) => cache.put(SHELL_URL, copy));
+        finish(res);
+      } else {
+        finish(connectingPage());
       }
-      finish(res);
-    }).catch(() => {
-      clearTimeout(timer);
-      fromCache().then((c) => finish(c || new Response('Sin conexión', { status: 503 })));
-    });
+    }).catch(() => { clearTimeout(timer); finish(connectingPage()); });
   });
+}
+function connectingPage() {
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>PDM · Mantenimiento</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+.s{width:34px;height:34px;border:3px solid #333;border-top-color:#fff;border-radius:50%;margin:0 auto 18px;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}h1{font-size:19px;margin:0 0 8px}p{color:#9a9aa1;font-size:14px;margin:0 0 22px;line-height:1.4}
+button{background:#fff;color:#000;border:0;border-radius:14px;padding:14px 28px;font-size:16px;font-weight:700}</style></head>
+<body><div><div class="s"></div><h1>Conectando…</h1>
+<p>La señal está débil y la app todavía no se ha descargado en este celular.<br>Se reintenta sola; también puedes tocar el botón.</p>
+<button onclick="location.reload()">Reintentar</button></div>
+<script>setTimeout(function(){location.reload()},15000);addEventListener('online',function(){location.reload()});</script>
+</body></html>`;
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
