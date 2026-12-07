@@ -132,6 +132,9 @@
   .card-overdue{box-shadow:inset 3px 0 0 #FF453A;}
   .stock-bar{height:4px; border-radius:2px; background:var(--card-2); margin-top:8px; overflow:hidden;}
   .stock-bar > div{height:100%; background:#30D158; border-radius:2px;}
+  /* Refacción agotada: texto en rojo (tarjeta y detalle). */
+  .stock-out{color:#FF453A; font-weight:700;}
+  html[data-theme="light"] .stock-out{color:#D70015;}
 
   .net-banner{position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%) translateY(-60px);
     background:#3A3420; color:#FFD180; padding:8px 14px; border-radius:20px; font-size:12.5px; font-weight:700;
@@ -276,7 +279,7 @@ body.role-admin div.seg.user-only {display:flex;}
 body.role-pdm button.pdm-only{display:inline-block;}
 body.role-pdm div.seg.pdm-only{display:flex;}
 
-/* Movimientos de inventario (entrada/salida): solo admin y usuario pueden registrar */
+/* Registrar salidas de inventario: admin, técnico y PDM (las entradas solo admin, ver selectMoveType) */
 body.role-user div.salida-only:not(.seg),
 body.role-pdm div.salida-only:not(.seg),
 body.role-admin div.salida-only:not(.seg) {display:block;}
@@ -286,7 +289,7 @@ body.role-admin div.seg.salida-only {display:flex;}
 body.role-admin div.seg.admin-only {display:flex;}
 
 /* Menú inferior: cada rol solo ve las pantallas a las que tiene acceso.
-   Admin ve las 6 pestañas; Usuario (técnico) no ve Equipos; PDM solo OTs y Ajustes. */
+   Admin y técnico ven las 5 pestañas; PDM solo OTs y Ajustes. */
 body.role-pdm .navbtn[data-screen="inicio"],
 body.role-pdm .navbtn[data-screen="inventario"],
 body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
@@ -429,8 +432,6 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     border:none; border-radius:12px; color:var(--text); font-family:inherit; outline:none;}
   .login-notice{background:#1F3A5F; color:#CFE3FF; border-radius:12px; padding:12px 14px; font-size:14px; margin:0 0 14px; line-height:1.4;}
   html[data-theme="light"] .login-notice{background:#DCEBFF; color:#1F3A5F;}
-  .qr-box{display:flex; justify-content:center; margin:6px 0 4px;}
-  .qr-box canvas, .qr-box img{width:220px !important; height:220px !important; background:#fff; padding:12px; border-radius:14px;}
   .move-tag{display:inline-block; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:6px; margin-left:6px; vertical-align:1px;}
   .move-tag.dif{background:#5A1E1E; color:#FF8A80;}
   html[data-theme="light"] .move-tag.dif{background:#FFE1DE; color:#A3261B;}
@@ -789,7 +790,6 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="detail-qty"><div class="num" id="detail-num">Disponible: 0</div></div>
       <div class="sheet-sub" id="detail-meta" style="text-align:center;"></div>
 
-      <input type="hidden" id="move-type" value="out">
       <input type="hidden" id="move-item-id">
       <div class="seg admin-only" id="move-type-seg">
         <button class="on" id="btn-sel-out" onclick="selectMoveType('out')">▼ Salida</button>
@@ -1036,19 +1036,6 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <button class="btn btn-primary" onclick="exportChecklistsByMachinery('Chiller')">Chiller</button>
       <button class="btn btn-ghost" onclick="exportChecklistsByMachinery('Compresor')">Compresor</button>
       <button class="btn btn-ghost" onclick="exportChecklistsByMachinery('TUMA')">TUMA</button>
-    </div>
-  </div>
-
-  <!-- SHEET: QR de una refacción -->
-  <div class="overlay" id="overlay-item-qr">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>QR de la refacción</span><span class="close" onclick="closeOverlay('overlay-item-qr')">✕</span></div>
-      <div class="sheet-sub" id="item-qr-name" style="text-align:center;"></div>
-      <div id="item-qr-box" class="qr-box"></div>
-      <div class="sheet-sub" style="text-align:center; margin-top:10px;">Al escanearlo se abre la hoja de salida de esta refacción.</div>
-      <button class="btn btn-primary" onclick="printSingleLabel()">Imprimir etiqueta</button>
-      <button class="btn btn-ghost" onclick="copyItemQRLink()">Copiar enlace</button>
     </div>
   </div>
 
@@ -1577,7 +1564,9 @@ function goScreen(name){
 
 function renderInicio(){
   setText('kpi-articulos', state.items.length);
-  const bajo = state.items.filter(i=>i.qty<=i.min);
+  // Agotados primero, luego los de menor stock.
+  const bajo = state.items.filter(i=>i.qty<=i.min)
+    .sort((a,b)=>(isOutOfStock(b)-isOutOfStock(a)) || ((Number(a.qty)||0)-(Number(b.qty)||0)));
   setText('kpi-stock-bajo', bajo.length);
 
   const abiertas = state.ots.filter(o=>o.status!=='Cerrada');
@@ -1587,7 +1576,7 @@ function renderInicio(){
   const vencidas = abiertas.filter(isOTOverdue);
   setText('kpi-ot-vencidas', vencidas.length);
   document.getElementById('kpi-ot-vencidas').style.color = vencidas.length ? '#FF8A80' : '';
-  document.getElementById('kpi-stock-bajo').style.color = bajo.length ? '#FFD180' : '';
+  document.getElementById('kpi-stock-bajo').style.color = bajo.some(isOutOfStock) ? '#FF453A' : bajo.length ? '#FFD180' : '';
 
   // Urgentes = prioridad Alta, equipo en Falla Crítica o ya vencidas.
   // Primero las vencidas, luego por fecha límite y al final las más recientes.
@@ -1686,7 +1675,7 @@ let activeCat = 'Todos';
 // nuevo un chip activo lo quita. "Todos" limpia ambos filtros.
 const SYS_FILTERS = [...ITEM_SISTEMAS.map(s=>s.name), 'Sin sistema'];
 let activeSys = 'Todos';
-function renderCatChips(){
+function renderInvChips(){
   const box = document.getElementById('sys-chips');
   if(!box) return;
   const hasUnassigned = state.items.some(i=>!i.sistema);
@@ -1700,22 +1689,25 @@ function renderCatChips(){
   setText('cat-label', allOn ? 'Todos' : [activeSys, activeCat].filter(x=>x!=='Todos').join(' · '));
   scrollActiveChipIntoView('sys-chips');
 }
-function renderSysChips(){ /* incluido en renderCatChips (una sola fila) */ }
 function setCat(c){ activeCat = activeCat===c ? 'Todos' : c; renderInventario(); }
 function setSys(s){ activeSys = activeSys===s ? 'Todos' : s; renderInventario(); }
 function clearInvFilters(){ activeSys='Todos'; activeCat='Todos'; renderInventario(); }
 
+// Sin existencias (0 o negativo por una diferencia de inventario).
+function isOutOfStock(item){ return (Number(item.qty)||0) <= 0; }
 function itemCardHTML(item){
-  const low = item.qty <= item.min;
+  const out = isOutOfStock(item);
+  const low = !out && item.qty <= item.min;
   const src = itemImageSrc(item);
   const icon = src
     ? `<img src="${escapeHtml(src)}" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`
     : svgIcon(ITEM_ICONS[item.category]||ITEM_ICONS.Otro);
-  return `<div class="card" onclick="openItemDetail('${item.id}')">
+  return `<div class="card${out?' card-overdue':''}" onclick="openItemDetail('${item.id}')">
     <div class="icon">${icon}</div>
     <div class="body">
-      <div class="title">${escapeHtml(item.name)}${low ? '<span class="badge priority-media">BAJO</span>' : ''}</div>
-      <div class="desc">${item.sistema?escapeHtml(item.sistema)+' · ':''}${escapeHtml(item.category)} · ${escapeHtml(item.qty)} ${escapeHtml(item.unit)} en stock · ${escapeHtml(item.sku||'sin SKU')}</div>
+      <div class="title">${escapeHtml(item.name)}${out ? '<span class="badge priority-alta">AGOTADO</span>' : low ? '<span class="badge priority-media">BAJO</span>' : ''}</div>
+      <div class="desc">${out?'<span class="stock-out">':''}${escapeHtml(item.qty)} ${escapeHtml(item.unit||'')} de stock${out?'</span>':''}</div>
+      ${item.location?`<div class="desc">Ubicación ${escapeHtml(item.location)}</div>`:''}
       ${stockBarHTML(item)}
     </div>
     ${CHEVRON}
@@ -1730,8 +1722,7 @@ function stockBarHTML(item){
   return `<div class="stock-bar"><div style="width:${pct}%;${low?'background:#FFD60A;':''}"></div></div>`;
 }
 function renderInventario(){
-  renderSysChips();
-  renderCatChips();
+  renderInvChips();
   const q = lc(val('search-input')).trim();
   let list = state.items.filter(i=>
     (activeSys==='Todos' || (activeSys==='Sin sistema' ? !i.sistema : i.sistema===activeSys)) &&
@@ -2018,7 +2009,6 @@ function selectMoveType(type){
   // Entradas: solo el administrador.
   if(type==='in' && !(currentSession && currentSession.role==='admin')) type = 'out';
   currentMoveType = type;
-  setVal('move-type', type);
   document.getElementById('btn-sel-in').classList.toggle('on', type==='in');
   document.getElementById('btn-sel-out').classList.toggle('on', type==='out');
   updateMoveFormForItem();
@@ -2065,7 +2055,8 @@ function openItemDetail(id, source){
   currentMoveSource = source==='qr' ? 'qr' : 'app';
   setText('detail-name', item.name);
   setVal('move-item-id', id);
-  setText('detail-num', `Disponible: ${item.qty} ${item.unit||''}`.trim());
+  setText('detail-num', isOutOfStock(item) ? 'Agotado: 0 '+(item.unit||'') : `Disponible: ${item.qty} ${item.unit||''}`.trim());
+  document.getElementById('detail-num').classList.toggle('stock-out', isOutOfStock(item));
   setText('detail-meta', [item.sku||'sin SKU', item.location?'Ubicación '+item.location:''].filter(Boolean).join(' · '));
   const img = document.getElementById('detail-img');
   const imgSrc = itemImageSrc(item);
@@ -2241,16 +2232,14 @@ async function buildMovimientosSheet(){
   const ws = XLSX.utils.aoa_to_sheet(movAoa, {cellDates:true, dateNF:'dd/mm/yyyy hh:mm'});
   ws['!cols'] = [{wch:17},{wch:16},{wch:34},{wch:9},{wch:9},{wch:9},{wch:16},{wch:14},{wch:16},{wch:8},{wch:10},{wch:34}];
   ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:Math.max(movAoa.length-1,1), c:movAoa[0].length-1}})};
-  ws.__count = movAoa.length-1;
-  return ws;
+  return {ws, count: movAoa.length-1};
 }
 /* Exportar solo la lista de movimientos (botón en "Movimientos recientes"). */
 async function exportMovesXLSX(){
   if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar los movimientos'); return; }
   toast('Preparando Excel...');
   try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
-  const ws = await buildMovimientosSheet();
-  const n = ws.__count; delete ws.__count;
+  const {ws, count:n} = await buildMovimientosSheet();
   if(!n){ toast('No hay movimientos para exportar'); return; }
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Movimientos');
@@ -2258,18 +2247,22 @@ async function exportMovesXLSX(){
   toast(`Movimientos exportados: ${n}`);
 }
 
+// Orden de refacciones para Excel y etiquetas: sistema (en el orden de
+// ITEM_SISTEMAS), luego SKU, luego nombre.
+function sistemaOrder(n){ const i = ITEM_SISTEMAS.findIndex(s=>s.name===n); return i<0 ? 99 : i; }
+function compareItemsBySistema(a, b){
+  return sistemaOrder(a.sistema)-sistemaOrder(b.sistema) || lc(a.sku||'~').localeCompare(lc(b.sku||'~')) || lc(a.name).localeCompare(lc(b.name),'es');
+}
 async function exportInventoryXLSX(){
   if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar el inventario'); return; }
   toast('Preparando Excel...');
   try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
-  const sysOrder = n=>{ const i = ITEM_SISTEMAS.findIndex(s=>s.name===n); return i<0 ? 99 : i; };
   const rows = state.items.slice()
-    .sort((a,b)=> sysOrder(a.sistema)-sysOrder(b.sistema) || lc(a.sku||'~').localeCompare(lc(b.sku||'~')) || lc(a.name).localeCompare(lc(b.name),'es'))
+    .sort(compareItemsBySistema)
     .map(itemToRow);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet(rows), 'Refacciones');
-  const wsMov = await buildMovimientosSheet(); delete wsMov.__count;
-  XLSX.utils.book_append_sheet(wb, wsMov, 'Movimientos');
+  XLSX.utils.book_append_sheet(wb, (await buildMovimientosSheet()).ws, 'Movimientos');
   XLSX.utils.book_append_sheet(wb, buildListasSheet(), 'Listas');
   XLSX.writeFile(wb, `Inventario PDM ${todayISO()}.xlsx`);
   toast(`Inventario exportado: ${rows.length} refacciones`);
@@ -2533,34 +2526,6 @@ async function qrDataUrl(text, size){
   const c = div.querySelector('canvas');
   return c ? c.toDataURL('image/png') : div.querySelector('img').src;
 }
-let qrItemId = null;
-async function openItemQR(){
-  const item = state.items.find(i=>i.id===val('move-item-id'));
-  if(!item) return;
-  qrItemId = item.id;
-  closeOverlay('overlay-item-detail');
-  setText('item-qr-name', `${item.name}${item.sku?' · '+item.sku:''}`);
-  const box = document.getElementById('item-qr-box');
-  box.innerHTML = '';
-  openOverlay('overlay-item-qr');
-  try{
-    const src = await qrDataUrl(itemQrUrl(item.id), 440);
-    box.innerHTML = `<img src="${src}" alt="QR de ${escapeHtml(item.name)}">`;
-  }catch(_){
-    box.innerHTML = '<div class="imp-warn">No se pudo generar el QR (revisa tu conexión).</div>';
-  }
-}
-function copyItemQRLink(){
-  if(!qrItemId) return;
-  const url = itemQrUrl(qrItemId);
-  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-    .then(()=>toast('Enlace copiado')).catch(()=>prompt('Copia el enlace:', url));
-}
-function printSingleLabel(){
-  if(!qrItemId) return;
-  closeOverlay('overlay-item-qr');
-  openLabelsSheet([qrItemId]);
-}
 
 /* ---------- Etiquetas QR de medida configurable (hoja carta) ----------
    Se elige ancho × alto en cm y la app calcula cuántas caben en la hoja
@@ -2626,9 +2591,8 @@ document.body.appendChild(document.getElementById('print-area'));
 let labelsSys = 'Todos';
 let labelsChecked = new Set();
 function labelItemsFiltered(){
-  const sysOrder = n=>{ const i = ITEM_SISTEMAS.findIndex(s=>s.name===n); return i<0 ? 99 : i; };
   return state.items.filter(i=>labelsSys==='Todos' || i.sistema===labelsSys)
-    .sort((a,b)=> sysOrder(a.sistema)-sysOrder(b.sistema) || lc(a.sku||'~').localeCompare(lc(b.sku||'~')) || lc(a.name).localeCompare(lc(b.name),'es'));
+    .sort(compareItemsBySistema);
 }
 function openLabelsSheet(onlyIds){
   if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador imprime etiquetas'); return; }
@@ -2637,7 +2601,6 @@ function openLabelsSheet(onlyIds){
   setVal('lbl-w', labelPrefs.w); setVal('lbl-h', labelPrefs.h);
   document.getElementById('lbl-qr-only').checked = !!labelPrefs.qrOnly;
   document.getElementById('lbl-cut').checked = labelPrefs.cut!==false;
-  document.getElementById('labels-start').value = '1';
   renderLabelsSheet();
   onLabelSizeChange();
   setVal('labels-start', '1');
@@ -4247,8 +4210,20 @@ function dashPaintCompresores(list) {
   list.forEach((cp, i) => dashRenderCompresorCard(cp, i * 80));
 }
 
+/* Lectura más reciente de cada equipo (por nombre) y lectura de columnas. */
+function dashLatestByName(items, names){
+  const latest = new Map();
+  items.forEach(item => {
+    const name = (item.name||'').trim().toUpperCase();
+    if (!names.includes(name)) return;
+    if (!latest.has(name) || new Date(item.created_at) > new Date(latest.get(name).created_at)) latest.set(name, item);
+  });
+  return latest;
+}
+function dashText(item, colId){ return item.column_values.find(c=>c.id===colId)?.text; }
+function dashNum(item, colId){ return parseFloat(dashText(item, colId)?.replace(/[^\d.-]/g,'')) || 0; }
+
 /* ── CICLO DE ACTUALIZACIÓN ── */
-let dashLastRefresh = 0;
 let dashInFlight = false;
 async function dashRefresh() {
   // Se llama solo al abrir la pantalla Dashboard (goScreen) o desde el botón
@@ -4263,17 +4238,11 @@ async function dashRefresh() {
       dashFetchLatestItems(DASH_CONFIG.BOARD_COMPRESORES, DASH_CONFIG.COMPRESOR_NAMES, Object.values(DASH_CONFIG.COL_CP))
     ]);
 
-    const latestCH = new Map();
-    chillerItems.forEach(item => {
-      const name = item.name.trim().toUpperCase();
-      if (!DASH_CONFIG.CHILLER_NAMES.includes(name)) return;
-      if (!latestCH.has(name) || new Date(item.created_at) > new Date(latestCH.get(name).created_at))
-        latestCH.set(name, item);
-    });
+    const latestCH = dashLatestByName(chillerItems, DASH_CONFIG.CHILLER_NAMES);
     const chillers = [];
     DASH_CONFIG.CHILLER_NAMES.forEach((name, i) => {
       const item = latestCH.get(name); if (!item) return;
-      const gv = id => parseFloat(item.column_values.find(c=>c.id===id)?.text?.replace(/[^\d.-]/g,'')) || 0;
+      const gv = id => dashNum(item, id);
       chillers.push({
         id: i, name, sub: DASH_CHILLER_SUB[name] || 'Equipo',
         carga:   gv(DASH_CONFIG.COL_CH.CARGA),
@@ -4281,28 +4250,22 @@ async function dashRefresh() {
         tempIn:  gv(DASH_CONFIG.COL_CH.TEMP_IN),
         presOut: gv(DASH_CONFIG.COL_CH.PRES_OUT),
         presIn:  gv(DASH_CONFIG.COL_CH.PRES_IN),
-        status:  dashParseStatus(item.column_values.find(c=>c.id===DASH_CONFIG.COL_CH.STATUS)?.text)
+        status:  dashParseStatus(dashText(item, DASH_CONFIG.COL_CH.STATUS))
       });
     });
 
-    const latestCP = new Map();
-    compresorItems.forEach(item => {
-      const name = item.name.trim().toUpperCase();
-      if (!DASH_CONFIG.COMPRESOR_NAMES.includes(name)) return;
-      if (!latestCP.has(name) || new Date(item.created_at) > new Date(latestCP.get(name).created_at))
-        latestCP.set(name, item);
-    });
+    const latestCP = dashLatestByName(compresorItems, DASH_CONFIG.COMPRESOR_NAMES);
     const compresores = [];
     DASH_CONFIG.COMPRESOR_NAMES.forEach((name, i) => {
       const item = latestCP.get(name); if (!item) return;
-      const gv = id => parseFloat(item.column_values.find(c=>c.id===id)?.text?.replace(/[^\d.-]/g,'')) || 0;
+      const gv = id => dashNum(item, id);
       compresores.push({
         id: 'cp' + i, name, sub: DASH_COMPRESOR_SUB[name] || 'Equipo',
         tempCarga:    gv(DASH_CONFIG.COL_CP.TEMP_CARGA),
         tempDescarga: gv(DASH_CONFIG.COL_CP.TEMP_DESCARGA),
         presCarga:    gv(DASH_CONFIG.COL_CP.PRES_CARGA),
         presDescarga: gv(DASH_CONFIG.COL_CP.PRES_DESCARGA),
-        status:       dashParseStatus(item.column_values.find(c=>c.id===DASH_CONFIG.COL_CP.STATUS)?.text)
+        status:       dashParseStatus(dashText(item, DASH_CONFIG.COL_CP.STATUS))
       });
     });
 
@@ -4314,7 +4277,6 @@ async function dashRefresh() {
       dashPaintChillers(chillers);
       dashPaintCompresores(compresores);
     }
-    dashLastRefresh = Date.now();
 
     const now = new Date();
     const pad = n => String(n).padStart(2,'0');
@@ -4411,7 +4373,7 @@ updateNetBanner();
    para no perder lo escrito en un formulario por un toque accidental).
    El detalle de checklist se excluye a propósito: cerrarlo lo BLOQUEA, así
    que solo se cierra con su ✕ o "Guardar cambios". */
-const BACKDROP_CLOSABLE = ['overlay-eq-detail','overlay-users','overlay-export-checklists','overlay-ot-qr','overlay-item-qr','overlay-labels','overlay-scanner'];
+const BACKDROP_CLOSABLE = ['overlay-eq-detail','overlay-users','overlay-export-checklists','overlay-ot-qr','overlay-labels','overlay-scanner'];
 document.querySelectorAll('.overlay').forEach(ov=>{
   ov.addEventListener('click', e=>{
     if(e.target !== ov) return;
