@@ -410,17 +410,17 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   /* ---------- Módulo QR de refacciones ---------- */
   .scan-btn{flex-shrink:0; width:40px; height:40px; margin:-6px -8px -6px 0; border:none; border-radius:10px;
     background:var(--card-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;}
-  .chip-row-sys{padding-bottom:8px;}
+  .chip-row-sys{padding-bottom:16px; align-items:center;}
+  .chip-sep{flex-shrink:0; width:1px; height:24px; background:var(--divider); margin:0 4px;}
   .chip-row-sys .chip{min-height:38px; padding:8px 14px; font-size:13.5px;}
   .chip .sys-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px;}
   /* Acciones secundarias del detalle (admin): chicas y en una línea, para
      que "Registrar salida" sea el botón principal. */
-  body.role-admin div.detail-secondary.admin-only{display:flex; gap:8px; margin-top:12px;}
-  .detail-secondary button{flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
-    min-height:40px; padding:8px 10px; border:none; border-radius:10px; background:transparent;
-    color:var(--text-dim); font-size:13.5px; font-weight:600; font-family:inherit; cursor:pointer;
-    box-shadow:inset 0 0 0 1px var(--divider);}
-  .detail-secondary button:active{background:var(--card-2);}
+  body.role-admin div.detail-secondary.admin-only{display:flex; justify-content:flex-start; margin-top:14px;}
+  .detail-link{display:inline-flex; align-items:center; min-height:44px; padding:0;
+    color:#0A84FF; font-size:15px; font-weight:600; text-decoration:none; cursor:pointer;}
+  .detail-link:active{opacity:.6;}
+  html[data-theme="light"] .detail-link{color:#0066CC;}
   .qty-label{display:block; font-size:12px; color:var(--text-dim); font-weight:600; margin-bottom:6px;}
   .qty-stepper{display:flex; gap:8px; align-items:stretch; margin-bottom:14px;}
   .qty-stepper button{width:56px; min-height:52px; border:none; border-radius:12px; background:var(--card-2); color:var(--text);
@@ -452,17 +452,24 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     #print-area{display:block !important;}
     .lbl-page{position:relative; width:8.5in; height:11in; page-break-after:always; break-after:page; overflow:hidden;}
     .lbl-page:last-child{page-break-after:auto; break-after:auto;}
-    .lbl{position:absolute; width:4in; height:2in; box-sizing:border-box; padding:0.12in 0.14in 0.12in 0.2in;
-      display:flex; gap:0.12in; align-items:center; font-family:Arial, Helvetica, sans-serif; color:#000; overflow:hidden;}
-    .lbl .band{position:absolute; left:0; top:0; bottom:0; width:0.11in;}
-    .lbl .qr{width:1.62in; flex-shrink:0; text-align:center;}
-    .lbl .qr img{width:1.62in; height:1.62in; display:block;}
-    .lbl .qr .id{font-size:6.5pt; color:#444; margin-top:1px; letter-spacing:.2px;}
-    .lbl .txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:0.05in;}
-    .lbl .name{font-size:12pt; font-weight:700; line-height:1.15; max-height:0.83in; overflow:hidden;}
-    .lbl .sku{font-size:10.5pt; font-weight:700; font-family:'Courier New', monospace;}
-    .lbl .sys{font-size:8.5pt; font-weight:700; text-transform:uppercase; letter-spacing:.4px;}
-    .lbl .meta{font-size:7.5pt; color:#444;}
+    /* Etiqueta de tamaño configurable (ancho/alto/QR/letra van en el style de
+       cada etiqueta). Todo va centrado dentro de la etiqueta.
+       .lbl-h = QR a la izquierda y texto a la derecha (etiquetas anchas).
+       .lbl-v = QR arriba y texto abajo (etiquetas cuadradas o altas, ej. bins).
+       .lbl-cut = contorno punteado gris claro como guía para cortar. */
+    .lbl{position:absolute; box-sizing:border-box; display:flex; align-items:center; justify-content:center;
+      font-family:Arial, Helvetica, sans-serif; color:#000; overflow:hidden; font-size:var(--fs);}
+    .lbl-cut{outline:0.5px dashed #BBB; outline-offset:-0.25px;}
+    .lbl-h{flex-direction:row; gap:0.2cm; text-align:left;}
+    .lbl-v{flex-direction:column; gap:0.12cm; text-align:center;}
+    .lbl .qr{flex-shrink:0; width:var(--qr); height:var(--qr);}
+    .lbl .qr img{width:100%; height:100%; display:block; image-rendering:pixelated;}
+    .lbl .txt{flex:0 1 auto; min-width:0; max-width:100%; display:flex; flex-direction:column; gap:0.05cm;}
+    .lbl .name{font-size:1em; font-weight:700; line-height:1.15; overflow:hidden;
+      display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; flex-shrink:0;}
+    .lbl-h .txt{flex:1;}  /* QR siempre en la misma posición; el texto ocupa el resto */
+    .lbl .sku{font-size:.94em; font-weight:700; font-family:'Courier New', monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .lbl .loc{font-size:.88em; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   }
 
   /* Inventario: Importar / Exportar / + Agregar en la misma fila */
@@ -579,11 +586,11 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
           </button>
         </div>
         <div class="chip-row chip-row-sys" id="sys-chips"></div>
-        <div class="chip-row" id="cat-chips"></div>
       </div>
       <div id="inventario-list"></div>
 
-      <div class="row-head"><span class="label sm">Movimientos recientes</span></div>
+      <div class="row-head"><span class="label sm">Movimientos recientes</span>
+        <button class="pill-btn-ghost admin-only" onclick="exportMovesXLSX()" title="Exportar todos los movimientos a Excel">Exportar</button></div>
       <div id="recent-moves"></div>
     </section>
 
@@ -690,7 +697,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       </div>
       <div class="card admin-only" onclick="openLabelsSheet()">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div>
-        <div class="body"><div class="title">Imprimir etiquetas QR</div><div class="desc">Etiquetas de refacciones para hoja carta Avery 5523 (2" × 4", 10 por hoja).</div></div>
+        <div class="body"><div class="title">Imprimir etiquetas QR</div><div class="desc">Etiquetas de refacciones en hoja carta, de la medida que necesites (bins, estantes…).</div></div>
         <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
       </div>
       <div class="card" onclick="exportData()">
@@ -752,7 +759,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <label class="field"><span>Categoría</span><select id="f-cat"></select></label>
       </div>
       <div class="field-row">
-        <label class="field"><span>Unidad</span><input id="f-unit" placeholder="pza, lt, kg..."></label>
+        <label class="field"><span>Unidad</span><select id="f-unit"></select></label>
         <label class="field"><span>Ubicación</span><input id="f-location" placeholder="Ej. A1-N2"></label>
       </div>
       <label class="field"><span>SKU / código</span><input id="f-sku" placeholder="Se genera solo si lo dejas vacío"></label>
@@ -766,7 +773,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <label class="field"><span>Punto de reorden</span><input id="f-reorder" type="number" min="0" placeholder="= mínimo"></label>
       </div>
       <label class="field"><span>¿Crítica?</span>
-        <select id="f-critical"><option value="no">No</option><option value="si">Sí: sin ella un equipo se para</option></select>
+        <select id="f-critical"><option value="si">SI</option><option value="no">NO</option></select>
       </label>
       <label class="field"><span>Notas (opcional)</span><textarea id="f-notes" rows="2" placeholder="Proveedor, equipos donde se usa…"></textarea></label>
       <button class="btn btn-primary" onclick="saveItem()">Guardar artículo</button>
@@ -804,12 +811,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <button class="btn btn-primary" id="move-submit-btn" onclick="registerMove()">Registrar salida</button>
       </div>
       <div class="admin-only detail-secondary">
-        <button type="button" onclick="openItemQR()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h.01"/></svg>
-          Ver QR / etiqueta</button>
-        <button type="button" onclick="editFromDetail()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
-          Editar artículo</button>
+        <a href="#" class="detail-link" onclick="event.preventDefault(); editFromDetail()">Editar artículo</a>
       </div>
     </div>
   </div>
@@ -1050,12 +1052,20 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     </div>
   </div>
 
-  <!-- SHEET: Imprimir etiquetas QR (Avery 5523) -->
+  <!-- SHEET: Imprimir etiquetas QR (medida configurable, hoja carta) -->
   <div class="overlay" id="overlay-labels">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-title"><span>Imprimir etiquetas QR</span><span class="close" onclick="closeOverlay('overlay-labels')">✕</span></div>
-      <div class="sheet-sub">Hoja carta Avery 5523 (o 5163): 2" × 4", 10 etiquetas por hoja, impresora láser. Al imprimir, elige tamaño Carta y escala 100%.</div>
+      <div class="sheet-sub">Hoja carta. Elige la medida de la etiqueta (por ejemplo, el frente del bin): el QR y el texto se centran solos. Al imprimir, elige tamaño Carta, márgenes Ninguno y escala 100%.</div>
+      <div class="field-row">
+        <label class="field"><span>Ancho (cm)</span><input id="lbl-w" type="number" min="1" max="20.9" step="0.1" inputmode="decimal" oninput="onLabelSizeChange()"></label>
+        <label class="field"><span>Alto (cm)</span><input id="lbl-h" type="number" min="1" max="27.3" step="0.1" inputmode="decimal" oninput="onLabelSizeChange()"></label>
+      </div>
+      <div class="chip-row" id="lbl-presets"></div>
+      <label class="imp-check"><input type="checkbox" id="lbl-qr-only" onchange="onLabelSizeChange()"><span>Solo QR (sin nombre, SKU ni ubicación)</span></label>
+      <label class="imp-check"><input type="checkbox" id="lbl-cut" onchange="onLabelSizeChange()"><span>Guías punteadas para cortar</span></label>
+      <div class="sheet-sub" id="lbl-layout-info" style="margin:0 0 14px;"></div>
       <div class="chip-row" id="labels-sys-chips"></div>
       <div class="labels-tools">
         <button class="pill-btn-ghost" type="button" onclick="setAllLabelChecks(true)">Todas</button>
@@ -1657,25 +1667,43 @@ function sysDot(name){ return `<span class="sys-dot" style="background:${SISTEMA
   sel.innerHTML = ITEM_CATEGORIES.map(c=>`<option>${c.name}</option>`).join('') +
     `<optgroup label="Anteriores">${LEGACY_CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</optgroup>`;
 })();
-let activeCat = 'Todos';
-function renderCatChips(){
-  document.getElementById('cat-chips').innerHTML = CATS.map(c=>
-    `<div class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
-  setText('cat-label', activeCat);
-  scrollActiveChipIntoView('cat-chips');
+// Unidades de medida de las refacciones (lista fija del formulario).
+const ITEM_UNITS = ['pza','caja','litros','metros','galón'];
+/* Llena el select de Unidad. Si el artículo trae una unidad que no está en
+   la lista (ej. "lt" o "kg" de antes), se agrega como opción extra para no
+   perderla al editar. */
+function fillUnitSelect(current){
+  const sel = document.getElementById('f-unit');
+  const opts = ITEM_UNITS.slice();
+  if(current && !opts.some(u=>lc(u)===lc(current))) opts.push(current);
+  sel.innerHTML = opts.map(u=>`<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+  const match = opts.find(u=>lc(u)===lc(current||''));
+  sel.value = match || 'pza';
 }
-function setCat(c){ activeCat=c; renderCatChips(); renderInventario(); }
-// Filtro por sistema (encima del de categorías).
-const SYS_FILTERS = ['Todos', ...ITEM_SISTEMAS.map(s=>s.name), 'Sin sistema'];
+let activeCat = 'Todos';
+// Filtros de Inventario en UNA sola fila: primero los sistemas y después las
+// categorías. Se puede combinar uno de cada (ej. HVAC + Filtros); tocar de
+// nuevo un chip activo lo quita. "Todos" limpia ambos filtros.
+const SYS_FILTERS = [...ITEM_SISTEMAS.map(s=>s.name), 'Sin sistema'];
 let activeSys = 'Todos';
-function renderSysChips(){
+function renderCatChips(){
   const box = document.getElementById('sys-chips');
   if(!box) return;
   const hasUnassigned = state.items.some(i=>!i.sistema);
-  box.innerHTML = SYS_FILTERS.filter(s=>s!=='Sin sistema' || hasUnassigned || activeSys==='Sin sistema').map(s=>
-    `<div class="chip ${s===activeSys?'active':''}" onclick="setSys('${s}')">${s==='Todos'||s==='Sin sistema'?'':sysDot(s)}${s}</div>`).join('');
+  const allOn = activeSys==='Todos' && activeCat==='Todos';
+  const sysHtml = SYS_FILTERS.filter(s=>s!=='Sin sistema' || hasUnassigned || activeSys==='Sin sistema').map(s=>
+    `<div class="chip ${s===activeSys?'active':''}" onclick="setSys('${s}')">${s==='Sin sistema'?'':sysDot(s)}${s}</div>`).join('');
+  const catHtml = CATS.slice(1).map(c=>
+    `<div class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
+  box.innerHTML = `<div class="chip ${allOn?'active':''}" onclick="clearInvFilters()">Todos</div>`
+    + sysHtml + '<span class="chip-sep" aria-hidden="true"></span>' + catHtml;
+  setText('cat-label', allOn ? 'Todos' : [activeSys, activeCat].filter(x=>x!=='Todos').join(' · '));
+  scrollActiveChipIntoView('sys-chips');
 }
-function setSys(s){ activeSys=s; renderInventario(); }
+function renderSysChips(){ /* incluido en renderCatChips (una sola fila) */ }
+function setCat(c){ activeCat = activeCat===c ? 'Todos' : c; renderInventario(); }
+function setSys(s){ activeSys = activeSys===s ? 'Todos' : s; renderInventario(); }
+function clearInvFilters(){ activeSys='Todos'; activeCat='Todos'; renderInventario(); }
 
 function itemCardHTML(item){
   const low = item.qty <= item.min;
@@ -1893,7 +1921,7 @@ function openAddItem(){
   ['f-id','f-name','f-sku','f-location','f-part','f-reorder','f-notes'].forEach(id=>setVal(id, ''));
   setVal('f-sistema', ITEM_SISTEMAS.some(x=>x.name===activeSys) ? activeSys : '');
   setVal('f-cat', CATS.includes(activeCat) && activeCat!=='Todos' ? activeCat : 'Mecánicas');
-  setVal('f-unit', '');
+  fillUnitSelect('pza');
   setVal('f-qty', 0);
   setVal('f-min', 1);
   setVal('f-max', 10);
@@ -1909,7 +1937,7 @@ function openEditItem(item){
   setVal('f-id', item.id);
   setVal('f-name', item.name);
   setVal('f-cat', item.category);
-  setVal('f-unit', item.unit);
+  fillUnitSelect(item.unit);
   setVal('f-sku', item.sku||'');
   setVal('f-sistema', item.sistema||'');
   setVal('f-location', item.location||'');
@@ -1999,22 +2027,28 @@ function stepMoveQty(d){
   const el = document.getElementById('move-qty');
   el.value = Math.max(1, (Math.floor(Number(el.value))||0) + d);
 }
-/* Lista de equipos para la salida, agrupada por sistema. El sistema de la
-   refacción va primero (es lo más probable), pero se puede elegir cualquier
-   equipo: el consumo se carga al sistema del EQUIPO elegido. */
+/* Lista de equipos para la salida: SOLO los equipos del sistema de la
+   refacción (ej. una refacción de SCI solo muestra Bomba SCI 1, Motor 1...).
+   Si la refacción no tiene sistema, o su sistema aún no tiene equipos dados
+   de alta, se muestran todos agrupados por sistema para no bloquear la salida. */
 function fillMoveEquipoSelect(item){
   const sel = document.getElementById('move-equipo');
   const prev = sel.value;
-  const order = [item.sistema, ...EQUIPO_SISTEMAS.filter(s=>s!==item.sistema)].filter(s=>EQUIPO_SISTEMAS.includes(s));
-  const groups = order.map(sys=>{
-    const eqs = state.equipos.filter(e=>equipoSistema(e)===sys)
-      .sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}));
-    if(!eqs.length) return '';
-    return `<optgroup label="${escapeHtml(sys)}">${eqs.map(e=>
-      `<option value="${escapeHtml(e.id)}">${escapeHtml(e.tag)}${e.name?' · '+escapeHtml(e.name):''}</option>`).join('')}</optgroup>`;
-  }).join('');
-  sel.innerHTML = `<option value="">Elige el equipo…</option>` + groups;
-  if(prev && state.equipos.some(e=>e.id===prev)) sel.value = prev;
+  const optionsFor = eqs => eqs.slice()
+    .sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}))
+    .map(e=>`<option value="${escapeHtml(e.id)}">${escapeHtml(e.tag)}${e.name?' · '+escapeHtml(e.name):''}</option>`).join('');
+  const own = EQUIPO_SISTEMAS.includes(item.sistema) ? state.equipos.filter(e=>equipoSistema(e)===item.sistema) : [];
+  let html;
+  if(own.length){
+    html = optionsFor(own);
+  } else {
+    html = EQUIPO_SISTEMAS.map(sys=>{
+      const eqs = state.equipos.filter(e=>equipoSistema(e)===sys);
+      return eqs.length ? `<optgroup label="${escapeHtml(sys)}">${optionsFor(eqs)}</optgroup>` : '';
+    }).join('');
+  }
+  sel.innerHTML = `<option value="">Elige el equipo…</option>` + html;
+  if(prev && sel.querySelector(`option[value="${CSS.escape(prev)}"]`)) sel.value = prev;
 }
 function updateMoveFormForItem(){
   const item = state.items.find(i=>i.id===val('move-item-id'));
@@ -2032,7 +2066,7 @@ function openItemDetail(id, source){
   setText('detail-name', item.name);
   setVal('move-item-id', id);
   setText('detail-num', `Disponible: ${item.qty} ${item.unit||''}`.trim());
-  setText('detail-meta', [item.sku||'sin SKU', item.sistema||'Sin sistema', item.category, item.location?'Ubicación '+item.location:''].filter(Boolean).join(' · '));
+  setText('detail-meta', [item.sku||'sin SKU', item.location?'Ubicación '+item.location:''].filter(Boolean).join(' · '));
   const img = document.getElementById('detail-img');
   const imgSrc = itemImageSrc(item);
   if(imgSrc){ img.src = imgSrc; img.style.display='block'; }
@@ -2192,6 +2226,38 @@ function buildListasSheet(){
   return ws;
 }
 
+/* Hoja "Movimientos" con el histórico completo (en memoria solo están los
+   últimos MOVES_LIMIT). La usan el Excel de inventario y el de solo movimientos. */
+async function buildMovimientosSheet(){
+  const allMoves = (db ? await fetchAllDocs(db.collection('moves')) : null) || state.moves;
+  const byId = new Map(state.items.map(i=>[i.id,i]));
+  const movAoa = [['Fecha','SKU','Descripción','Tipo','Cantidad','Unidad','Equipo','Sistema','Usuario','Origen','Diferencia','Nota']];
+  allMoves.slice().sort((a,b)=>(b.date||0)-(a.date||0)).forEach(m=>{
+    const it = byId.get(m.itemId);
+    movAoa.push([m.date ? new Date(m.date) : '', it ? (it.sku||'') : (m.sku||''), it ? it.name : (m.itemName||'Artículo eliminado'),
+      m.type==='in' ? 'Entrada' : 'Salida', Number(m.qty)||0, it ? (it.unit||'') : '', m.equipoTag||'', m.sistema||'', m.by||'',
+      m.source==='qr' ? 'QR' : 'App', m.diferencia ? 'Sí' : '', m.note||'']);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(movAoa, {cellDates:true, dateNF:'dd/mm/yyyy hh:mm'});
+  ws['!cols'] = [{wch:17},{wch:16},{wch:34},{wch:9},{wch:9},{wch:9},{wch:16},{wch:14},{wch:16},{wch:8},{wch:10},{wch:34}];
+  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:Math.max(movAoa.length-1,1), c:movAoa[0].length-1}})};
+  ws.__count = movAoa.length-1;
+  return ws;
+}
+/* Exportar solo la lista de movimientos (botón en "Movimientos recientes"). */
+async function exportMovesXLSX(){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar los movimientos'); return; }
+  toast('Preparando Excel...');
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  const ws = await buildMovimientosSheet();
+  const n = ws.__count; delete ws.__count;
+  if(!n){ toast('No hay movimientos para exportar'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Movimientos');
+  XLSX.writeFile(wb, `Movimientos PDM ${todayISO()}.xlsx`);
+  toast(`Movimientos exportados: ${n}`);
+}
+
 async function exportInventoryXLSX(){
   if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar el inventario'); return; }
   toast('Preparando Excel...');
@@ -2202,18 +2268,7 @@ async function exportInventoryXLSX(){
     .map(itemToRow);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet(rows), 'Refacciones');
-  // Movimientos: histórico completo (en memoria solo están los recientes).
-  const allMoves = (db ? await fetchAllDocs(db.collection('moves')) : null) || state.moves;
-  const byId = new Map(state.items.map(i=>[i.id,i]));
-  const movAoa = [['Fecha','SKU','Descripción','Tipo','Cantidad','Equipo','Sistema','Usuario','Origen','Diferencia','Nota']];
-  allMoves.slice().sort((a,b)=>(b.date||0)-(a.date||0)).forEach(m=>{
-    const it = byId.get(m.itemId);
-    movAoa.push([m.date ? new Date(m.date) : '', it ? (it.sku||'') : (m.sku||''), it ? it.name : (m.itemName||'Artículo eliminado'),
-      m.type==='in' ? 'Entrada' : 'Salida', Number(m.qty)||0, m.equipoTag||'', m.sistema||'', m.by||'',
-      m.source==='qr' ? 'QR' : 'App', m.diferencia ? 'Sí' : '', m.note||'']);
-  });
-  const wsMov = XLSX.utils.aoa_to_sheet(movAoa, {cellDates:true, dateNF:'dd/mm/yyyy hh:mm'});
-  wsMov['!cols'] = [{wch:17},{wch:16},{wch:34},{wch:9},{wch:9},{wch:16},{wch:14},{wch:16},{wch:8},{wch:10},{wch:34}];
+  const wsMov = await buildMovimientosSheet(); delete wsMov.__count;
   XLSX.utils.book_append_sheet(wb, wsMov, 'Movimientos');
   XLSX.utils.book_append_sheet(wb, buildListasSheet(), 'Listas');
   XLSX.writeFile(wb, `Inventario PDM ${todayISO()}.xlsx`);
@@ -2469,7 +2524,7 @@ async function confirmImportItems(){
 
 
 /* =======================================================
-   QR DE REFACCIONES: QR individual, etiquetas Avery 5523 y escáner
+   QR DE REFACCIONES: QR individual, etiquetas de 7 × 2 cm y escáner
    ======================================================= */
 async function qrDataUrl(text, size){
   await loadQRLib();
@@ -2507,12 +2562,65 @@ function printSingleLabel(){
   openLabelsSheet([qrItemId]);
 }
 
-/* ---------- Etiquetas (hoja carta Avery 5523 / 5163) ----------
-   2 columnas × 5 filas de 4" × 2". Margen superior 0.5", lateral 5/32",
-   separación entre columnas 3/16". "Empezar en la etiqueta" permite
-   aprovechar hojas a medio usar (se cuentan de izquierda a derecha y de
-   arriba abajo). */
-const LABEL_LAYOUT = {perPage:10, cols:2, top:0.5, left:0.15625, w:4, h:2, gapX:0.1875};
+/* ---------- Etiquetas QR de medida configurable (hoja carta) ----------
+   Se elige ancho × alto en cm y la app calcula cuántas caben en la hoja
+   carta (21.59 × 27.94 cm), dejando al menos LABEL_MIN_MARGIN en cada orilla
+   y centrando la cuadrícula. Dentro de cada etiqueta todo va centrado:
+     - Etiqueta ancha (ancho ≥ 1.6 × alto): QR a la izquierda, texto a la derecha.
+     - Etiqueta cuadrada o alta (bins): QR arriba, texto abajo.
+   El QR siempre es cuadrado y del mayor tamaño que cabe. La medida elegida
+   se recuerda en este dispositivo. "Empezar en la etiqueta" permite
+   aprovechar hojas a medio usar (de izquierda a derecha y de arriba abajo). */
+const PAGE_W = 21.59, PAGE_H = 27.94, LABEL_MIN_MARGIN = 0.25, LABEL_PAD = 0.15;
+const LABEL_PRESETS = [{w:7,h:2},{w:5,h:5},{w:4,h:4},{w:3,h:3},{w:10,h:5}];
+const LABEL_PREFS_KEY = 'pdm_label_prefs';
+let labelPrefs = {w:7, h:2, qrOnly:false, cut:true};
+try{ Object.assign(labelPrefs, JSON.parse(localStorage.getItem(LABEL_PREFS_KEY)||'{}')); }catch(_){}
+function computeLabelLayout(p){
+  const w = Number(p.w), h = Number(p.h);
+  if(!(w>=1 && h>=1)) return {error:'La medida mínima es 1 × 1 cm'};
+  const cols = Math.floor((PAGE_W - 2*LABEL_MIN_MARGIN)/w + 1e-6);
+  const rows = Math.floor((PAGE_H - 2*LABEL_MIN_MARGIN)/h + 1e-6);
+  if(cols<1 || rows<1) return {error:'No cabe en hoja carta (máximo 20.9 × 27.3 cm)'};
+  const horizontal = !p.qrOnly && w >= 1.6*h;
+  const innerW = w - 2*LABEL_PAD, innerH = h - 2*LABEL_PAD;
+  let qr, fs;
+  if(p.qrOnly){ qr = Math.min(innerW, innerH); fs = 8; }
+  else if(horizontal){ qr = innerH; fs = Math.max(6, Math.min(16, 4*h)); }
+  else {
+    fs = Math.max(6, Math.min(14, 1.4*w));
+    const textH = fs*0.0353*3.6 + 0.12;           // ~3 líneas de texto en cm (1pt = 0.0353 cm)
+    qr = Math.max(0.8, Math.min(innerW, innerH - textH));
+  }
+  return {w, h, cols, rows, perPage: cols*rows, horizontal, qr, fs, qrOnly: !!p.qrOnly, cut: !!p.cut,
+    left: (PAGE_W - cols*w)/2, top: (PAGE_H - rows*h)/2};
+}
+let LABEL_LAYOUT = computeLabelLayout(labelPrefs);
+function renderLabelPresets(){
+  document.getElementById('lbl-presets').innerHTML = LABEL_PRESETS.map(p=>
+    `<div class="chip ${p.w==labelPrefs.w && p.h==labelPrefs.h?'active':''}" onclick="setLabelPreset(${p.w},${p.h})">${p.w} × ${p.h} cm</div>`).join('');
+}
+function setLabelPreset(w, h){ setVal('lbl-w', w); setVal('lbl-h', h); onLabelSizeChange(); }
+function fillLabelStartSelect(){
+  const sel = document.getElementById('labels-start');
+  const prev = Number(sel.value)||1;
+  const n = LABEL_LAYOUT.perPage || 1;
+  sel.innerHTML = Array.from({length:n}, (_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  sel.value = String(Math.min(prev, n));
+}
+function onLabelSizeChange(){
+  labelPrefs = {w: Number(val('lbl-w')), h: Number(val('lbl-h')),
+    qrOnly: document.getElementById('lbl-qr-only').checked, cut: document.getElementById('lbl-cut').checked};
+  LABEL_LAYOUT = computeLabelLayout(labelPrefs);
+  if(!LABEL_LAYOUT.error){ try{ localStorage.setItem(LABEL_PREFS_KEY, JSON.stringify(labelPrefs)); }catch(_){} }
+  const L = LABEL_LAYOUT;
+  setText('lbl-layout-info', L.error ? '⚠ '+L.error :
+    `${L.perPage} por hoja (${L.cols} columna${L.cols>1?'s':''} × ${L.rows} fila${L.rows>1?'s':''}) · QR de ${L.qr.toFixed(1)} cm`+
+    (L.qr < 1.5 ? ' · muy chico, puede costar escanearlo' : ''));
+  renderLabelPresets();
+  fillLabelStartSelect();
+  updateLabelsCount();
+}
 // La hoja de impresión debe colgar directo de <body>: al imprimir se oculta todo lo demás.
 document.body.appendChild(document.getElementById('print-area'));
 let labelsSys = 'Todos';
@@ -2526,10 +2634,13 @@ function openLabelsSheet(onlyIds){
   if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador imprime etiquetas'); return; }
   labelsSys = 'Todos';
   labelsChecked = new Set(onlyIds || state.items.map(i=>i.id));
-  const sel = document.getElementById('labels-start');
-  sel.innerHTML = Array.from({length:LABEL_LAYOUT.perPage}, (_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
-  sel.value = '1';
+  setVal('lbl-w', labelPrefs.w); setVal('lbl-h', labelPrefs.h);
+  document.getElementById('lbl-qr-only').checked = !!labelPrefs.qrOnly;
+  document.getElementById('lbl-cut').checked = labelPrefs.cut!==false;
+  document.getElementById('labels-start').value = '1';
   renderLabelsSheet();
+  onLabelSizeChange();
+  setVal('labels-start', '1');
   openOverlay('overlay-labels');
   loadQRLib().catch(()=>{});
 }
@@ -2554,6 +2665,7 @@ function selectedLabelItems(){ return labelItemsFiltered().filter(i=>labelsCheck
 function updateLabelsCount(){
   const n = selectedLabelItems().length;
   const start = Number(val('labels-start'))||1;
+  if(LABEL_LAYOUT.error){ setText('labels-count', 'Corrige la medida de la etiqueta'); return; }
   const sheets = n ? Math.ceil((start-1+n)/LABEL_LAYOUT.perPage) : 0;
   setText('labels-count', n ? `${n} etiqueta${n>1?'s':''} · ${sheets} hoja${sheets>1?'s':''}` : 'Ninguna refacción seleccionada');
 }
@@ -2561,29 +2673,27 @@ document.getElementById('labels-start').addEventListener('change', updateLabelsC
 async function printSelectedLabels(){
   const items = selectedLabelItems();
   if(!items.length){ toast('Selecciona al menos una refacción'); return; }
+  if(LABEL_LAYOUT.error){ toast(LABEL_LAYOUT.error); return; }
   const start = (Number(val('labels-start'))||1) - 1;
   toast('Preparando etiquetas...');
   let qrs;
-  try{ qrs = []; for(const it of items) qrs.push(await qrDataUrl(itemQrUrl(it.id), 360)); }
+  try{ qrs = []; const px = LABEL_LAYOUT.qr > 4 ? 720 : 360; for(const it of items) qrs.push(await qrDataUrl(itemQrUrl(it.id), px)); }
   catch(_){ toast('No se pudo generar el QR (revisa tu conexión)'); return; }
   const L = LABEL_LAYOUT;
+  const cls = 'lbl ' + (L.horizontal ? 'lbl-h' : 'lbl-v') + (L.cut ? ' lbl-cut' : '');
   const pages = [];
   items.forEach((it, i)=>{
     const p = start + i, page = Math.floor(p / L.perPage), slot = p % L.perPage;
     const col = slot % L.cols, row = Math.floor(slot / L.cols);
-    const left = L.left + col*(L.w + L.gapX), top = L.top + row*L.h;
-    const color = SISTEMA_COLORS[it.sistema] || '#888';
-    const meta = [it.location?'Ubicación '+it.location:'', it.unit?'Unidad: '+it.unit:''].filter(Boolean).join(' · ');
-    (pages[page] = pages[page] || []).push(`<div class="lbl" style="left:${left}in; top:${top}in;">
-      <div class="band" style="background:${color}"></div>
-      <div class="qr"><img src="${qrs[i]}" alt=""><div class="id">ID ${escapeHtml(it.id)}</div></div>
-      <div class="txt">
-        <div class="sys" style="color:${color}">${escapeHtml(it.sistema||'Sin sistema')}</div>
+    const left = L.left + col*L.w, top = L.top + row*L.h;
+    // Etiqueta: QR + nombre, SKU y ubicación (o solo QR), centrados.
+    const txt = L.qrOnly ? '' : `<div class="txt">
         <div class="name">${escapeHtml(it.name)}</div>
-        <div class="sku">${escapeHtml(it.sku||'')}</div>
-        ${meta?`<div class="meta">${escapeHtml(meta)}</div>`:''}
-        <div class="meta">Escanea para registrar salida · PDM</div>
-      </div></div>`);
+        ${it.sku?`<div class="sku">${escapeHtml(it.sku)}</div>`:''}
+        ${it.location?`<div class="loc">Ubicación ${escapeHtml(it.location)}</div>`:''}
+      </div>`;
+    (pages[page] = pages[page] || []).push(`<div class="${cls}" style="left:${left.toFixed(3)}cm; top:${top.toFixed(3)}cm; width:${L.w}cm; height:${L.h}cm; padding:${LABEL_PAD}cm; --qr:${L.qr.toFixed(3)}cm; --fs:${L.fs.toFixed(1)}pt;">
+      <div class="qr"><img src="${qrs[i]}" alt=""></div>${txt}</div>`);
   });
   const area = document.getElementById('print-area');
   area.innerHTML = pages.map(p=>`<div class="lbl-page">${(p||[]).join('')}</div>`).join('');
