@@ -153,6 +153,15 @@
   .kpi{flex:1; background:var(--card); border-radius:18px; padding:14px 6px; text-align:center;}
   .kpi .val{font-size:24px; font-weight:700;}
   .kpi .lbl{font-size:10.5px; color:var(--text-dim); margin-top:4px; font-weight:600;}
+  .kpi-link{cursor:pointer; transition:background .15s;}
+  .kpi-link:active{background:var(--card-2);}
+  @media (hover:hover){ .kpi-link:hover{background:var(--card-2);} }
+  .kpi-dash{display:flex; align-items:center; justify-content:center; gap:12px;}
+  .kpi-dash svg{width:28px; height:28px; flex-shrink:0;}
+  .kpi-dash .val{font-size:19px;}
+  .kpi-dash .lbl{margin-top:2px; text-align:left;}
+  .kpi-dash > div{text-align:left;}
+  .chip .chip-x{margin-left:7px; opacity:.7;}
 
   nav.bottomnav{position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
     background:var(--navbar-bg); backdrop-filter:blur(16px); border-top:1px solid var(--divider);
@@ -543,29 +552,19 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     <!-- INICIO -->
     <section class="screen active" id="screen-inicio">
       <div class="kpi-row">
-        <div class="kpi"><div class="val" id="kpi-articulos">0</div><div class="lbl">Artículos</div></div>
-        <div class="kpi"><div class="val" id="kpi-stock-bajo">0</div><div class="lbl">Stock bajo</div></div>
+        <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('articulos')"><div class="val" id="kpi-articulos">0</div><div class="lbl">Artículos</div></div>
+        <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('stock-bajo')"><div class="val" id="kpi-stock-bajo">0</div><div class="lbl">Stock bajo</div></div>
       </div>
       <div class="kpi-row">
-        <div class="kpi"><div class="val" id="kpi-ot-abiertas">0</div><div class="lbl">OTs abiertas</div></div>
-        <div class="kpi"><div class="val" id="kpi-ot-vencidas">0</div><div class="lbl">OTs vencidas</div></div>
+        <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('ot-abiertas')"><div class="val" id="kpi-ot-abiertas">0</div><div class="lbl">OTs abiertas</div></div>
+        <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('ot-vencidas')"><div class="val" id="kpi-ot-vencidas">0</div><div class="lbl">OTs vencidas</div></div>
       </div>
-
-      <div class="row-head"><span class="label">Accesos</span></div>
-      <div class="card" onclick="goScreen('dashboard')" style="margin-bottom:20px;">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15a8 8 0 1116 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg></div>
-        <div class="body">
-          <div class="title">Dashboard</div>
-          <div class="desc">Chillers y compresores en tiempo real</div>
+      <div class="kpi-row">
+        <div class="kpi kpi-link kpi-dash" role="button" tabindex="0" onclick="kpiGo('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15a8 8 0 1116 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>
+          <div><div class="val">Dashboard</div><div class="lbl">Chillers &amp; Compresores</div></div>
         </div>
-        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
       </div>
-
-      <div class="row-head"><span class="label">OTs urgentes</span></div>
-      <div id="urgent-list"></div>
-
-      <div class="row-head"><span class="label">Alertas de stock</span></div>
-      <div id="alert-list"></div>
     </section>
 
     <!-- INVENTARIO -->
@@ -1300,7 +1299,19 @@ function dbReady(){
   return true;
 }
 
+/* Carga por demanda: al abrir la app solo se sincronizan los artículos y las
+   OTs (los necesita Inicio para sus 4 contadores). Lo demás (movimientos,
+   equipos, checklists, usuarios) se empieza a descargar hasta que se entra a
+   la pantalla que lo usa, con ensureSync(). Además cada pantalla solo se
+   dibuja si está visible; al entrar, goScreen() la dibuja con lo más reciente. */
 let firestoreSyncStarted = false;
+const _syncStarted = new Set();
+let equiposLoaded = false;
+let _syncError = null;
+function screenActive(name){
+  const el = document.getElementById('screen-'+name);
+  return !!(el && el.classList.contains('active'));
+}
 function startFirestoreSync(){
   // Sesión restaurada antes de que Firebase terminara de cargar: la app se
   // muestra al instante y la sincronización arranca en cuanto esté lista.
@@ -1308,59 +1319,89 @@ function startFirestoreSync(){
   if(!db){ console.warn('Firestore no disponible: revisa firebaseConfig y tu conexión.'); return; }
   if(firestoreSyncStarted) return;
   firestoreSyncStarted = true;
-  // Antes estos errores solo se veían en la consola del navegador (F12) y pasaban
-  // desapercibidos, por ejemplo si las reglas de seguridad de Firestore bloquean
-  // la lectura de una colección en particular. Ahora también se muestran como
-  // aviso en pantalla para poder detectarlos sin abrir las herramientas de dev.
-  const syncError = (name, err) => {
+  // Errores de sincronización también como aviso en pantalla (ej. reglas de
+  // seguridad que bloquean una colección), no solo en la consola.
+  _syncError = (name, err) => {
     console.error(name+' sync:', err);
     toast(`No se pudo sincronizar ${name} (${err.code||err.message})`);
   };
-  db.collection('items').onSnapshot(snap=>{
-    state.items = snap.docs.map(d=>({...d.data(), id:d.id}));
-    renderInicio(); renderInventario();
-    migrateLegacyItemImages();
-    if(pendingSalidaId) tryOpenPendingSalida();
-  }, err=>syncError('items', err));
-  db.collection('equipos').onSnapshot(snap=>{
-    state.equipos = snap.docs.map(d=>({...d.data(), id:d.id}));
-    renderEquipos();
-    // Solo con datos del servidor: con la copia local (sin red) podría
-    // parecer que faltan equipos y se duplicarían.
-    if(!(snap.metadata && snap.metadata.fromCache)) ensureDefaultEquipos();
-  }, err=>syncError('equipos', err));
-  // OTs: antes se descargaba la colección completa (años de OTs cerradas).
-  // Ahora: TODAS las abiertas/en proceso (sin importar su antigüedad) +
-  // todas las creadas en los últimos SYNC_DAYS días. Son dos consultas de un
-  // solo campo cada una, así que no requieren índices compuestos.
+  ensureSync('items');
+  ensureSync('ots');
+  // Pantallas que ya estaban abiertas antes de que Firebase estuviera listo.
+  ['inventario','equipos','checklists'].forEach(n=>{ if(screenActive(n)) syncForScreen(n); });
+}
+function syncForScreen(name){
+  if(name==='inventario'){ ensureSync('moves'); ensureSync('equipos'); }
+  if(name==='equipos'){ ensureSync('equipos'); ensureSync('moves'); }
+  if(name==='checklists') ensureSync('checklists');
+}
+function ensureSync(name){
+  if(!firestoreSyncStarted || !db || _syncStarted.has(name)) return;
+  _syncStarted.add(name);
+  const syncError = _syncError;
   const cutoff = syncCutoff();
-  const otsOpen = new Map(), otsRecent = new Map();
-  const mergeOTs = ()=>{
-    const all = new Map(otsRecent);
-    otsOpen.forEach((v,k)=>all.set(k,v));
-    state.ots = Array.from(all.values());
-    renderInicio(); renderOTs(); renderEquipos();
-  };
-  const fillMap = (map, snap)=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id, {...d.data(), id:d.id})); };
-  db.collection('ots').where('status','in',['Abierta','Proceso']).onSnapshot(snap=>{
-    fillMap(otsOpen, snap); mergeOTs();
-  }, err=>syncError('ots', err));
-  db.collection('ots').where('created','>=',cutoff).onSnapshot(snap=>{
-    fillMap(otsRecent, snap); mergeOTs();
-  }, err=>syncError('ots', err));
-  db.collection('checklists').where('created','>=',cutoff).onSnapshot(snap=>{
-    state.checklists = snap.docs.map(d=>repairChecklist({...d.data(), id:d.id}));
-    renderChecklistLog();
-  }, err=>syncError('checklists', err));
-  db.collection('moves').orderBy('date','desc').limit(MOVES_LIMIT).onSnapshot(snap=>{
-    state.moves = snap.docs.map(d=>({...d.data(), id:d.id}));
-    renderInventario();
-  }, err=>syncError('moves', err));
-  // Cuentas creadas desde Ajustes > Usuarios (además de las fijas en USERS).
-  db.collection('users').onSnapshot(snap=>{
-    state.users = snap.docs.map(d=>({...d.data(), id:d.id}));
-    if(document.getElementById('overlay-users').classList.contains('open')) renderUsersList();
-  }, err=>syncError('usuarios', err));
+  if(name==='items'){
+    db.collection('items').onSnapshot(snap=>{
+      state.items = snap.docs.map(d=>({...d.data(), id:d.id}));
+      if(screenActive('inicio')) renderInicio();
+      if(screenActive('inventario')) renderInventario();
+      migrateLegacyItemImages();
+      if(pendingSalidaId) tryOpenPendingSalida();
+    }, err=>syncError('items', err));
+  }
+  if(name==='equipos'){
+    db.collection('equipos').onSnapshot(snap=>{
+      state.equipos = snap.docs.map(d=>({...d.data(), id:d.id}));
+      equiposLoaded = true;
+      if(screenActive('equipos')) renderEquipos();
+      // Si la hoja de salida está abierta, refresca su lista de equipos.
+      if(document.getElementById('overlay-item-detail').classList.contains('open')){
+        const it = state.items.find(i=>i.id===val('move-item-id'));
+        if(it){ fillMoveEquipoSelect(it); updateMoveFormForItem(); }
+      }
+      // Solo con datos del servidor: con la copia local (sin red) podría
+      // parecer que faltan equipos y se duplicarían.
+      if(!(snap.metadata && snap.metadata.fromCache)) ensureDefaultEquipos();
+    }, err=>syncError('equipos', err));
+  }
+  if(name==='ots'){
+    // TODAS las abiertas/en proceso + las creadas en los últimos SYNC_DAYS días.
+    const otsOpen = new Map(), otsRecent = new Map();
+    const mergeOTs = ()=>{
+      const all = new Map(otsRecent);
+      otsOpen.forEach((v,k)=>all.set(k,v));
+      state.ots = Array.from(all.values());
+      if(screenActive('inicio')) renderInicio();
+      if(screenActive('ots')) renderOTs();
+      if(screenActive('equipos')) renderEquipos();
+    };
+    const fillMap = (map, snap)=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id, {...d.data(), id:d.id})); };
+    db.collection('ots').where('status','in',['Abierta','Proceso']).onSnapshot(snap=>{
+      fillMap(otsOpen, snap); mergeOTs();
+    }, err=>syncError('ots', err));
+    db.collection('ots').where('created','>=',cutoff).onSnapshot(snap=>{
+      fillMap(otsRecent, snap); mergeOTs();
+    }, err=>syncError('ots', err));
+  }
+  if(name==='checklists'){
+    db.collection('checklists').where('created','>=',cutoff).onSnapshot(snap=>{
+      state.checklists = snap.docs.map(d=>repairChecklist({...d.data(), id:d.id}));
+      if(screenActive('checklists')) renderChecklistLog();
+    }, err=>syncError('checklists', err));
+  }
+  if(name==='moves'){
+    db.collection('moves').orderBy('date','desc').limit(MOVES_LIMIT).onSnapshot(snap=>{
+      state.moves = snap.docs.map(d=>({...d.data(), id:d.id}));
+      if(screenActive('inventario')) renderInventario();
+    }, err=>syncError('moves', err));
+  }
+  if(name==='users'){
+    // Cuentas creadas desde Ajustes > Usuarios (además de las fijas en USERS).
+    db.collection('users').onSnapshot(snap=>{
+      state.users = snap.docs.map(d=>({...d.data(), id:d.id}));
+      if(document.getElementById('overlay-users').classList.contains('open')) renderUsersList();
+    }, err=>syncError('usuarios', err));
+  }
 }
 
 // Checklists guardados antes de que existiera el campo `invert` no lo traen
@@ -1546,6 +1587,7 @@ function goScreen(name){
   const navTab = NAV_TAB_FOR_SCREEN[name] || name;
   document.querySelectorAll('.navbtn[data-screen]').forEach(b=>b.classList.toggle('active', b.dataset.screen===navTab));
   setText('screen-title', TITLES[name] || name);
+  syncForScreen(name);
   if(name==='inicio') renderInicio();
   if(name==='inventario') renderInventario();
   if(name==='equipos') renderEquipos();
@@ -1577,20 +1619,26 @@ function renderInicio(){
   setText('kpi-ot-vencidas', vencidas.length);
   document.getElementById('kpi-ot-vencidas').style.color = vencidas.length ? '#FF8A80' : '';
   document.getElementById('kpi-stock-bajo').style.color = bajo.some(isOutOfStock) ? '#FF453A' : bajo.length ? '#FFD180' : '';
-
-  // Urgentes = prioridad Alta, equipo en Falla Crítica o ya vencidas.
-  // Primero las vencidas, luego por fecha límite y al final las más recientes.
-  const urgent = abiertas
-    .filter(o=>o.priority==='Alta' || o.equipoEstado==='Falla Crítica' || isOTOverdue(o))
-    .sort((a,b)=> (isOTOverdue(b)-isOTOverdue(a)) || (a.due||'9999').localeCompare(b.due||'9999') || ((b.created||0)-(a.created||0)));
-  document.getElementById('urgent-list').innerHTML = urgent.length===0
-    ? `<div class="empty"><div class="t">Sin OTs urgentes</div>No hay órdenes de prioridad alta, vencidas o con falla crítica</div>`
-    : urgent.slice(0,3).map(otCardHTML).join('');
-
-  document.getElementById('alert-list').innerHTML = bajo.length===0
-    ? `<div class="empty"><div class="t">Todo en orden</div>Sin alertas de stock bajo</div>`
-    : bajo.slice(0,3).map(itemCardHTML).join('');
 }
+
+/* Las 4 tarjetas de Inicio son accesos directos a la lista filtrada. */
+function kpiGo(which){
+  if(which==='dashboard'){ goScreen('dashboard'); return; }
+  if(which==='articulos' || which==='stock-bajo'){
+    activeSys = 'Todos'; activeCat = 'Todos';
+    invLowOnly = which==='stock-bajo';
+    setVal('search-input', '');
+    goScreen('inventario');
+  } else {
+    otSpecialFilter = which==='ot-vencidas' ? 'vencidas' : 'abiertas';
+    setVal('ot-search', '');
+    goScreen('ots');
+  }
+  document.querySelector('main').scrollTop = 0;
+}
+document.querySelectorAll('.kpi-link').forEach(k=>k.addEventListener('keydown', e=>{
+  if(e.key==='Enter' || e.key===' '){ e.preventDefault(); k.click(); }
+}));
 
 
 /* =======================================================
@@ -1629,8 +1677,15 @@ const SISTEMA_COLORS = {'HVAC':'#1F6FD1','Pest Control':'#2E9E4A','SCI':'#D23A2E
 const FERRETERIA = 'Ferretería';
 // Los equipos pertenecen a 4 sistemas (Ferretería no tiene equipos).
 const EQUIPO_SISTEMAS = ITEM_SISTEMAS.map(s=>s.name).filter(n=>n!==FERRETERIA);
-// Equipos que se dan de alta solos (los de HVAC son los del catálogo actual).
+// Equipos que se dan de alta solos al entrar un admin (si ya existe uno con
+// el mismo tag, solo se le asigna el sistema).
 const DEFAULT_EQUIPOS = [
+  ...['CH001','CH002','CH003','CH004','CH005','CH006','CH007','CH008','CH009','CH010'].map((t,i)=>
+    ({tag:t, sistema:'HVAC', type:'CH', name:'Chiller '+(i+1), loc:''})),
+  {tag:'TUMA001', sistema:'HVAC', type:'TUMA', name:'TUMA 1', loc:''},
+  {tag:'TUMA002', sistema:'HVAC', type:'TUMA', name:'TUMA 2', loc:''},
+  {tag:'BOMB001', sistema:'HVAC', type:'BOMB', name:'Bomba 1', loc:''},
+  {tag:'BOMB002', sistema:'HVAC', type:'BOMB', name:'Bomba 2', loc:''},
   {tag:'Tincat', sistema:'Pest Control', type:'PC', name:'Trampas Tincat', loc:''},
   {tag:'Stealth Máxima', sistema:'Pest Control', type:'PC', name:'Estaciones Stealth Máxima', loc:''},
   {tag:'Checkpoint', sistema:'Pest Control', type:'PC', name:'Trampas Checkpoint', loc:''},
@@ -1679,19 +1734,24 @@ function renderInvChips(){
   const box = document.getElementById('sys-chips');
   if(!box) return;
   const hasUnassigned = state.items.some(i=>!i.sistema);
-  const allOn = activeSys==='Todos' && activeCat==='Todos';
+  const allOn = activeSys==='Todos' && activeCat==='Todos' && !invLowOnly;
+  const lowHtml = `<div class="chip ${invLowOnly?'active':''}" onclick="toggleInvLow()">Stock bajo</div>`;
   const sysHtml = SYS_FILTERS.filter(s=>s!=='Sin sistema' || hasUnassigned || activeSys==='Sin sistema').map(s=>
     `<div class="chip ${s===activeSys?'active':''}" onclick="setSys('${s}')">${s==='Sin sistema'?'':sysDot(s)}${s}</div>`).join('');
   const catHtml = CATS.slice(1).map(c=>
     `<div class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
-  box.innerHTML = `<div class="chip ${allOn?'active':''}" onclick="clearInvFilters()">Todos</div>`
+  box.innerHTML = lowHtml + `<div class="chip ${allOn?'active':''}" onclick="clearInvFilters()">Todos</div>`
+    + '<span class="chip-sep" aria-hidden="true"></span>'
     + sysHtml + '<span class="chip-sep" aria-hidden="true"></span>' + catHtml;
-  setText('cat-label', allOn ? 'Todos' : [activeSys, activeCat].filter(x=>x!=='Todos').join(' · '));
+  setText('cat-label', allOn ? 'Todos' : [invLowOnly?'Stock bajo':'Todos', activeSys, activeCat].filter(x=>x!=='Todos').join(' · '));
   scrollActiveChipIntoView('sys-chips');
 }
 function setCat(c){ activeCat = activeCat===c ? 'Todos' : c; renderInventario(); }
 function setSys(s){ activeSys = activeSys===s ? 'Todos' : s; renderInventario(); }
-function clearInvFilters(){ activeSys='Todos'; activeCat='Todos'; renderInventario(); }
+function clearInvFilters(){ activeSys='Todos'; activeCat='Todos'; invLowOnly=false; renderInventario(); }
+// Filtro "Stock bajo" (stock ≤ mínimo, incluye agotados); se activa desde la tarjeta de Inicio.
+let invLowOnly = true; // Inventario abre mostrando solo el stock bajo
+function toggleInvLow(){ invLowOnly = !invLowOnly; renderInventario(); }
 
 // Sin existencias (0 o negativo por una diferencia de inventario).
 function isOutOfStock(item){ return (Number(item.qty)||0) <= 0; }
@@ -1727,10 +1787,13 @@ function renderInventario(){
   let list = state.items.filter(i=>
     (activeSys==='Todos' || (activeSys==='Sin sistema' ? !i.sistema : i.sistema===activeSys)) &&
     (activeCat==='Todos' || i.category===activeCat) &&
+    (!invLowOnly || (Number(i.qty)||0) <= (Number(i.min)||0)) &&
     (lc(i.name).includes(q) || lc(i.sku).includes(q) || lc(i.location).includes(q))
   ).sort((a,b)=>lc(a.name).localeCompare(lc(b.name),'es'));
   document.getElementById('inventario-list').innerHTML = list.length===0
-    ? `<div class="empty"><div class="t">Sin resultados</div>Ajusta la búsqueda o el filtro</div>`
+    ? (invLowOnly && !q
+        ? `<div class="empty"><div class="t">Todo en orden</div>No hay refacciones con stock bajo${activeSys!=='Todos'||activeCat!=='Todos'?' con este filtro':''}. Toca "Todos" para ver el inventario completo.</div>`
+        : `<div class="empty"><div class="t">Sin resultados</div>Ajusta la búsqueda o el filtro</div>`)
     : list.map(itemCardHTML).join('');
   document.getElementById('recent-moves').innerHTML = movesHTML(state.moves.slice().sort((a,b)=>b.date-a.date).slice(0,4));
 }
@@ -1783,7 +1846,9 @@ function loadFallbackItemImage(id, key){
     // Varias fotos llegan casi juntas: se repinta una sola vez por cuadro.
     if(!_imgRerenderQueued){
       _imgRerenderQueued = true;
-      requestAnimationFrame(()=>{ _imgRerenderQueued = false; renderInicio(); renderInventario(); });
+      requestAnimationFrame(()=>{ _imgRerenderQueued = false;
+        if(screenActive('inicio')) renderInicio();
+        if(screenActive('inventario')) renderInventario(); });
     }
   }).catch(err=>console.warn('No se pudo cargar la foto de', id, err))
     .finally(()=>itemImageLoading.delete(key));
@@ -2019,16 +2084,32 @@ function stepMoveQty(d){
 }
 /* Lista de equipos para la salida: SOLO los equipos del sistema de la
    refacción (ej. una refacción de SCI solo muestra Bomba SCI 1, Motor 1...).
-   Si la refacción no tiene sistema, o su sistema aún no tiene equipos dados
-   de alta, se muestran todos agrupados por sistema para no bloquear la salida. */
+   - Nunca se mezclan equipos de otro sistema.
+   - Si el sistema aún no tiene equipos dados de alta, la salida se registra
+     sin equipo (con aviso) en vez de mostrar equipos que no corresponden.
+   - Solo si la refacción NO tiene sistema se muestran todos agrupados. */
+let moveEquipoRequired = true;
 function fillMoveEquipoSelect(item){
   const sel = document.getElementById('move-equipo');
   const prev = sel.value;
   const optionsFor = eqs => eqs.slice()
     .sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}))
     .map(e=>`<option value="${escapeHtml(e.id)}">${escapeHtml(e.tag)}${e.name?' · '+escapeHtml(e.name):''}</option>`).join('');
-  const own = EQUIPO_SISTEMAS.includes(item.sistema) ? state.equipos.filter(e=>equipoSistema(e)===item.sistema) : [];
+  const hasSys = EQUIPO_SISTEMAS.includes(item.sistema);
+  const own = hasSys ? state.equipos.filter(e=>equipoSistema(e)===item.sistema) : [];
+  moveEquipoRequired = true;
+  if(!equiposLoaded){
+    // Aún no llega la lista de equipos (se carga al abrir esta hoja).
+    sel.innerHTML = '<option value="">Cargando equipos…</option>';
+    return;
+  }
   let html;
+  if(hasSys && !own.length){
+    moveEquipoRequired = false;
+    sel.innerHTML = `<option value="">Sin equipos de ${escapeHtml(item.sistema)} dados de alta</option>`;
+    sel.value = '';
+    return;
+  }
   if(own.length){
     html = optionsFor(own);
   } else {
@@ -2045,11 +2126,16 @@ function updateMoveFormForItem(){
   if(!item) return;
   const isOut = currentMoveType==='out';
   const ferre = item.sistema===FERRETERIA;
-  document.getElementById('move-equipo-field').style.display = (isOut && !ferre) ? '' : 'none';
-  document.getElementById('move-ferreteria-note').style.display = (isOut && ferre) ? '' : 'none';
+  const noEq = !ferre && !moveEquipoRequired;
+  document.getElementById('move-equipo-field').style.display = (isOut && !ferre && !noEq) ? '' : 'none';
+  const note = document.getElementById('move-ferreteria-note');
+  note.textContent = ferre ? 'Ferretería: se registra sin equipo.'
+    : `Aún no hay equipos de ${item.sistema} dados de alta: se registra sin equipo. Agrégalos en Ajustes > Equipos.`;
+  note.style.display = (isOut && (ferre || noEq)) ? '' : 'none';
   setText('move-submit-btn', isOut ? 'Registrar salida' : 'Registrar entrada');
 }
 function openItemDetail(id, source){
+  ensureSync('equipos');
   const item = state.items.find(i=>i.id===id);
   if(!item) return false;
   currentMoveSource = source==='qr' ? 'qr' : 'app';
@@ -2088,7 +2174,7 @@ function registerMove(){
   const qty = Math.floor(Number(val('move-qty')));
   if(!qty || qty<=0){ toast('Ingresa una cantidad válida'); return; }
   let equipo = null;
-  if(type==='out' && item.sistema!==FERRETERIA){
+  if(type==='out' && item.sistema!==FERRETERIA && moveEquipoRequired){
     equipo = state.equipos.find(e=>e.id===val('move-equipo')) || null;
     if(!equipo){ toast('Elige el equipo donde se usa la refacción'); document.getElementById('move-equipo').focus(); return; }
   }
@@ -2936,15 +3022,28 @@ function getOTStatusOptions(){
 }
 let currentOTId = null;
 let activeOTStatus = 'Todas';
+// Filtro especial que llega desde las tarjetas de Inicio: 'abiertas' (todo lo
+// no cerrado) o 'vencidas'. Tiene prioridad sobre el filtro de estatus y se
+// quita tocando su chip o cualquier otro chip de estatus.
+let otSpecialFilter = null;
+const OT_SPECIAL_LABELS = {abiertas:'No cerradas', vencidas:'Vencidas'};
 function renderOTChips(){
   const options = getOTStatusOptions();
   if(!options.includes(activeOTStatus)) activeOTStatus = options[0];
-  document.getElementById('ot-chips').innerHTML = options.map(s=>
-    `<div class="chip ${s===activeOTStatus?'active':''}" onclick="setOTFilter('${s}')">${s}</div>`).join('');
-  setText('ot-status-label', activeOTStatus);
+  const special = otSpecialFilter
+    ? `<div class="chip active" onclick="clearOTSpecialFilter()">${OT_SPECIAL_LABELS[otSpecialFilter]}<span class="chip-x">✕</span></div>` : '';
+  document.getElementById('ot-chips').innerHTML = special + options.map(s=>
+    `<div class="chip ${!otSpecialFilter && s===activeOTStatus?'active':''}" onclick="setOTFilter('${s}')">${s}</div>`).join('');
+  setText('ot-status-label', otSpecialFilter ? OT_SPECIAL_LABELS[otSpecialFilter] : activeOTStatus);
   scrollActiveChipIntoView('ot-chips');
 }
-function setOTFilter(s){ activeOTStatus=s; renderOTChips(); renderOTs(); }
+function setOTFilter(s){ otSpecialFilter=null; activeOTStatus=s; renderOTChips(); renderOTs(); }
+function clearOTSpecialFilter(){ otSpecialFilter=null; renderOTChips(); renderOTs(); }
+function otMatchesFilter(o){
+  if(otSpecialFilter==='abiertas') return o.status!=='Cerrada';
+  if(otSpecialFilter==='vencidas') return isOTOverdue(o);
+  return activeOTStatus==='Todas' || o.status===activeOTStatus;
+}
 function otCardHTML(o){
   const icon = MACHINERY_ICONS[o.machinery] || TYPE_ICONS.Otro;
   // Todo lo que viene de Firestore se escapa: antes título, estado, asignado y
@@ -2970,11 +3069,11 @@ function otCardHTML(o){
 function renderOTs(){
   renderOTChips();
   const q = lc(val('ot-search')).trim();
-  let list = state.ots.filter(o => (activeOTStatus==='Todas' || o.status===activeOTStatus) &&
+  let list = state.ots.filter(o => otMatchesFilter(o) &&
     (!q || [o.title, o.equipoId, o.area, o.machinery, o.assigned, o.tecnico, o.workType, o.notes, o.desc]
       .some(f=>lc(f).includes(q))));
   list = list.slice().sort((a,b)=>(b.created||0)-(a.created||0));
-  setText('ot-status-label', `${activeOTStatus} · ${list.length}`);
+  setText('ot-status-label', `${otSpecialFilter ? OT_SPECIAL_LABELS[otSpecialFilter] : activeOTStatus} · ${list.length}`);
   document.getElementById('ots-list').innerHTML = list.length===0
     ? `<div class="empty"><div class="t">Sin órdenes</div>${q?'Ninguna OT coincide con la búsqueda':'No hay OTs con este filtro'}</div>`
     : list.map(otCardHTML).join('');
@@ -3680,6 +3779,7 @@ function lookupDynamicLogin(u, p){
 function doLogout(){
   currentSession = null;
   pendingSalidaId = null;
+  invLowOnly = true; activeSys = 'Todos'; activeCat = 'Todos';
   document.getElementById('login-notice').style.display = 'none';
   // Que no quede abierta ninguna hoja (ni la cámara) de la sesión anterior.
   document.querySelectorAll('.overlay.open').forEach(ov=>closeOverlay(ov.id));
@@ -3695,7 +3795,6 @@ function applySession(){
   setText('session-user', currentSession.label);
   setText('session-role', currentSession.title || currentSession.label);
   startFirestoreSync();
-  renderInicio(); renderInventario(); renderEquipos(); renderOTs(); renderChecklistLog();
   if(currentSession.role==='admin' && state.equipos.length) ensureDefaultEquipos();
   const salidaId = readSalidaHash() || pendingSalidaId;
   if(salidaId){
@@ -3824,7 +3923,7 @@ function renderUsersList(){
     .map(u=>userCardHTML(u, false)).join('');
   document.getElementById('users-list').innerHTML = staticHtml + dynamicHtml;
 }
-function openUsersList(){ renderUsersList(); openOverlay('overlay-users'); }
+function openUsersList(){ ensureSync('users'); renderUsersList(); openOverlay('overlay-users'); }
 function openAddUser(){
   setVal('u-label', ''); setVal('u-user', ''); setVal('u-pass', ''); setVal('u-role', 'user');
   openOverlay('overlay-user-new');
