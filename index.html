@@ -159,7 +159,7 @@
   .kpi-dash{display:flex; align-items:center; justify-content:center; gap:12px;}
   .kpi-dash svg{width:28px; height:28px; flex-shrink:0;}
   .kpi-dash .val{font-size:19px;}
-  .kpi-dash .lbl{margin-top:2px; text-align:left;}
+  .kpi-dash .lbl{margin-top:2px;}
   .kpi-dash > div{text-align:left;}
   .chip .chip-x{margin-left:7px; opacity:.7;}
 
@@ -348,13 +348,13 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     .kpi{padding:18px 10px;}
 
     #inventario-list, #equipos-list, #ots-list, #checklist-log,
-    #urgent-list, #alert-list, #users-list, #recent-moves{
+    #users-list, #recent-moves{
       display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px;
     }
     #inventario-list .card, #equipos-list .card, #ots-list .card, #checklist-log .card,
-    #urgent-list .card, #alert-list .card, #users-list .card, #recent-moves .card{margin-bottom:0;}
+    #users-list .card, #recent-moves .card{margin-bottom:0;}
     #inventario-list .empty, #equipos-list .empty, #ots-list .empty, #checklist-log .empty,
-    #urgent-list .empty, #alert-list .empty{grid-column:1/-1;}
+    #recent-moves .empty{grid-column:1/-1;}
 
     .overlay{align-items:center; justify-content:center; max-width:none; margin:0; padding:24px;}
     .sheet{width:100%; max-width:640px; border-radius:22px; max-height:85vh;}
@@ -422,7 +422,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   /* ---------- Módulo QR de refacciones ---------- */
   .scan-btn{flex-shrink:0; width:40px; height:40px; margin:-6px -8px -6px 0; border:none; border-radius:10px;
     background:var(--card-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;}
-  .chip-row-sys{padding-bottom:16px; align-items:center;}
+  .chip-row-sys{align-items:center;}
   .chip-sep{flex-shrink:0; width:1px; height:24px; background:var(--divider); margin:0 4px;}
   .chip-row-sys .chip{min-height:38px; padding:8px 14px; font-size:13.5px;}
   .chip .sys-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px;}
@@ -513,7 +513,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   .update-banner{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:300;
     transform:translateX(-50%) translateY(160px); transition:transform .25s ease;
     background:#0A84FF; color:#fff; border:none; border-radius:999px; padding:12px 18px;
-    font:600 14px/1.2 inherit; font-family:inherit; box-shadow:0 6px 20px rgba(0,0,0,.35); cursor:pointer; white-space:nowrap;}
+    font-size:14px; font-weight:600; line-height:1.2; font-family:inherit; box-shadow:0 6px 20px rgba(0,0,0,.35); cursor:pointer; white-space:nowrap;}
   .update-banner.show{transform:translateX(-50%) translateY(0);}
   html{touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%;}
   @media (pointer:coarse){
@@ -749,7 +749,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
           <div id="f-img-placeholder" class="img-placeholder">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5.5-5.5L4 21"/></svg>
           </div>
-          <input type="file" id="f-img-input" accept="image/*" onchange="onItemImageSelected(this)">
+          <input type="file" accept="image/*" onchange="onItemImageSelected(this)">
           <button type="button" class="img-remove" id="f-img-remove" style="display:none;" onclick="removeItemImage(event)">✕</button>
         </div>
       </label>
@@ -790,7 +790,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sheet-sub" id="detail-meta" style="text-align:center;"></div>
 
       <input type="hidden" id="move-item-id">
-      <div class="seg admin-only" id="move-type-seg">
+      <div class="seg admin-only">
         <button class="on" id="btn-sel-out" onclick="selectMoveType('out')">▼ Salida</button>
         <button id="btn-sel-in" onclick="selectMoveType('in')">▲ Entrada</button>
       </div>
@@ -990,7 +990,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="confirm-title" id="confirm-title">¿Estás seguro?</div>
       <div class="confirm-msg" id="confirm-msg"></div>
       <div class="confirm-actions">
-        <button class="btn btn-ghost" id="confirm-cancel-btn" onclick="closeConfirm()">Cancelar</button>
+        <button class="btn btn-ghost" onclick="closeConfirm()">Cancelar</button>
         <button class="btn btn-danger" id="confirm-ok-btn">Confirmar</button>
       </div>
     </div>
@@ -1607,8 +1607,7 @@ function goScreen(name){
 function renderInicio(){
   setText('kpi-articulos', state.items.length);
   // Agotados primero, luego los de menor stock.
-  const bajo = state.items.filter(i=>i.qty<=i.min)
-    .sort((a,b)=>(isOutOfStock(b)-isOutOfStock(a)) || ((Number(a.qty)||0)-(Number(b.qty)||0)));
+  const bajo = state.items.filter(isLowStock);
   setText('kpi-stock-bajo', bajo.length);
 
   const abiertas = state.ots.filter(o=>o.status!=='Cerrada');
@@ -1755,13 +1754,14 @@ function toggleInvLow(){ invLowOnly = !invLowOnly; renderInventario(); }
 
 // Sin existencias (0 o negativo por una diferencia de inventario).
 function isOutOfStock(item){ return (Number(item.qty)||0) <= 0; }
+// Stock bajo: actual ≤ mínimo (incluye agotados). Una sola regla para Inicio, chips, tarjetas y barra.
+function isLowStock(item){ return (Number(item.qty)||0) <= (Number(item.min)||0); }
 function itemCardHTML(item){
   const out = isOutOfStock(item);
-  const low = !out && item.qty <= item.min;
-  const src = itemImageSrc(item);
-  const icon = src
-    ? `<img src="${escapeHtml(src)}" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`
-    : svgIcon(ITEM_ICONS[item.category]||ITEM_ICONS.Otro);
+  const low = !out && isLowStock(item);
+  // En la lista siempre va el ícono SVG de la categoría: la foto solo se
+  // descarga al abrir la refacción (ahorra datos móviles y hace la lista ligera).
+  const icon = svgIcon(ITEM_ICONS[item.category]||ITEM_ICONS.Otro);
   return `<div class="card${out?' card-overdue':''}" onclick="openItemDetail('${item.id}')">
     <div class="icon">${icon}</div>
     <div class="body">
@@ -1778,7 +1778,7 @@ function stockBarHTML(item){
   const max = Number(item.max)||0, qty = Number(item.qty)||0;
   if(max<=0) return '';
   const pct = Math.max(0, Math.min(100, qty/max*100));
-  const low = qty <= (Number(item.min)||0);
+  const low = isLowStock(item);
   return `<div class="stock-bar"><div style="width:${pct}%;${low?'background:#FFD60A;':''}"></div></div>`;
 }
 function renderInventario(){
@@ -1787,7 +1787,7 @@ function renderInventario(){
   let list = state.items.filter(i=>
     (activeSys==='Todos' || (activeSys==='Sin sistema' ? !i.sistema : i.sistema===activeSys)) &&
     (activeCat==='Todos' || i.category===activeCat) &&
-    (!invLowOnly || (Number(i.qty)||0) <= (Number(i.min)||0)) &&
+    (!invLowOnly || isLowStock(i)) &&
     (lc(i.name).includes(q) || lc(i.sku).includes(q) || lc(i.location).includes(q))
   ).sort((a,b)=>lc(a.name).localeCompare(lc(b.name),'es'));
   document.getElementById('inventario-list').innerHTML = list.length===0
@@ -1825,8 +1825,9 @@ function movesHTML(moves){
        se migra solo al iniciar sesión un admin (migrateLegacyItemImages). */
 const ITEM_IMAGES_COL = 'item_images';
 const itemImageCache = new Map();   // `${id}:${version}` -> dataURL | null
-const itemImageLoading = new Set();
-let _imgRerenderQueued = false;
+const itemImageLoading = new Map(); // key -> Promise (evita pedir dos veces la misma foto)
+/* Foto ya disponible sin descargar nada (URL de Storage, formato viejo o
+   respaldo ya en memoria). No dispara descargas: para eso, loadItemImage(). */
 function itemImageSrc(item){
   if(!item) return null;
   if(item.imageUrl) return item.imageUrl;
@@ -1834,24 +1835,25 @@ function itemImageSrc(item){
   if(item.hasImage){
     const key = item.id+':'+(item.imageVersion||0);
     if(itemImageCache.has(key)) return itemImageCache.get(key);
-    loadFallbackItemImage(item.id, key);
   }
   return null;
 }
-function loadFallbackItemImage(id, key){
-  if(!db || itemImageLoading.has(key)) return;
-  itemImageLoading.add(key);
-  db.collection(ITEM_IMAGES_COL).doc(id).get().then(doc=>{
-    itemImageCache.set(key, doc.exists ? (doc.data().data || null) : null);
-    // Varias fotos llegan casi juntas: se repinta una sola vez por cuadro.
-    if(!_imgRerenderQueued){
-      _imgRerenderQueued = true;
-      requestAnimationFrame(()=>{ _imgRerenderQueued = false;
-        if(screenActive('inicio')) renderInicio();
-        if(screenActive('inventario')) renderInventario(); });
-    }
-  }).catch(err=>console.warn('No se pudo cargar la foto de', id, err))
+/* Descarga (solo al abrir la refacción) la foto guardada en la colección de
+   respaldo. Regresa una promesa con el dataURL o null. */
+function loadItemImage(item){
+  const ready = itemImageSrc(item);
+  if(ready || !item || !item.hasImage) return Promise.resolve(ready);
+  const key = item.id+':'+(item.imageVersion||0);
+  if(itemImageLoading.has(key)) return itemImageLoading.get(key);
+  if(!db) return Promise.resolve(null);
+  const p = db.collection(ITEM_IMAGES_COL).doc(item.id).get().then(doc=>{
+    const src = doc.exists ? (doc.data().data || null) : null;
+    itemImageCache.set(key, src);
+    return src;
+  }).catch(err=>{ console.warn('No se pudo cargar la foto de', item.id, err); return null; })
     .finally(()=>itemImageLoading.delete(key));
+  itemImageLoading.set(key, p);
+  return p;
 }
 function dataUrlToBlob(dataUrl){
   const [meta, b64] = dataUrl.split(',');
@@ -2008,6 +2010,12 @@ function openEditItem(item){
   pendingItemImage = itemImageSrc(item);
   pendingItemImageChanged = false;
   setImagePreview(pendingItemImage);
+  if(!pendingItemImage && item.hasImage){
+    loadItemImage(item).then(src=>{
+      // Solo si sigue abierto el mismo artículo y no cambiaron la foto mientras tanto.
+      if(src && !pendingItemImageChanged && val('f-id')===item.id){ pendingItemImage = src; setImagePreview(src); }
+    });
+  }
   openOverlay('overlay-item');
 }
 function saveItem(){
@@ -2030,8 +2038,8 @@ function saveItem(){
   const data = {
     name, sistema, category, sku,
     unit: valTrim('f-unit') || 'pza',
-    min: Number(val('f-min'))||0,
-    max: Math.max(Number(val('f-max'))||1, 1),
+    min: fMin,
+    max: Math.max(fMax, 1),
     reorder: reorderRaw==='' ? firebase.firestore.FieldValue.delete() : Math.max(Number(reorderRaw)||0, 0),
     critical: val('f-critical')==='si',
     location: valTrim('f-location'),
@@ -2145,9 +2153,12 @@ function openItemDetail(id, source){
   document.getElementById('detail-num').classList.toggle('stock-out', isOutOfStock(item));
   setText('detail-meta', [item.sku||'sin SKU', item.location?'Ubicación '+item.location:''].filter(Boolean).join(' · '));
   const img = document.getElementById('detail-img');
-  const imgSrc = itemImageSrc(item);
-  if(imgSrc){ img.src = imgSrc; img.style.display='block'; }
-  else { img.removeAttribute('src'); img.style.display='none'; }
+  // La foto se descarga aquí, al abrir la refacción (no en la lista).
+  img.removeAttribute('src'); img.style.display='none';
+  loadItemImage(item).then(src=>{
+    if(!src || val('move-item-id')!==id) return; // ya abrieron otra refacción
+    img.src = src; img.style.display='block';
+  });
   setVal('move-qty', 1);
   setVal('move-note', '');
   fillMoveEquipoSelect(item);
@@ -4003,7 +4014,6 @@ const DASH_COMPRESOR_SUB = {
   COMP003:'Compresor CR4'
 };
 
-let dashActiveTab = 'chillers';
 let dashCache = { chillers: null, compresores: null };
 
 /* ── GAUGE (SVG) — los colores usan variables CSS del tema (var(--...))
@@ -4285,7 +4295,6 @@ async function dashFetchAllItemsFromBoard(boardId) {
 
 /* ── SUBPESTAÑAS Chillers / Compresores ── */
 function dashSwitchTab(tab) {
-  dashActiveTab = tab;
   document.getElementById('dash-tab-btn-chillers').classList.toggle('on', tab==='chillers');
   document.getElementById('dash-tab-btn-compresores').classList.toggle('on', tab==='compresores');
   document.getElementById('dash-grid-chillers').style.display    = tab==='chillers' ? '' : 'none';
@@ -4489,7 +4498,6 @@ document.addEventListener('keydown', e=>{
 });
 
 initTheme();
-renderInicio();
 pendingSalidaId = readSalidaHash();
 if(pendingSalidaId) showSalidaLoginNotice(pendingSalidaId);
 initSession();
