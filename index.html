@@ -39,8 +39,16 @@
     --sheet-bg:#151517;
     --handle:#3A3A3C;
     --navbar-bg:rgba(20,20,22,0.94);
+    /* Gráficas: categorías (orden fijo) y estatus. Paleta validada para daltonismo. */
+    --viz-s1:#338ced; --viz-s2:#e76624; --viz-s3:#00a888; --viz-s4:#d28e05;
+    --viz-s5:#e24d8b; --viz-s6:#0aac23; --viz-s7:#9887ef; --viz-s8:#eb6263;
+    --viz-good:#0aac23; --viz-warn:#fbb315; --viz-crit:#dc3c3d;
+    --viz-grid:#303030; --viz-base:#474747; --viz-hl:rgba(255,255,255,0.06);
   }
   html[data-theme="light"]{
+    --viz-s1:#257de0; --viz-s2:#f47230; --viz-s3:#00b894; --viz-s4:#f2a600;
+    --viz-s5:#ee7fac; --viz-s6:#008a17; --viz-s7:#6a4ce2; --viz-s8:#ec4647;
+    --viz-grid:#e7e7e7; --viz-base:#c2c2c2; --viz-hl:rgba(0,0,0,0.05);
     --bg:#F2F2F7;
     --card:#FFFFFF;
     --card-2:#E9E9EE;
@@ -175,6 +183,44 @@
   .mp-week .mp-hoy{font-size:13px; padding:0 12px;}
   .mp-day{font-size:13px; font-weight:700; color:var(--text-dim); margin:14px 4px 8px;}
   .mp-day::first-letter{text-transform:uppercase;}
+  /* Dashboard de MP */
+  .viz-card{background:var(--card); border-radius:18px; padding:14px 14px 12px; margin-bottom:12px; display:flex; flex-direction:column; box-sizing:border-box;}
+  .viz-body{flex:1; display:flex; flex-direction:column; justify-content:center;}
+  .viz-head{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;}
+  .viz-title{font-size:15px; font-weight:700;}
+  .viz-sub{font-size:12px; color:var(--text-dim); margin-top:2px;}
+  .viz-tbl-btn{flex-shrink:0; border:none; background:var(--card-2); color:var(--text-dim); border-radius:10px; padding:7px 10px; min-height:32px; font-size:12px; font-weight:600; cursor:pointer;}
+  .viz-legend{display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; color:var(--text-dim); margin:4px 0 8px;}
+  .viz-legend span{display:inline-flex; align-items:center; gap:5px;}
+  .viz-legend i{width:10px; height:10px; border-radius:3px; display:inline-block;}
+  .viz-legend b{color:var(--text); font-weight:700;}
+  .viz-svg{display:block; max-width:100%; height:auto; overflow:visible;}
+  .viz-svg .viz-grid{stroke:var(--viz-grid); stroke-width:1;}
+  .viz-svg .viz-base{stroke:var(--viz-base); stroke-width:1;}
+  .viz-svg .viz-tick{fill:var(--text-dim); font-size:10.5px; font-variant-numeric:tabular-nums;}
+  .viz-svg .viz-hl{fill:var(--viz-hl);}
+  .viz-circle{display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap;}
+  .viz-circle .viz-round{width:min(170px, 46%); flex-shrink:0;}
+  @media (min-width:861px){ .viz-circle{gap:36px;} .viz-circle .viz-round{width:220px;} .viz-legend-col{font-size:14px;} }
+  .viz-slice{stroke:var(--card); stroke-width:2; stroke-linejoin:round;}
+  .viz-c1{fill:var(--text); font-size:22px; font-weight:800;}
+  .viz-c2{fill:var(--text-dim); font-size:10.5px; font-weight:600;}
+  .viz-legend-col{flex-direction:column; gap:8px; font-size:13px; margin:0;}
+  .viz-rows{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
+  .viz-row-head{display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;}
+  .viz-row-head b{font-variant-numeric:tabular-nums;}
+  .viz-row-track{display:flex; gap:2px; height:12px; min-width:4px; border-radius:0 4px 4px 0; overflow:hidden;}
+  .viz-seg{min-width:2px; cursor:default;}
+  .viz-table-wrap{margin-top:10px; max-height:260px; overflow:auto;}
+  .viz-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .viz-table th, .viz-table td{padding:6px 6px; border-bottom:1px solid var(--divider); text-align:left; white-space:nowrap;}
+  .viz-table th{color:var(--text-dim); font-weight:600; position:sticky; top:0; background:var(--card);}
+  .viz-table td.num, .viz-table th:not(:first-child){text-align:right; font-variant-numeric:tabular-nums;}
+  .viz-tip{position:fixed; z-index:400; pointer-events:none; background:var(--sheet-bg); color:var(--text); border:1px solid var(--divider);
+    border-radius:10px; padding:8px 10px; font-size:12px; line-height:1.4; white-space:pre-line; box-shadow:0 6px 18px rgba(0,0,0,.3);
+    opacity:0; transition:opacity .12s; max-width:240px;}
+  .viz-tip.show{opacity:1;}
+  @media (min-width:861px){ #mp-dash{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start;} #mp-dash .viz-card{margin-bottom:0;} }
   .mp-day.mp-today{color:var(--text);}
   @media (hover:hover){ .kpi-link:hover{background:var(--card-2);} }
   .kpi-dash{display:flex; align-items:center; justify-content:center; gap:12px;}
@@ -654,6 +700,10 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
           <span class="label sm" id="mp-label">Semana</span>
           <button class="pill-btn-ghost admin-only" onclick="openMPPrograma()">Programa</button>
         </div>
+        <div class="seg" id="mp-view-seg" style="margin:0 0 12px;">
+          <button data-v="lista" class="on" onclick="setMPView('lista')">Lista</button>
+          <button data-v="dashboard" onclick="setMPView('dashboard')">Dashboard</button>
+        </div>
         <div class="mp-kpis" id="mp-kpis"></div>
         <div class="mp-week" id="mp-week">
           <button type="button" onclick="mpShiftWeek(-1)" aria-label="Semana anterior">‹</button>
@@ -668,6 +718,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
         <div class="chip-row" id="mp-chips"></div>
       </div>
       <div id="mp-list"></div>
+      <div id="mp-dash" style="display:none;"></div>
     </section>
 
     <!-- CHECKLISTS -->
@@ -4274,8 +4325,10 @@ function mpKPIs(){
 const MP_FILTERS = [['semana','Semana'],['vencidas','Vencidas'],['pendientes','Pendientes del año'],['realizados','Realizados'],['anio','Todo el año']];
 function setMPFilter(f){ mpFilter = f; renderPreventivo(); document.querySelector('main').scrollTop = 0; }
 function mpShiftWeek(n){
-  mpWeekStart = n===0 ? mondayOf(todayISO()) : addDaysISO(mpWeekStart, 7*n);
-  if(mpFilter!=='semana') mpFilter = 'semana';
+  if(n===0) mpWeekStart = mondayOf(todayISO());
+  else if(mpView==='dashboard') mpWeekStart = mondayOf(addMonthsISO(addDaysISO(mpWeekStart,3), 12*n));
+  else mpWeekStart = addDaysISO(mpWeekStart, 7*n);
+  if(mpFilter!=='semana' && mpView!=='dashboard') mpFilter = 'semana';
   ensureMPSync(); renderPreventivo();
 }
 function mpCardHTML(m){
@@ -4306,6 +4359,18 @@ function renderPreventivo(){
     kpi(k.cumplimiento==null ? '—' : k.cumplimiento+'%', 'Cumplimiento', 'realizados',
         k.cumplimiento==null ? '' : k.cumplimiento>=95 ? '#30D158' : k.cumplimiento>=85 ? '#FFD180' : '#FF8A80');
   const wi = isoWeekInfo(mpWeekStart), we = addDaysISO(mpWeekStart, 6);
+  const dash = mpView==='dashboard';
+  ['mp-chips','mp-list'].forEach(id=>document.getElementById(id).style.display = dash ? 'none' : '');
+  document.querySelector('#screen-preventivo .searchbar').style.display = dash ? 'none' : '';
+  document.getElementById('mp-dash').style.display = dash ? '' : 'none';
+  if(dash){
+    // En el dashboard las flechas cambian de año.
+    document.getElementById('mp-week').style.display = '';
+    setText('mp-week-label', `Año ${y}`);
+    setText('mp-label', `Dashboard MP ${y}`);
+    renderMPDashboard();
+    return;
+  }
   setText('mp-week-label', `Semana ${wi.week} · ${fmtDue(mpWeekStart)} – ${fmtDue(we)}`);
   document.getElementById('mp-week').style.display = mpFilter==='semana' ? '' : 'none';
   document.getElementById('mp-chips').innerHTML = MP_FILTERS.map(([f,l])=>
@@ -4412,6 +4477,217 @@ function paintEqMP(id){
     : !mine.length ? `<div class="empty"><div class="t">Sin MP programado</div>Este equipo no tiene preventivos en ${mpYear||''}</div>`
     : next.concat(last).map(mpCardHTML).join('');
 }
+
+
+/* ---- Dashboard de MP (las gráficas del Excel MP_HVAC, calculadas en vivo) ----
+   Todo se dibuja en SVG con los datos del año que se está viendo:
+   1) Estatus de los MP (dona)  2) MP por mes por tipo de equipo
+   3) MP por semana por tipo  4) Estatus por tipo de equipo  5) Equipos por tipo (pastel).
+   Colores: --viz-s1..s8 (categorías, siempre en el mismo orden) y
+   --viz-good/--viz-warn/--viz-crit (estatus). Paleta validada para daltonismo. */
+let mpView = 'lista'; // lista | dashboard
+function setMPView(v){
+  mpView = v;
+  document.querySelectorAll('#mp-view-seg button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  renderPreventivo();
+}
+let VIZ_W = 340; // ancho real (px) del área de la gráfica; se mide al dibujar
+const MP_STATUS_SERIES = [
+  {key:'realizado', name:'Realizado', color:'var(--viz-good)'},
+  {key:'pendiente', name:'Pendiente', color:'var(--viz-warn)'},
+  {key:'vencido',   name:'Vencido',   color:'var(--viz-crit)'}
+];
+function vizCats(list){
+  let names = Array.from(new Set(list.map(m=>m.equipo||'Otro'))).sort((a,b)=>a.localeCompare(b,'es'));
+  if(names.length>8) names = names.slice(0,7).concat('Otro');
+  return names;
+}
+function vizCatOf(m, cats){ const n = m.equipo||'Otro'; return cats.includes(n) ? n : 'Otro'; }
+function vizColor(i){ return `var(--viz-s${i+1})`; }
+const vizEsc = s=>escapeHtml(s);
+// Rectángulo con solo las esquinas de arriba redondeadas (barra anclada a la base).
+function vizTopRound(x,y,w,h,r){
+  r = Math.min(r, w/2, h);
+  return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;
+}
+// Sector de anillo (r0=0 → rebanada de pastel). Ángulos en radianes, 0 = arriba, sentido horario.
+function vizArc(cx, cy, r0, r1, a0, a1){
+  const pt = (r,a)=>[cx + r*Math.sin(a), cy - r*Math.cos(a)];
+  if(a1 - a0 >= Math.PI*2 - 1e-6) a1 = a0 + Math.PI*2 - 1e-4; // círculo completo
+  const big = (a1 - a0) > Math.PI ? 1 : 0;
+  const [x1,y1] = pt(r1,a0), [x2,y2] = pt(r1,a1);
+  if(r0<=0) return `M${cx},${cy}L${x1},${y1}A${r1},${r1} 0 ${big} 1 ${x2},${y2}Z`;
+  const [x3,y3] = pt(r0,a1), [x4,y4] = pt(r0,a0);
+  return `M${x1},${y1}A${r1},${r1} 0 ${big} 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${big} 0 ${x4},${y4}Z`;
+}
+// Dona (inner>0) o pastel (inner=0) con leyenda a un lado. items: [{name,color,value,tip}]
+function vizCircle(items, opt){
+  const S = 160, c = S/2, r1 = 76, r0 = opt.inner||0;
+  const total = items.reduce((a,it)=>a+it.value,0) || 1;
+  let a = 0, g = '';
+  items.filter(it=>it.value>0).forEach(it=>{
+    const sw = it.value/total*Math.PI*2;
+    g += `<path d="${vizArc(c,c,r0,r1,a,a+sw)}" fill="${it.color}" class="viz-slice" data-tip="${vizEsc(it.tip)}"/>`;
+    a += sw;
+  });
+  const center = opt.center ? `<text x="${c}" y="${c-2}" text-anchor="middle" class="viz-c1">${vizEsc(opt.center[0])}</text><text x="${c}" y="${c+16}" text-anchor="middle" class="viz-c2">${vizEsc(opt.center[1])}</text>` : '';
+  return `<div class="viz-circle"><svg class="viz-svg viz-round" viewBox="0 0 ${S} ${S}" role="img" aria-label="${vizEsc(opt.aria||'')}">${g}${center}</svg>
+    <div class="viz-legend viz-legend-col">${items.map(it=>`<span><i style="background:${it.color}"></i>${vizEsc(it.name)} <b>${vizEsc(it.label)}</b></span>`).join('')}</div></div>`;
+}
+function vizLegend(items){
+  return `<div class="viz-legend">${items.map(it=>`<span><i style="background:${it.color}"></i>${vizEsc(it.name)}${it.value!=null?` <b>${vizEsc(it.value)}</b>`:''}</span>`).join('')}</div>`;
+}
+function vizTable(headers, rows){
+  return `<div class="viz-table-wrap" hidden><table class="viz-table"><thead><tr>${headers.map(h=>`<th>${vizEsc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="num"':''}>${vizEsc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function vizCard(title, sub, body, table){
+  return `<div class="viz-card"><div class="viz-head"><div><div class="viz-title">${vizEsc(title)}</div>${sub?`<div class="viz-sub">${vizEsc(sub)}</div>`:''}</div>
+    <button class="viz-tbl-btn" type="button" onclick="vizToggleTable(this)">Ver tabla</button></div><div class="viz-body">${body}</div>${table}</div>`;
+}
+function vizToggleTable(btn){
+  const w = btn.closest('.viz-card').querySelector('.viz-table-wrap');
+  w.hidden = !w.hidden; btn.textContent = w.hidden ? 'Ver tabla' : 'Ocultar tabla';
+  const card = btn.closest('.viz-card');
+  if(!w.hidden) card.style.minHeight = ''; else vizEqualizeCards();
+}
+// Columnas apiladas (una por etiqueta). series: [{name,color,values[]}]
+function vizStackedColumns(labels, series, opt){
+  const H = opt.height||190, padL = 30, padB = 20, padT = 8, W = VIZ_W;
+  const n = labels.length, band = (W-padL)/n, barW = Math.max(2, Math.min(22, band*(opt.barFrac||0.62)));
+  const totals = labels.map((_,i)=>series.reduce((s,se)=>s+se.values[i],0));
+  // Escala con marcas redondas (paso 1, 2, 5 o 10 × potencia de 10; unas 4 líneas).
+  const raw = Math.max(1, ...totals)/4, pw = Math.pow(10, Math.floor(Math.log10(raw))), r = raw/pw;
+  const step = Math.max(1, (r<=1?1:r<=2?2:r<=5?5:10)*pw), nT = Math.ceil(Math.max(1, ...totals)/step);
+  const max = step*nT, plotH = H-padB-padT, sy = v=>plotH*v/max;
+  let g = '';
+  for(let t=0;t<=nT;t++){
+    const v = step*t, y = padT + plotH - sy(v);
+    g += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" class="${t?'viz-grid':'viz-base'}"/><text x="${padL-4}" y="${y+3}" class="viz-tick" text-anchor="end">${Math.round(v)}</text>`;
+  }
+  labels.forEach((lab,i)=>{
+    const cx = padL + band*i + band/2, x = cx - barW/2;
+    if(opt.highlight===i) g += `<rect x="${padL+band*i}" y="${padT}" width="${band}" height="${plotH}" class="viz-hl"/>`;
+    let yb = padT + plotH;
+    const segs = series.map(se=>({se, v:se.values[i]})).filter(s=>s.v>0);
+    segs.forEach((s,k)=>{
+      const h = sy(s.v), top = yb - h, isTop = k===segs.length-1;
+      // 2px de separación arriba de cada segmento que no es el último.
+      g += isTop ? `<path d="${vizTopRound(x, top, barW, h, 3)}" fill="${s.se.color}"/>`
+                 : `<rect x="${x}" y="${top+2}" width="${barW}" height="${Math.max(0.5, h-2)}" fill="${s.se.color}"/>`;
+      yb = top;
+    });
+    if(opt.everyLabel ? (i % opt.everyLabel===0) : true)
+      g += `<text x="${cx}" y="${H-5}" class="viz-tick" text-anchor="middle">${vizEsc(lab)}</text>`;
+    const tip = `${opt.tipTitle ? opt.tipTitle(i) : lab}\n` + series.filter(se=>se.values[i]>0).map(se=>`${se.name}: ${se.values[i]}`).join('\n') + `\nTotal: ${totals[i]}`;
+    g += `<rect x="${padL+band*i}" y="${padT}" width="${band}" height="${plotH}" fill="transparent" data-tip="${vizEsc(tip)}"/>`;
+  });
+  return `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${vizEsc(opt.aria||'')}">${g}</svg>`;
+}
+// Barras horizontales apiladas, una fila por categoría (nombre y total arriba de la barra).
+function vizStackedRows(rows, series){
+  const max = Math.max(1, ...rows.map(r=>r.values.reduce((a,b)=>a+b,0)));
+  return `<div class="viz-rows">${rows.map(r=>{
+    const total = r.values.reduce((a,b)=>a+b,0);
+    const segs = series.map((se,i)=>({se, v:r.values[i]})).filter(s=>s.v>0);
+    return `<div class="viz-row"><div class="viz-row-head"><span>${vizEsc(r.name)}</span><b>${total}</b></div>
+      <div class="viz-row-track" style="width:${(total/max*100).toFixed(2)}%">${segs.map(s=>
+        `<div class="viz-seg" style="flex:${s.v} 1 0; background:${s.se.color}" data-tip="${vizEsc(`${r.name}\n${s.se.name}: ${s.v} (${Math.round(s.v/total*100)}%)`)}"></div>`).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+function renderMPDashboard(){
+  const box = document.getElementById('mp-dash');
+  const y = mpViewYear(), list = mpYearList();
+  if(!mpLoaded){ box.innerHTML = `<div class="empty"><div class="t">Cargando programa…</div></div>`; return; }
+  if(!list.length){ box.innerHTML = `<div class="empty"><div class="t">Sin programa ${y}</div>Importa o genera el programa para ver el dashboard.</div>`; return; }
+  // Ancho real de cada tarjeta (1 columna en celular, 2 en escritorio) para
+  // dibujar las barras 1:1: las letras no crecen al ensanchar la pantalla.
+  const cols = window.matchMedia('(min-width:861px)').matches ? 2 : 1;
+  VIZ_W = Math.max(260, Math.floor((box.clientWidth - (cols-1)*12)/cols - 28));
+  const cats = vizCats(list), catSeries = cats.map((c,i)=>({name:c, color:vizColor(i)}));
+  const st = {realizado:0, pendiente:0, vencido:0};
+  list.forEach(m=>st[mpStatus(m)]++);
+  const total = list.length, pct = v=>Math.round(v/total*1000)/10;
+  // 1) Estatus de los MP: dona con % de realizados al centro
+  let html = vizCard(`Estatus de los MP ${y}`, `${total} programados`,
+    vizCircle(MP_STATUS_SERIES.map(s=>({name:s.name, color:s.color, value:st[s.key], label:`${st[s.key]} · ${pct(st[s.key])}%`,
+      tip:`${s.name}: ${st[s.key]} (${pct(st[s.key])}%)`})), {inner:48, center:[pct(st.realizado)+'%', 'realizados'], aria:'Estatus de los MP'}),
+    vizTable(['Estatus','MP','%'], MP_STATUS_SERIES.map(s=>[s.name, st[s.key], pct(st[s.key])+'%'])));
+  // 2) MP por mes por tipo de equipo
+  const meses = Array.from({length:12}, (_,i)=>new Date(y, i, 1).toLocaleDateString('es-MX',{month:'short'}).replace('.',''));
+  const byMonth = catSeries.map(cs=>({...cs, values: meses.map((_,mo)=>list.filter(m=>Number(m.fecha.slice(5,7))===mo+1 && vizCatOf(m,cats)===cs.name).length)}));
+  const tMonth = isoWeekInfo(todayISO()).year===y ? Number(todayISO().slice(5,7))-1 : null;
+  html += vizCard('MP por mes', 'Por tipo de equipo',
+    vizLegend(catSeries) + vizStackedColumns(meses, byMonth, {height:190, highlight:tMonth, aria:'MP programados por mes',
+      tipTitle:i=>new Date(y, i, 1).toLocaleDateString('es-MX',{month:'long', year:'numeric'})}),
+    vizTable(['Mes', ...cats, 'Total'], meses.map((ms,i)=>[ms, ...byMonth.map(s=>s.values[i]), byMonth.reduce((a,s)=>a+s.values[i],0)])));
+  // 3) MP por semana por tipo de equipo
+  const nWeeks = isoWeekInfo(`${y}-12-28`).week;
+  const wkOf = m=>{ const w = isoWeekInfo(m.fecha); return w.year<y ? 1 : w.year>y ? nWeeks : w.week; };
+  const weeks = Array.from({length:nWeeks}, (_,i)=>i+1);
+  const byWeek = catSeries.map(cs=>({...cs, values: weeks.map(w=>list.filter(m=>wkOf(m)===w && vizCatOf(m,cats)===cs.name).length)}));
+  const tw = isoWeekInfo(todayISO());
+  const weekMonday = w=>{ const d = isoToDate(`${y}-01-04`); d.setDate(d.getDate() - ((d.getDay()+6)%7) + (w-1)*7); return dateToISO(d); };
+  html += vizCard('MP programados por semana', 'Por tipo de equipo · la franja marca la semana actual',
+    vizLegend(catSeries) + vizStackedColumns(weeks.map(w=>'S'+w), byWeek, {height:200, everyLabel:4, barFrac:0.7,
+      highlight: tw.year===y ? tw.week-1 : null, aria:'MP programados por semana',
+      tipTitle:i=>`Semana ${i+1} · ${fmtDue(weekMonday(i+1))} – ${fmtDue(addDaysISO(weekMonday(i+1),6))}`}),
+    vizTable(['Semana','Del', ...cats, 'Total'], weeks.map((w,i)=>['S'+w, fmtDue(weekMonday(w)), ...byWeek.map(s=>s.values[i]), byWeek.reduce((a,s)=>a+s.values[i],0)])));
+  // 4) Estatus por tipo de equipo
+  const stRows = cats.map(c=>{ const l = list.filter(m=>vizCatOf(m,cats)===c); return {name:c, values: MP_STATUS_SERIES.map(s=>l.filter(m=>mpStatus(m)===s.key).length)}; });
+  html += vizCard('Estatus por tipo de equipo', `MP ${y}`,
+    vizLegend(MP_STATUS_SERIES) + vizStackedRows(stRows, MP_STATUS_SERIES),
+    vizTable(['Equipo', ...MP_STATUS_SERIES.map(s=>s.name), 'Total'], stRows.map(r=>[r.name, ...r.values, r.values.reduce((a,b)=>a+b,0)])));
+  // 5) Equipos por tipo (equipos distintos en el programa)
+  const eqRows = cats.map((c,i)=>({name:c, color:vizColor(i), n: new Set(list.filter(m=>vizCatOf(m,cats)===c).map(m=>lc(m.equipoId))).size}));
+  const nEq = eqRows.reduce((a,r)=>a+r.n,0) || 1;
+  html += vizCard('Equipos por tipo', `${nEq} equipos con MP en ${y}`,
+    vizCircle(eqRows.map(r=>({name:r.name, color:r.color, value:r.n, label:`${r.n} · ${Math.round(r.n/nEq*100)}%`,
+      tip:`${r.name}: ${r.n} equipos (${Math.round(r.n/nEq*100)}%)`})), {inner:0, aria:'Equipos por tipo'}),
+    vizTable(['Tipo de equipo','Equipos','%'], eqRows.map(r=>[r.name, r.n, Math.round(r.n/nEq*100)+'%'])));
+  box.innerHTML = html;
+  requestAnimationFrame(vizEqualizeCards);
+}
+/* Todas las tarjetas de gráficas con la misma altura (la de la más alta);
+   el contenido queda centrado. Al abrir "Ver tabla" esa tarjeta crece sola. */
+function vizEqualizeCards(){
+  const cards = Array.from(document.querySelectorAll('#mp-dash .viz-card'));
+  if(!cards.length || document.getElementById('mp-dash').offsetParent===null) return;
+  cards.forEach(c=>c.style.minHeight = '');
+  const closed = cards.filter(c=>c.querySelector('.viz-table-wrap').hidden);
+  const max = Math.max(...closed.map(c=>c.offsetHeight));
+  closed.forEach(c=>c.style.minHeight = max+'px');
+}
+let _vizResizeT = null;
+window.addEventListener('resize', ()=>{
+  if(mpView!=='dashboard' || !screenActive('preventivo')) return;
+  clearTimeout(_vizResizeT); _vizResizeT = setTimeout(renderMPDashboard, 150); // se vuelve a dibujar al nuevo ancho
+});
+// Tooltip compartido de las gráficas (mouse y toque).
+(function initVizTip(){
+  const tip = document.createElement('div');
+  tip.className = 'viz-tip'; tip.setAttribute('role','tooltip');
+  document.body.appendChild(tip);
+  const show = (el, x, y)=>{
+    tip.textContent = el.getAttribute('data-tip');
+    tip.classList.add('show');
+    const r = tip.getBoundingClientRect();
+    let left = x + 12, top = y - r.height - 12;
+    if(left + r.width > window.innerWidth - 8) left = x - r.width - 12;
+    if(top < 8) top = y + 16;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = top + 'px';
+  };
+  const hide = ()=>tip.classList.remove('show');
+  document.addEventListener('pointermove', e=>{
+    const el = e.target.closest && e.target.closest('#mp-dash [data-tip]');
+    if(el) show(el, e.clientX, e.clientY); else hide();
+  });
+  document.addEventListener('pointerdown', e=>{
+    const el = e.target.closest && e.target.closest('#mp-dash [data-tip]');
+    if(el) show(el, e.clientX, e.clientY); else hide();
+  });
+  document.addEventListener('scroll', hide, true);
+})();
 
 /* ---- Programa (admin): importar, generar, exportar ---- */
 let pendingMPPlan = null; // {kind:'import'|'generate', year, docs:[{id,data,merge}], ...}
