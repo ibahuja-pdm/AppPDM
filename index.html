@@ -5871,15 +5871,51 @@ fitAppWidth();
 
 // Registro del Service Worker (PWA)
 if ('serviceWorker' in navigator) {
-  // La app abre desde la copia guardada en el celular; si el service worker
-  // encontró una versión nueva en el servidor, avisa para recargar.
+  /* La app abre desde la copia guardada en el celular. Si el service worker
+     encuentra una versión nueva en el servidor (APP_UPDATED):
+     - Si la app se acaba de abrir o de traer al frente (≤15 s) y no hay nada
+       a medio capturar, recarga sola → el usuario ya ve la versión nueva.
+     - Si no, muestra el aviso "Toca para actualizar" (no se pierde lo escrito). */
+  let swFreshAt = Date.now();
+  let swReg = null, swLastCheck = 0;
+  const SW_RELOAD_KEY = 'pdm_auto_reload';
+  function swIsBusy(){
+    const a = document.activeElement;
+    return !!((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id!=='search-input') || document.querySelector('.overlay.open'));
+  }
+  function onAppUpdated(){
+    let recentReload = false;
+    try{ recentReload = Date.now() - Number(sessionStorage.getItem(SW_RELOAD_KEY)||0) < 60000; }catch(_){}
+    if(!recentReload && !swIsBusy() && Date.now()-swFreshAt < 15000){
+      try{ sessionStorage.setItem(SW_RELOAD_KEY, String(Date.now())); }catch(_){}
+      location.reload();
+      return;
+    }
+    document.getElementById('update-banner').classList.add('show');
+  }
   navigator.serviceWorker.addEventListener('message', (e)=>{
-    if(e.data && e.data.type==='APP_UPDATED') document.getElementById('update-banner').classList.add('show');
+    if(e.data && e.data.type==='APP_UPDATED') onAppUpdated();
   });
+  // Revisión de versión nueva: index.html (lo hace el service worker) y sw.js.
+  function checkForAppUpdate(){
+    if(navigator.onLine===false) return;
+    swLastCheck = Date.now();
+    const ctrl = navigator.serviceWorker.controller;
+    if(ctrl) ctrl.postMessage({type:'CHECK_UPDATE'});
+    if(swReg) swReg.update().catch(()=>{});
+  }
+  // En Android la app se queda en memoria: al volver al frente no hay
+  // navegación y antes nunca se revisaba si había versión nueva.
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState!=='visible') return;
+    swFreshAt = Date.now();
+    if(Date.now()-swLastCheck > 60000) checkForAppUpdate();
+  });
+  setInterval(checkForAppUpdate, 30*60*1000);
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch((err) => {
-      console.warn('No se pudo registrar el service worker:', err);
-    });
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'})
+      .then(reg=>{ swReg = reg; })
+      .catch((err) => { console.warn('No se pudo registrar el service worker:', err); });
   });
 }
 </script>
