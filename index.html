@@ -58,7 +58,7 @@
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; padding:0; height:100%; background:var(--bg); color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif; overscroll-behavior:none; overflow:hidden;}
-  #app{max-width:480px; margin:0 auto; height:100vh; height:100dvh; display:flex; flex-direction:column; position:relative; overflow:hidden;
+  #app{display:none; max-width:480px; margin:0 auto; height:100vh; height:100dvh; display:flex; flex-direction:column; position:relative; overflow:hidden;
     transform-origin:top center;}
   /* En móvil este wrapper es transparente al layout (display:contents); en escritorio
      (ver media query al final) se convierte en la columna de contenido junto al sidebar. */
@@ -83,6 +83,14 @@
     min-height:44px; box-sizing:border-box;
     font-size:14.5px; font-weight:600; cursor:pointer;}
   .row-head-actions{display:flex; gap:8px; align-items:center;}
+  /* Interruptor estilo iOS (Ajustes > Sesión): encendido = modo oscuro. */
+  .theme-switch-wrap{display:inline-flex; align-items:center; gap:10px; font-size:14.5px; font-weight:600; color:var(--text-dim); cursor:pointer;}
+  .ios-switch{position:relative; width:51px; height:31px; flex-shrink:0; border:none; border-radius:999px; padding:0;
+    background:var(--pill); cursor:pointer; transition:background .2s ease; touch-action:manipulation;}
+  .ios-switch .knob{position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff;
+    box-shadow:0 2px 4px rgba(0,0,0,.25); transition:transform .2s ease;}
+  .ios-switch[aria-checked="true"]{background:#34C759;}
+  .ios-switch[aria-checked="true"] .knob{transform:translateX(20px);}
 
   .chip-row{display:flex; gap:8px; overflow-x:auto; padding:0 2px 16px; scrollbar-width:none;}
   .chip-row::-webkit-scrollbar{display:none;}
@@ -303,7 +311,6 @@ body.role-pdm .navbtn[data-screen="inicio"],
 body.role-pdm .navbtn[data-screen="inventario"],
 body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
 
-  #app{display:none;}
   body.logged-in #app{display:flex;}
 
   .session-card{display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:16px;
@@ -487,7 +494,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   @media (max-width:420px){
     .inv-actions{gap:6px;}
     .inv-actions .pill-btn, .inv-actions .pill-btn-ghost{padding:10px 11px; font-size:13.5px;}
-    #screen-inventario .row-head .label{font-size:19px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:8px;}
+    #screen-inventario .row-head .label, #screen-equipos .row-head .label{font-size:19px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:8px;}
   }
   /* Vista previa de importación */
   .imp-summary{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0 12px;}
@@ -599,11 +606,15 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sticky-head">
         <div class="row-head">
           <span class="label" id="eq-cat-label">Todos</span>
-          <button class="pill-btn admin-only" onclick="openAddEquipo()">+ Equipo</button>
+          <div class="row-head-actions inv-actions">
+            <button class="pill-btn-ghost admin-only" onclick="openEquiposIO(true)" title="Importar equipos desde Excel o CSV">Importar</button>
+            <button class="pill-btn-ghost admin-only" onclick="exportEquiposXLSX()" title="Exportar equipos a Excel">Exportar</button>
+            <button class="pill-btn admin-only" onclick="openAddEquipo()">+ Equipo</button>
+          </div>
         </div>
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input id="eq-search" placeholder="Buscar por tag o ubicación..." oninput="renderEquipos()">
+          <input id="eq-search" placeholder="Buscar por ID, equipo o ubicación..." oninput="renderEquipos()">
         </div>
         <div class="chip-row" id="eq-chips"></div>
       </div>
@@ -664,7 +675,12 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
 
     <!-- AJUSTES -->
     <section class="screen" id="screen-ajustes">
-      <div class="row-head"><span class="label">Sesión</span></div>
+      <div class="row-head"><span class="label">Sesión</span>
+        <label class="theme-switch-wrap" for="theme-toggle">
+          <span>Modo oscuro</span>
+          <button class="ios-switch" id="theme-toggle" type="button" role="switch" aria-checked="true" aria-label="Modo oscuro" onclick="toggleTheme()"><span class="knob"></span></button>
+        </label>
+      </div>
       <div class="session-card">
         <div class="who">
           <div class="name" id="session-user">—</div>
@@ -673,11 +689,6 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <button onclick="doLogout()">Cerrar sesión</button>
       </div>
 
-      <div class="row-head"><span class="label">Apariencia</span></div>
-      <div class="seg" id="theme-seg" style="margin:0 4px 20px;">
-        <button data-v="dark" onclick="setTheme('dark')">Oscuro</button>
-        <button data-v="light" onclick="setTheme('light')">Claro</button>
-      </div>
 
       <div class="row-head"><span class="label">General</span></div>
       <div class="card admin-only" onclick="openUsersList()">
@@ -698,11 +709,6 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="card admin-only" onclick="openLabelsSheet()">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div>
         <div class="body"><div class="title">Imprimir etiquetas QR</div><div class="desc">Etiquetas de refacciones en hoja carta, de la medida que necesites (bins, estantes…).</div></div>
-        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
-      </div>
-      <div class="card" onclick="exportData()">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13M7 11l5 5 5-5"/><path d="M5 21h14"/></svg></div>
-        <div class="body"><div class="title">Exportar datos</div><div class="desc">Descarga un respaldo en CSV de inventario, equipos, OTs, checklists y movimientos.</div></div>
         <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
       </div>
       <div class="card admin-only" onclick="confirmReset()">
@@ -755,7 +761,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       </label>
       <label class="field"><span>Nombre</span><input id="f-name" placeholder="Ej. Filtro de aire 20x20"></label>
       <div class="field-row">
-        <label class="field"><span>Sistema</span><select id="f-sistema"></select></label>
+        <label class="field"><span>Área</span><select id="f-sistema"></select></label>
         <label class="field"><span>Categoría</span><select id="f-cat"></select></label>
       </div>
       <div class="field-row">
@@ -822,7 +828,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sheet-title"><span id="eq-form-title">Nuevo equipo</span><span class="close" onclick="closeOverlay('overlay-equipo')">✕</span></div>
       <input type="hidden" id="eq-id">
       <div class="field-row">
-        <label class="field"><span>Tag</span><input id="eq-tag" placeholder="Ej. UMA-05"></label>
+        <label class="field"><span>ID</span><input id="eq-tag" placeholder="Ej. UMA005"></label>
         <label class="field"><span>Tipo</span>
           <select id="eq-type">
             <option value="UMA">UMA</option><option value="TUMA">TUMA</option><option value="CEN">CEN</option>
@@ -831,8 +837,13 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
           </select>
         </label>
       </div>
-      <label class="field"><span>Sistema</span><select id="eq-sistema"></select></label>
-      <label class="field"><span>Nombre / descripción</span><input id="eq-name" placeholder="Ej. Unidad manejadora piso 2"></label>
+      <label class="field"><span>Equipo</span><input id="eq-equipo" list="eq-equipo-list" placeholder="Ej. Air handler"></label>
+      <datalist id="eq-equipo-list"></datalist>
+      <div class="field"><span class="qty-label">Frecuencia de mantenimiento</span>
+        <div class="chip-row" id="eq-frec-chips" style="flex-wrap:wrap; padding-bottom:0;"></div>
+      </div>
+      <label class="field"><span>Área</span><select id="eq-sistema"></select></label>
+      <label class="field"><span>Descripción</span><input id="eq-name" placeholder="Ej. Unidad manejadora piso 2"></label>
       <label class="field"><span>Ubicación</span><input id="eq-loc" placeholder="Ej. Azotea - Zona B"></label>
       <button class="btn btn-primary" onclick="saveEquipo()">Guardar equipo</button>
     </div>
@@ -865,7 +876,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       </label>
       <div class="field-row">
         <label class="field"><span>Área</span>
-          <select id="ot-area" onchange="onAreaChange('ot')"><option>Proveedor</option><option>Conveyor</option><option>CR1</option></select>
+          <select id="ot-area" onchange="onAreaChange('ot')"><option>HVAC</option><option>Pest Control</option><option>SCI</option><option>Instalaciones</option></select>
         </label>
         <label class="field"><span>Maquinaria</span>
           <select id="ot-machinery" onchange="onMachineryChange('ot')"><option>Compresor</option><option>Chiller</option><option>TUMA</option><option>Bombas</option></select>
@@ -906,7 +917,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sheet-sub">Registra un checklist de mantenimiento preventivo listo para llenar. Una vez creado, sus datos (Área, Maquinaria, Equipo ID, Asignado) ya no se pueden editar.</div>
       <div class="field-row">
         <label class="field"><span>Área</span>
-          <select id="cl-new-area" onchange="onAreaChange('cl')"><option>Proveedor</option><option>Conveyor</option><option>CR1</option></select>
+          <select id="cl-new-area" onchange="onAreaChange('cl')"><option>HVAC</option><option>Pest Control</option><option>SCI</option><option>Instalaciones</option></select>
         </label>
         <label class="field"><span>Maquinaria</span>
           <select id="cl-new-machinery" onchange="onMachineryChange('cl')"><option>Compresor</option><option>Chiller</option><option>TUMA</option><option>Bombas</option></select>
@@ -1092,6 +1103,19 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     </div>
   </div>
 
+  <!-- SHEET: Importar / exportar equipos (Ajustes) -->
+  <div class="overlay" id="overlay-equipos-io">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>Importar equipos</span><span class="close" onclick="closeOverlay('overlay-equipos-io')">✕</span></div>
+      <div class="sheet-sub">Sube un archivo (.xlsx o CSV) con el formato de la plantilla. Columnas: ID, Equipo, Frecuencia, Área, Descripción, Ubicación. Los equipos se identifican por su <b>ID</b>: si ya existe se actualiza, si no, se crea. Ningún equipo se borra.</div>
+      <input type="file" id="eq-import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="onEquiposImportFileSelected(this)">
+      <button class="btn btn-primary" id="eq-import-pick-btn" onclick="document.getElementById('eq-import-file').click()">Importar desde archivo</button>
+      <button class="btn btn-ghost" onclick="downloadEquiposTemplate()">Descargar plantilla</button>
+      <div id="eq-import-preview"></div>
+    </div>
+  </div>
+
   <!-- SHEET: QR para crear OT (producción) -->
   <div class="overlay" id="overlay-ot-qr">
     <div class="sheet">
@@ -1207,10 +1231,15 @@ const EQUIPO_IDS_BY_MACHINERY = {
   Bombas: ['BOMB001','BOMB002']
 };
 
+// Técnicos que aparecen en "Asignado a" según el Área de la OT/checklist.
+// Las áreas son las mismas de equipos e inventario. PENDIENTE: repartir a
+// cada técnico en su área; mientras, cada área muestra a todos.
+const TODOS_TECNICOS = ['Jan','Pedro','Silva','Chan','SAs','BB'];
 const TECNICOS_BY_AREA = {
-  Proveedor: ['Jan','Pedro'],
-  Conveyor: ['Silva','Chan'],
-  CR1: ['SAs','BB']
+  'HVAC': TODOS_TECNICOS,
+  'Pest Control': TODOS_TECNICOS,
+  'SCI': TODOS_TECNICOS,
+  'Instalaciones': TODOS_TECNICOS
 };
 
 const firebaseConfig = {
@@ -1483,9 +1512,23 @@ function onMachineryChange(kind){ refreshEquipoIdSelect(kind); }
 function refreshAsignadoSelect(kind, preselect){
   const areaSel = document.getElementById(kind==='ot' ? 'ot-area' : 'cl-new-area');
   const asigSel = document.getElementById(kind==='ot' ? 'ot-assigned' : 'cl-new-assigned');
-  const options = TECNICOS_BY_AREA[areaSel.value] || [];
-  asigSel.innerHTML = options.map(v=>`<option>${v}</option>`).join('');
-  if(preselect && options.includes(preselect)) asigSel.value = preselect;
+  const options = (TECNICOS_BY_AREA[areaSel.value] || TODOS_TECNICOS).slice();
+  // OT vieja asignada a alguien fuera de la lista: se conserva.
+  if(preselect && !options.includes(preselect)) options.push(preselect);
+  asigSel.innerHTML = options.map(v=>`<option>${escapeHtml(v)}</option>`).join('');
+  if(preselect) asigSel.value = preselect;
+}
+/* OTs creadas antes del cambio traen áreas viejas (Proveedor, Conveyor, CR1).
+   Al editarlas se agrega esa opción para no perderla sin querer. */
+function setAreaSelect(id, area){
+  const sel = document.getElementById(id);
+  sel.querySelectorAll('option[data-old]').forEach(o=>o.remove());
+  if(area && !Array.from(sel.options).some(o=>o.value===area)){
+    const opt = document.createElement('option');
+    opt.textContent = area; opt.dataset.old = '1';
+    sel.appendChild(opt);
+  }
+  sel.value = area || 'HVAC';
 }
 
 function onAreaChange(kind){ refreshAsignadoSelect(kind); }
@@ -1600,13 +1643,12 @@ function goScreen(name){
 
 
 /* =======================================================
-   INICIO.JS — pantalla de Inicio (KPIs, urgentes, alertas)
+   INICIO.JS — pantalla de Inicio (KPIs y acceso al Dashboard)
    Depende de core.js. No lo llama ninguna otra pestaña.
    ======================================================= */
 
 function renderInicio(){
   setText('kpi-articulos', state.items.length);
-  // Agotados primero, luego los de menor stock.
   const bajo = state.items.filter(isLowStock);
   setText('kpi-stock-bajo', bajo.length);
 
@@ -1620,7 +1662,7 @@ function renderInicio(){
   document.getElementById('kpi-stock-bajo').style.color = bajo.some(isOutOfStock) ? '#FF453A' : bajo.length ? '#FFD180' : '';
 }
 
-/* Las 4 tarjetas de Inicio son accesos directos a la lista filtrada. */
+/* Las tarjetas de Inicio son accesos directos a la lista filtrada o al Dashboard. */
 function kpiGo(which){
   if(which==='dashboard'){ goScreen('dashboard'); return; }
   if(which==='articulos' || which==='stock-bajo'){
@@ -1727,7 +1769,7 @@ let activeCat = 'Todos';
 // Filtros de Inventario en UNA sola fila: primero los sistemas y después las
 // categorías. Se puede combinar uno de cada (ej. HVAC + Filtros); tocar de
 // nuevo un chip activo lo quita. "Todos" limpia ambos filtros.
-const SYS_FILTERS = [...ITEM_SISTEMAS.map(s=>s.name), 'Sin sistema'];
+const SYS_FILTERS = [...ITEM_SISTEMAS.map(s=>s.name), 'Sin área'];
 let activeSys = 'Todos';
 function renderInvChips(){
   const box = document.getElementById('sys-chips');
@@ -1735,8 +1777,8 @@ function renderInvChips(){
   const hasUnassigned = state.items.some(i=>!i.sistema);
   const allOn = activeSys==='Todos' && activeCat==='Todos' && !invLowOnly;
   const lowHtml = `<div class="chip ${invLowOnly?'active':''}" onclick="toggleInvLow()">Stock bajo</div>`;
-  const sysHtml = SYS_FILTERS.filter(s=>s!=='Sin sistema' || hasUnassigned || activeSys==='Sin sistema').map(s=>
-    `<div class="chip ${s===activeSys?'active':''}" onclick="setSys('${s}')">${s==='Sin sistema'?'':sysDot(s)}${s}</div>`).join('');
+  const sysHtml = SYS_FILTERS.filter(s=>s!=='Sin área' || hasUnassigned || activeSys==='Sin área').map(s=>
+    `<div class="chip ${s===activeSys?'active':''}" onclick="setSys('${s}')">${s==='Sin área'?'':sysDot(s)}${s}</div>`).join('');
   const catHtml = CATS.slice(1).map(c=>
     `<div class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
   box.innerHTML = lowHtml + `<div class="chip ${allOn?'active':''}" onclick="clearInvFilters()">Todos</div>`
@@ -1785,7 +1827,7 @@ function renderInventario(){
   renderInvChips();
   const q = lc(val('search-input')).trim();
   let list = state.items.filter(i=>
-    (activeSys==='Todos' || (activeSys==='Sin sistema' ? !i.sistema : i.sistema===activeSys)) &&
+    (activeSys==='Todos' || (activeSys==='Sin área' ? !i.sistema : i.sistema===activeSys)) &&
     (activeCat==='Todos' || i.category===activeCat) &&
     (!invLowOnly || isLowStock(i)) &&
     (lc(i.name).includes(q) || lc(i.sku).includes(q) || lc(i.location).includes(q))
@@ -2026,7 +2068,7 @@ function saveItem(){
   if(Number(val('f-qty')) < 0){ toast('El stock actual no puede ser negativo'); return; }
   if(fMin > fMax){ toast('El stock mínimo no puede ser mayor que el máximo'); return; }
   const sistema = val('f-sistema');
-  if(!sistema){ toast('Elige el sistema de la refacción'); return; }
+  if(!sistema){ toast('Elige el área de la refacción'); return; }
   const id = val('f-id') || uid();
   const existing = state.items.find(i=>i.id===id) || null;
   const category = val('f-cat');
@@ -2102,7 +2144,7 @@ function fillMoveEquipoSelect(item){
   const prev = sel.value;
   const optionsFor = eqs => eqs.slice()
     .sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}))
-    .map(e=>`<option value="${escapeHtml(e.id)}">${escapeHtml(e.tag)}${e.name?' · '+escapeHtml(e.name):''}</option>`).join('');
+    .map(e=>`<option value="${escapeHtml(e.id)}">${escapeHtml(e.tag)}</option>`).join('');
   const hasSys = EQUIPO_SISTEMAS.includes(item.sistema);
   const own = hasSys ? state.equipos.filter(e=>equipoSistema(e)===item.sistema) : [];
   moveEquipoRequired = true;
@@ -2138,7 +2180,7 @@ function updateMoveFormForItem(){
   document.getElementById('move-equipo-field').style.display = (isOut && !ferre && !noEq) ? '' : 'none';
   const note = document.getElementById('move-ferreteria-note');
   note.textContent = ferre ? 'Ferretería: se registra sin equipo.'
-    : `Aún no hay equipos de ${item.sistema} dados de alta: se registra sin equipo. Agrégalos en Ajustes > Equipos.`;
+    : `Aún no hay equipos de ${item.sistema} dados de alta: se registra sin equipo. Agrégalos en Equipos.`;
   note.style.display = (isOut && (ferre || noEq)) ? '' : 'none';
   setText('move-submit-btn', isOut ? 'Registrar salida' : 'Registrar entrada');
 }
@@ -2260,7 +2302,7 @@ function loadXLSXLib(){
 const INV_COLUMNS = [
   {key:'sku',         header:'SKU',                  width:16, aliases:['sku','codigo','clave']},
   {key:'name',        header:'Descripción',          width:38, aliases:['descripcion','nombre','articulo','refaccion']},
-  {key:'sistema',     header:'Sistema',              width:15, aliases:['sistema']},
+  {key:'sistema',     header:'Área',                 width:15, aliases:['area','sistema']},
   {key:'category',    header:'Categoría',            width:15, aliases:['categoria']},
   {key:'unit',        header:'Unidad',               width:10, aliases:['unidad','um']},
   {key:'partNumber',  header:'No. de parte / Marca', width:24, aliases:['nodepartemarca','nodeparte','numerodeparte','numparte','marca']},
@@ -2304,7 +2346,7 @@ function buildRefaccionesSheet(rows){
 }
 function buildListasSheet(){
   const n = Math.max(ITEM_SISTEMAS.length, ITEM_CATEGORIES.length);
-  const aoa = [['Sistema','Prefijo SKU','','Categoría','Código SKU','','Crítica']];
+  const aoa = [['Área','Prefijo SKU','','Categoría','Código SKU','','Crítica']];
   for(let i=0;i<n;i++){
     const s = ITEM_SISTEMAS[i], c = ITEM_CATEGORIES[i];
     aoa.push([s?s.name:'', s?s.prefix:'', '', c?c.name:'', c?c.code:'', '', i===0?'Sí':(i===1?'No':'')]);
@@ -2319,7 +2361,7 @@ function buildListasSheet(){
 async function buildMovimientosSheet(){
   const allMoves = (db ? await fetchAllDocs(db.collection('moves')) : null) || state.moves;
   const byId = new Map(state.items.map(i=>[i.id,i]));
-  const movAoa = [['Fecha','SKU','Descripción','Tipo','Cantidad','Unidad','Equipo','Sistema','Usuario','Origen','Diferencia','Nota']];
+  const movAoa = [['Fecha','SKU','Descripción','Tipo','Cantidad','Unidad','Equipo','Área','Usuario','Origen','Diferencia','Nota']];
   allMoves.slice().sort((a,b)=>(b.date||0)-(a.date||0)).forEach(m=>{
     const it = byId.get(m.itemId);
     movAoa.push([m.date ? new Date(m.date) : '', it ? (it.sku||'') : (m.sku||''), it ? it.name : (m.itemName||'Artículo eliminado'),
@@ -2481,7 +2523,7 @@ function buildImportPlan(rows){
     const sistemaRaw = text(cell(row,'sistema'));
     if(sistemaRaw){
       const s = ITEM_SISTEMAS.find(x=>normKey(x.name)===normKey(sistemaRaw));
-      if(s) data.sistema = s.name; else rowWarn.push(`sistema "${sistemaRaw}" no reconocido`);
+      if(s) data.sistema = s.name; else rowWarn.push(`área "${sistemaRaw}" no reconocida`);
     }
     const catRaw = text(cell(row,'category'));
     if(catRaw){
@@ -2614,7 +2656,7 @@ async function confirmImportItems(){
 
 
 /* =======================================================
-   QR DE REFACCIONES: QR individual, etiquetas de 7 × 2 cm y escáner
+   QR DE REFACCIONES: etiquetas de medida configurable y escáner
    ======================================================= */
 async function qrDataUrl(text, size){
   await loadQRLib();
@@ -2715,7 +2757,7 @@ function renderLabelsSheet(){
     `<div class="chip ${s===labelsSys?'active':''}" onclick="setLabelsSys('${s}')">${s==='Todos'?'':sysDot(s)}${s}</div>`).join('');
   const list = labelItemsFiltered();
   document.getElementById('labels-list').innerHTML = list.length===0
-    ? '<div class="imp-row"><span class="msg">No hay refacciones en este sistema</span></div>'
+    ? '<div class="imp-row"><span class="msg">No hay refacciones en esta área</span></div>'
     : list.map(i=>`<div class="imp-row"><label><input type="checkbox" ${labelsChecked.has(i.id)?'checked':''}
         onchange="toggleLabelCheck('${escapeHtml(i.id)}', this.checked)">
         <span class="sku">${escapeHtml(i.sku||'sin SKU')}</span><span>${escapeHtml(i.name)}</span></label></div>`).join('');
@@ -2876,7 +2918,7 @@ function handleScannedText(text){
    crear una OT desde un equipo.
    ======================================================= */
 
-// Filtro de equipos por sistema (antes era por tipo; el tipo se conserva en cada equipo).
+// Filtro de equipos por Área (campo `sistema` en Firestore).
 const EQ_CATS = ['Todos', ...EQUIPO_SISTEMAS];
 let activeEqCat = 'Todos';
 function renderEqChips(){
@@ -2886,14 +2928,44 @@ function renderEqChips(){
   scrollActiveChipIntoView('eq-chips');
 }
 function setEqCat(c){ activeEqCat=c; renderEqChips(); renderEquipos(); }
+/* Frecuencia de mantenimiento del equipo: puede tener varias (ej. un chiller
+   lleva revisión Quincenal y Mensual). Se guarda como arreglo `frecuencia`. */
+const EQ_FRECUENCIAS = ['Semanal','Quincenal','Mensual','Bimestral','Trimestral','Semestral','Anual'];
+function eqFrecList(e){
+  const f = e && e.frecuencia;
+  const arr = Array.isArray(f) ? f : (f ? String(f).split(/[,;/]+/) : []);
+  return arr.map(x=>String(x).trim()).filter(Boolean);
+}
+function sortFrec(arr){
+  const idx = x=>{ const i = EQ_FRECUENCIAS.indexOf(x); return i<0 ? 99 : i; };
+  return Array.from(new Set(arr)).sort((a,b)=>idx(a)-idx(b) || a.localeCompare(b,'es'));
+}
+// Nombres de equipo sugeridos en el formulario (los que ya existen + comunes).
+const EQ_EQUIPO_SUGERIDOS = ['Air handler','Air turbine','Central A/C','Chiller','Heater','Water Pump','Compresor'];
+let eqFormFrec = new Set();
+function renderEqFrecChips(){
+  document.getElementById('eq-frec-chips').innerHTML = EQ_FRECUENCIAS.map(f=>
+    `<div class="chip ${eqFormFrec.has(f)?'active':''}" onclick="toggleEqFrec('${f}')">${f}</div>`).join('');
+}
+function toggleEqFrec(f){ eqFormFrec.has(f) ? eqFormFrec.delete(f) : eqFormFrec.add(f); renderEqFrecChips(); }
+function fillEqEquipoDatalist(){
+  const names = new Set(EQ_EQUIPO_SUGERIDOS);
+  state.equipos.forEach(e=>{ if(e.equipo) names.add(e.equipo); });
+  document.getElementById('eq-equipo-list').innerHTML = Array.from(names).sort((a,b)=>a.localeCompare(b,'es'))
+    .map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');
+}
 function equipoCardHTML(e){
   const tag = lc(e.tag).trim();
   const openOTs = state.ots.filter(o=>o.status!=='Cerrada' && o.equipoId && lc(o.equipoId).trim()===tag).length;
+  const frec = eqFrecList(e);
+  const line1 = [equipoSistema(e), e.equipo, frec.join(', ')].filter(Boolean).map(escapeHtml).join(' · ');
+  const line2 = [e.name, e.loc].filter(Boolean).map(escapeHtml).join(' · ');
   return `<div class="card" onclick="openEqDetail('${e.id}')">
     <div class="icon">${svgIcon(TYPE_ICONS[e.type]||TYPE_ICONS.Otro)}</div>
     <div class="body">
       <div class="title">${escapeHtml(e.tag)}${openOTs>0 ? `<span class="badge">${openOTs} OT abierta${openOTs>1?'s':''}</span>` : ''}</div>
-      <div class="desc">${escapeHtml(equipoSistema(e))} · ${escapeHtml(e.name||'—')}${e.loc?' · '+escapeHtml(e.loc):''}</div>
+      <div class="desc">${line1}</div>
+      ${line2?`<div class="desc">${line2}</div>`:''}
     </div>
     ${CHEVRON}
   </div>`;
@@ -2903,7 +2975,7 @@ function renderEquipos(){
   const q = lc(val('eq-search')).trim();
   let list = state.equipos.filter(e =>
     (activeEqCat==='Todos' || equipoSistema(e)===activeEqCat) &&
-    (lc(e.tag).includes(q) || lc(e.loc).includes(q) || lc(e.name).includes(q))
+    [e.tag, e.loc, e.name, e.equipo, eqFrecList(e).join(' ')].some(f=>lc(f).includes(q))
   ).sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}));
   document.getElementById('equipos-list').innerHTML = list.length===0
     ? `<div class="empty"><div class="t">Sin resultados</div>Ajusta la búsqueda o el filtro</div>`
@@ -2914,29 +2986,33 @@ function openAddEquipo(){
   setVal('eq-id', '');
   setVal('eq-tag', '');
   setVal('eq-type', 'UMA');
+  setVal('eq-equipo', '');
   setVal('eq-sistema', EQUIPO_SISTEMAS.includes(activeEqCat) ? activeEqCat : 'HVAC');
   setVal('eq-name', ''); setVal('eq-loc', '');
+  eqFormFrec = new Set(); renderEqFrecChips(); fillEqEquipoDatalist();
   openOverlay('overlay-equipo');
 }
 function editEquipo(e){
   setText('eq-form-title', 'Editar equipo');
   setVal('eq-id', e.id);
   setVal('eq-tag', e.tag);
-  setVal('eq-type', e.type);
+  setVal('eq-type', e.type || 'Otro');
+  setVal('eq-equipo', e.equipo || '');
   setVal('eq-sistema', equipoSistema(e));
-  setVal('eq-name', e.name);
-  setVal('eq-loc', e.loc);
+  setVal('eq-name', e.name || '');
+  setVal('eq-loc', e.loc || '');
+  eqFormFrec = new Set(eqFrecList(e)); renderEqFrecChips(); fillEqEquipoDatalist();
   openOverlay('overlay-equipo');
 }
 function saveEquipo(){
   if(!dbReady()) return;
   const tag = valTrim('eq-tag');
-  if(!tag){ toast('Escribe un tag para el equipo'); return; }
+  if(!tag){ toast('Escribe el ID del equipo'); return; }
   const id = val('eq-id') || uid();
   const id0 = val('eq-id');
-  if(state.equipos.some(x=>x.id!==id0 && lc(x.tag).trim()===lc(tag))){ toast('Ya existe un equipo con ese tag'); return; }
-  const data = {tag, type:val('eq-type'), sistema:val('eq-sistema'),
-    name:valTrim('eq-name'), loc:valTrim('eq-loc')};
+  if(state.equipos.some(x=>x.id!==id0 && lc(x.tag).trim()===lc(tag))){ toast('Ya existe un equipo con ese ID'); return; }
+  const data = {tag, type:val('eq-type'), equipo:valTrim('eq-equipo'), frecuencia:sortFrec(Array.from(eqFormFrec)),
+    sistema:val('eq-sistema'), name:valTrim('eq-name'), loc:valTrim('eq-loc')};
   db.collection('equipos').doc(id).set(data)
     .then(()=>toast('Equipo guardado'))
     .catch(err=>toast('Error al guardar: '+err.message));
@@ -2963,7 +3039,7 @@ function openEqDetail(id){
   const e = equipoById(id);
   if(!e) return;
   setText('eqd-tag', e.tag);
-  setText('eqd-meta', `${equipoSistema(e)} · ${e.name||'—'} · ${e.loc||'—'} · Tipo ${e.type||'—'}`);
+  setText('eqd-meta', [equipoSistema(e), e.equipo, eqFrecList(e).length?'Frecuencia: '+eqFrecList(e).join(', '):'', e.name, e.loc?'Ubicación '+e.loc:''].filter(Boolean).join(' · '));
   const tag = lc(e.tag).trim();
   const paint = (list)=>{
     const hist = list.filter(o=>o.equipoId && lc(o.equipoId).trim()===tag).sort((a,b)=>(b.created||0)-(a.created||0));
@@ -3008,7 +3084,275 @@ function newOTforEquipo(){
   const e = equipoById(currentEqDetailId);
   if(!e) return;
   closeOverlay('overlay-eq-detail');
-  openAddOT({equipoId:e.tag, machinery:EQ_TYPE_TO_MACHINERY[e.type]});
+  openAddOT({equipoId:e.tag, machinery:EQ_TYPE_TO_MACHINERY[e.type], area:equipoSistema(e)});
+}
+
+/* =======================================================
+   IMPORTAR / EXPORTAR EQUIPOS (pantalla Equipos, solo admin)
+   - Exportar: .xlsx con la pestaña "Equipos" (ID, Equipo, Frecuencia, Área,
+     Descripción, Ubicación) y la pestaña "Listas" con los valores válidos.
+   - Importar: mismo formato (.xlsx o CSV). Se identifica por ID (sin
+     importar mayúsculas): si existe se actualiza, si no se crea. Una celda
+     vacía en un equipo existente no borra el dato que ya tiene.
+   Reutiliza loadXLSXLib(), normKey() y decodeCsvText() de Inventario.
+   ======================================================= */
+const EQ_COLUMNS = [
+  {key:'tag',        header:'ID',          width:14, aliases:['id','tag','idequipo','equipoid','clave']},
+  {key:'equipo',     header:'Equipo',      width:18, aliases:['equipo','tipodeequipo']},
+  {key:'frecuencia', header:'Frecuencia',  width:20, aliases:['frecuencia','frecuencias','periodicidad']},
+  {key:'sistema',    header:'Área',        width:15, aliases:['area','sistema']},
+  {key:'name',       header:'Descripción', width:36, aliases:['descripcion','nombredescripcion','nombre']},
+  {key:'loc',        header:'Ubicación',   width:24, aliases:['ubicacion','localizacion','loc']}
+];
+// Tipo interno (ícono y maquinaria de la OT). No va en el Excel: se deduce
+// del prefijo del ID (UMA001 → UMA) o del texto de "Equipo".
+function eqTypeCodes(){ return Array.from(document.querySelectorAll('#eq-type option')).map(o=>o.value); }
+const EQ_TYPE_BY_EQUIPO = {airhandler:'UMA', manejadora:'UMA', unidadmanejadora:'UMA', airturbine:'TUMA',
+  centralac:'CEN', centralaire:'CEN', chiller:'CH', heater:'HEAT', calentador:'HEAT', waterpump:'BOMB', bomba:'BOMB',
+  bombadeagua:'BOMB', compresor:'COMP', compressor:'COMP', aircompressor:'COMP'};
+function inferEqType(tag, equipo, sistema){
+  const m = /^([A-Za-z]+)/.exec(String(tag||'').trim());
+  if(m){ const c = eqTypeCodes().find(x=>x.toUpperCase()===m[1].toUpperCase()); if(c) return c; }
+  const byName = EQ_TYPE_BY_EQUIPO[normKey(equipo)];
+  if(byName) return byName;
+  return sistema==='Pest Control' ? 'PC' : sistema==='SCI' ? 'SCI' : 'Otro';
+}
+// Acepta el nombre del sistema ("Pest Control") o su prefijo ("PC", "INS").
+function parseEqSistema(raw){
+  const k = normKey(raw);
+  if(!k) return null;
+  const s = ITEM_SISTEMAS.find(x=>normKey(x.name)===k || normKey(x.prefix)===k);
+  return s ? s.name : undefined; // puede ser Ferretería: se valida aparte
+}
+// "Mensual, Anual" → ['Mensual','Anual']. Las no reconocidas se guardan tal cual (con aviso).
+function parseFrecuencias(raw, warn){
+  return String(raw||'').split(/[,;/\n]+|\s+y\s+/i).map(x=>x.trim()).filter(Boolean).map(x=>{
+    const f = EQ_FRECUENCIAS.find(v=>normKey(v)===normKey(x));
+    if(f) return f;
+    warn && warn.push(`frecuencia "${x}" no es estándar`);
+    return x.charAt(0).toUpperCase()+x.slice(1);
+  });
+}
+function compareEquiposBySistema(a, b){
+  const ia = EQUIPO_SISTEMAS.indexOf(equipoSistema(a)), ib = EQUIPO_SISTEMAS.indexOf(equipoSistema(b));
+  return ia-ib || lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true});
+}
+// Espera a que llegue la lista de equipos (se sincroniza solo al usarla).
+function waitEquiposLoaded(ms){
+  ensureSync('equipos');
+  if(equiposLoaded) return Promise.resolve(true);
+  return new Promise(res=>{
+    const t0 = Date.now();
+    const iv = setInterval(()=>{
+      if(equiposLoaded){ clearInterval(iv); res(true); }
+      else if(Date.now()-t0 > (ms||12000)){ clearInterval(iv); res(false); }
+    }, 200);
+  });
+}
+function buildEquiposSheet(rows){
+  const aoa = [EQ_COLUMNS.map(c=>c.header), ...rows.map(r=>EQ_COLUMNS.map(c=>r[c.key]==null?'':r[c.key]))];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = EQ_COLUMNS.map(c=>({wch:c.width}));
+  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:Math.max(aoa.length-1,1), c:EQ_COLUMNS.length-1}})};
+  return ws;
+}
+function buildEquiposListasSheet(){
+  const sistemas = ITEM_SISTEMAS.filter(s=>s.name!==FERRETERIA);
+  const n = Math.max(sistemas.length, EQ_FRECUENCIAS.length, EQ_EQUIPO_SUGERIDOS.length);
+  const aoa = [['Área','Prefijo','','Frecuencia','','Equipo (ejemplos)']];
+  for(let i=0;i<n;i++){
+    const s = sistemas[i];
+    aoa.push([s?s.name:'', s?s.prefix:'', '', EQ_FRECUENCIAS[i]||'', '', EQ_EQUIPO_SUGERIDOS[i]||'']);
+  }
+  aoa.push([], ['Varias frecuencias en un equipo: sepáralas con coma (ej. "Quincenal, Mensual") o repite el ID en otra fila.']);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{wch:15},{wch:9},{wch:3},{wch:12},{wch:3},{wch:20}];
+  return ws;
+}
+let pendingEqImport = null;
+// pickFile=true (botón "Importar" de la pantalla Equipos): abre la hoja y de
+// una vez el selector de archivo; la vista previa aparece en la hoja.
+function openEquiposIO(pickFile){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede importar o exportar equipos'); return; }
+  pendingEqImport = null;
+  document.getElementById('eq-import-preview').innerHTML = '';
+  setText('eq-import-pick-btn', 'Importar desde archivo');
+  ensureSync('equipos');
+  openOverlay('overlay-equipos-io');
+  if(pickFile===true) document.getElementById('eq-import-file').click();
+  loadXLSXLib().catch(()=>{}); // se adelanta la descarga
+}
+async function exportEquiposXLSX(){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar los equipos'); return; }
+  toast('Preparando Excel...');
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  if(!await waitEquiposLoaded()){ toast('No se pudo cargar la lista de equipos (revisa tu conexión)'); return; }
+  const rows = state.equipos.slice().sort(compareEquiposBySistema).map(e=>({
+    tag:e.tag||'', equipo:e.equipo||'', frecuencia:sortFrec(eqFrecList(e)).join(', '),
+    sistema:equipoSistema(e), name:e.name||'', loc:e.loc||''}));
+  if(!rows.length){ toast('No hay equipos para exportar'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildEquiposSheet(rows), 'Equipos');
+  XLSX.utils.book_append_sheet(wb, buildEquiposListasSheet(), 'Listas');
+  XLSX.writeFile(wb, `Equipos PDM ${todayISO()}.xlsx`);
+  toast(`Equipos exportados: ${rows.length}`);
+}
+async function downloadEquiposTemplate(){
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildEquiposSheet([]), 'Equipos');
+  XLSX.utils.book_append_sheet(wb, buildEquiposListasSheet(), 'Listas');
+  XLSX.writeFile(wb, 'Plantilla equipos PDM.xlsx');
+}
+async function onEquiposImportFileSelected(input){
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  const box = document.getElementById('eq-import-preview');
+  box.innerHTML = '<div class="sheet-sub" style="margin:14px 0 0;">Leyendo archivo...</div>';
+  try{
+    await loadXLSXLib();
+    if(!await waitEquiposLoaded()) throw new Error('no se pudo cargar la lista actual de equipos (revisa tu conexión)');
+    const buf = await file.arrayBuffer();
+    const wb = /\.csv$/i.test(file.name) || /text\/csv/i.test(file.type)
+      ? XLSX.read(decodeCsvText(buf), {type:'string'})
+      : XLSX.read(buf, {type:'array'});
+    const sheetName = wb.SheetNames.find(n=>normKey(n)==='equipos') || wb.SheetNames[0];
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {header:1, defval:null, raw:false, blankrows:false});
+    pendingEqImport = buildEquiposImportPlan(rows);
+    pendingEqImport.fileName = file.name;
+    renderEquiposImportPreview();
+  }catch(err){
+    console.error(err);
+    pendingEqImport = null;
+    box.innerHTML = `<div class="imp-warn" style="margin-top:14px;">No se pudo leer el archivo: ${escapeHtml(err.message||err)}</div>`;
+  }
+}
+/* Un mismo ID puede venir en varias filas (una por frecuencia, como
+   "CH001 · Quincenal" y "CH001 · Mensual"): se juntan en un solo equipo con
+   todas sus frecuencias. Los demás datos se toman de la primera fila que los
+   traiga; si dos filas del mismo ID dicen sistemas distintos, es error. */
+function buildEquiposImportPlan(rows){
+  const errors = [], warnings = [];
+  let headerIdx = -1, colMap = {};
+  for(let r=0; r<Math.min(rows.length,10) && headerIdx<0; r++){
+    const map = {};
+    (rows[r]||[]).forEach((h,ci)=>{
+      const col = EQ_COLUMNS.find(c=>c.aliases.includes(normKey(h)));
+      if(col && map[col.key]===undefined) map[col.key] = ci;
+    });
+    if(map.tag!==undefined){ headerIdx = r; colMap = map; }
+  }
+  if(headerIdx<0) throw new Error('No se encontró la columna "ID". Usa la plantilla.');
+  if(colMap.sistema===undefined) warnings.push('El archivo no trae la columna "Área": los equipos nuevos no se podrán crear.');
+
+  const text = v => v==null ? '' : String(v).trim();
+  const cell = (row,key)=> colMap[key]===undefined ? '' : text(row[colMap[key]]);
+  // 1) Agrupar filas por ID.
+  const groups = new Map();
+  for(let r=headerIdx+1; r<rows.length; r++){
+    const row = rows[r] || [];
+    const tag = cell(row,'tag');
+    if(!tag) continue;
+    const key = lc(tag);
+    if(!groups.has(key)) groups.set(key, {tag, line:r+1, lines:[], errs:[], warn:[], frec:[], sisRaw:''});
+    const g = groups.get(key);
+    g.lines.push(r+1);
+    const sisRaw = cell(row,'sistema');
+    if(sisRaw){
+      if(g.sisRaw && normKey(g.sisRaw)!==normKey(sisRaw)) g.errs.push(`áreas distintas en filas del mismo ID ("${g.sisRaw}" y "${sisRaw}")`);
+      else g.sisRaw = sisRaw;
+    }
+    ['equipo','name','loc'].forEach(k=>{ const v = cell(row,k); if(v && g[k]===undefined) g[k] = v; });
+    g.frec.push(...parseFrecuencias(cell(row,'frecuencia'), g.warn));
+  }
+  // 2) Comparar contra lo que ya existe.
+  const byTag = new Map(state.equipos.map(e=>[lc(e.tag).trim(), e]));
+  const plan = [];
+  let unchanged = 0;
+  groups.forEach((g, key)=>{
+    const existing = byTag.get(key) || null;
+    const lineTxt = g.lines.length>1 ? `Filas ${g.lines.join(', ')}` : `Fila ${g.line}`;
+    let sistema = null;
+    if(g.sisRaw){
+      const s = parseEqSistema(g.sisRaw);
+      if(s===undefined) g.errs.push(`área "${g.sisRaw}" no reconocida (usa ${EQUIPO_SISTEMAS.join(', ')})`);
+      else if(s===FERRETERIA) g.errs.push('Ferretería no lleva equipos');
+      else sistema = s;
+    } else if(!existing) g.errs.push('falta el área');
+    if(g.errs.length){ errors.push({lineTxt, tag:g.tag, msg:Array.from(new Set(g.errs)).join('; ')}); return; }
+    const frec = sortFrec(g.frec);
+    const warn = Array.from(new Set(g.warn));
+    if(existing){
+      const diff = {};
+      if(sistema && (sistema!==equipoSistema(existing) || !existing.sistema)) diff.sistema = sistema;
+      ['equipo','name','loc'].forEach(k=>{ if(g[k]!==undefined && g[k]!==(existing[k]||'')) diff[k] = g[k]; });
+      // Frecuencia: si el archivo trae alguna, reemplaza la lista del equipo.
+      if(frec.length && frec.join('|')!==sortFrec(eqFrecList(existing)).join('|')) diff.frecuencia = frec;
+      if(!existing.type) diff.type = inferEqType(existing.tag, g.equipo||existing.equipo, sistema||equipoSistema(existing));
+      if(!Object.keys(diff).length){ unchanged++; return; }
+      plan.push({existing, data:diff, tag:existing.tag, sistema:diff.sistema || equipoSistema(existing), warn,
+        sistemaChange: diff.sistema && existing.sistema ? `${existing.sistema} → ${diff.sistema}` : ''});
+    } else {
+      const data = {tag:g.tag, sistema, type:inferEqType(g.tag, g.equipo, sistema), equipo:g.equipo||'',
+        frecuencia:frec, name:g.name||'', loc:g.loc||''};
+      plan.push({existing:null, data, tag:g.tag, sistema, warn});
+    }
+    if(warn.length) warnings.push(`${lineTxt} (${g.tag}): ${warn.join('; ')}`);
+  });
+  return {plan, errors, warnings, unchanged};
+}
+function renderEquiposImportPreview(){
+  const box = document.getElementById('eq-import-preview');
+  const {plan, errors, warnings, unchanged, fileName} = pendingEqImport;
+  const nNew = plan.filter(p=>!p.existing).length, nUpd = plan.length - nNew;
+  const listRows = [
+    ...errors.map(e=>`<div class="imp-row"><span class="tag err">Error</span><span>${escapeHtml(e.lineTxt)}: ${escapeHtml(e.tag)} <span class="msg">— ${escapeHtml(e.msg)}</span></span></div>`),
+    ...plan.slice(0,200).map(p=>{
+      const frec = p.data.frecuencia ? p.data.frecuencia.join(', ') : '';
+      const extra = [p.sistemaChange ? 'área '+p.sistemaChange : '', ...p.warn].filter(Boolean).join('; ');
+      return `<div class="imp-row"><span class="tag ${p.existing?'upd':'new'}">${p.existing?'Actualiza':'Nuevo'}</span>
+        <span class="sku">${sysDot(p.sistema)}${escapeHtml(p.sistema)}</span><span>${escapeHtml(p.tag)}${frec?` <span class="msg">· ${escapeHtml(frec)}</span>`:''}${extra?` <span class="msg">— ${escapeHtml(extra)}</span>`:''}</span></div>`;
+    })
+  ];
+  if(plan.length>200) listRows.push(`<div class="imp-row"><span class="msg">…y ${plan.length-200} más</span></div>`);
+  box.innerHTML = `
+    <div class="sheet-sub" style="margin:16px 0 0;">Archivo: <b>${escapeHtml(fileName)}</b>${unchanged?` · ${unchanged} sin cambios`:''}</div>
+    <div class="imp-summary">
+      <div><b>${nNew}</b><span>Nuevos</span></div>
+      <div><b>${nUpd}</b><span>Se actualizan</span></div>
+      <div><b>${errors.length}</b><span>Con error (se omiten)</span></div>
+    </div>
+    ${warnings.length ? `<div class="imp-warn">${warnings.length} aviso${warnings.length>1?'s':''}: ${escapeHtml(warnings.slice(0,3).join(' · '))}${warnings.length>3?'…':''}</div>` : ''}
+    ${listRows.length ? `<div class="imp-list">${listRows.join('')}</div>` : ''}
+    ${plan.length ? `<button class="btn btn-primary" id="eq-import-confirm-btn" onclick="confirmEquiposImport()">Importar ${plan.length} equipo${plan.length>1?'s':''}</button>` :
+      `<div class="imp-warn">No hay cambios para importar.</div>`}`;
+  setText('eq-import-pick-btn', 'Elegir otro archivo');
+}
+function confirmEquiposImport(){
+  if(!pendingEqImport || !dbReady()) return;
+  const btn = document.getElementById('eq-import-confirm-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Importando...'; }
+  const plan = pendingEqImport.plan;
+  let nNew = 0, nUpd = 0;
+  try{
+    const commits = [];
+    for(let i=0;i<plan.length;i+=400){
+      const batch = db.batch();
+      plan.slice(i,i+400).forEach(p=>{
+        if(p.existing){ batch.set(db.collection('equipos').doc(p.existing.id), p.data, {merge:true}); nUpd++; }
+        else { batch.set(db.collection('equipos').doc(uid()), p.data); nNew++; }
+      });
+      commits.push(batch.commit());
+    }
+    closeOverlay('overlay-equipos-io');
+    toast(`Equipos importados: ${nNew} nuevos, ${nUpd} actualizados`);
+    pendingEqImport = null;
+    Promise.all(commits).catch(err=>toast('Error al guardar la importación: '+err.message));
+  }catch(err){
+    toast('Error al importar: '+err.message);
+    if(btn){ btn.disabled = false; btn.textContent = 'Reintentar'; }
+  }
 }
 
 
@@ -3095,7 +3439,7 @@ function openAddOT(prefill){
   document.getElementById('ot-created-by').style.display = 'none';
   setVal('ot-id', '');
   setVal('ot-worktype', 'Preventivo');
-  setVal('ot-area', (prefill&&prefill.area) || 'Proveedor');
+  setAreaSelect('ot-area', (prefill&&prefill.area) || 'HVAC');
   setVal('ot-machinery', (prefill&&prefill.machinery) || 'Compresor');
   refreshEquipoIdSelect('ot', prefill&&prefill.equipoId);
   refreshAsignadoSelect('ot');
@@ -3113,7 +3457,7 @@ function openEditOT(o){
   setText('ot-save-btn', 'Guardar cambios');
   setVal('ot-id', o.id);
   setVal('ot-worktype', o.workType || 'Preventivo');
-  setVal('ot-area', o.area || 'Proveedor');
+  setAreaSelect('ot-area', o.area);
   setVal('ot-machinery', o.machinery || 'Compresor');
   refreshEquipoIdSelect('ot', o.equipoId);
   refreshAsignadoSelect('ot', o.assigned);
@@ -3296,7 +3640,7 @@ function doCloseOT(o, fieldsData){
    ======================================================= */
 
 function openAddChecklist(){
-  setVal('cl-new-area', 'Proveedor');
+  setVal('cl-new-area', 'HVAC');
   setVal('cl-new-machinery', 'Compresor');
   refreshEquipoIdSelect('cl');
   refreshAsignadoSelect('cl');
@@ -3571,7 +3915,7 @@ function setClItemValue(idx, val, el){
 
 
 /* =======================================================
-   AJUSTES.JS — pantalla de Ajustes (tema, exportar, borrar)
+   AJUSTES.JS — Ajustes (tema, QR de OT, borrar datos) y exportes CSV de OTs/checklists
    Depende de core.js.
    ======================================================= */
 
@@ -3602,36 +3946,6 @@ function downloadCSV(filename, rows){
   document.body.appendChild(a); a.click(); a.remove();
   // Revocar en el mismo instante cancela la descarga en Safari/Firefox.
   setTimeout(()=>URL.revokeObjectURL(url), 2000);
-}
-// La foto del artículo es un dataURL de decenas de KB: metida en el CSV lo
-// hacía pesadísimo e ilegible en Excel. Se exporta solo si tiene foto o no.
-function itemsForExport(){
-  return state.items.map(({image, imagePath, hasImage, imageVersion, ...rest})=>
-    ({...rest, foto: (rest.imageUrl || image || hasImage) ? 'sí' : 'no'}));
-}
-// En memoria solo están los últimos SYNC_DAYS días de OTs/checklists y los
-// últimos MOVES_LIMIT movimientos; el respaldo CSV consulta todo el histórico.
-async function exportData(){
-  if(!db){ toast('Sin conexión a la base de datos'); return; }
-  toast('Preparando respaldo...');
-  const [ots, checklists, moves] = await Promise.all([
-    fetchAllDocs(db.collection('ots')),
-    fetchAllDocs(db.collection('checklists')),
-    fetchAllDocs(db.collection('moves'))
-  ]);
-  const partial = !ots || !checklists || !moves;
-  const datasets = [
-    {name:'inventario', rows:itemsForExport()},
-    {name:'equipos', rows:state.equipos},
-    {name:'ots', rows:ots || state.ots},
-    {name:'checklists', rows:checklists || state.checklists},
-    {name:'movimientos', rows:moves || state.moves}
-  ];
-  if(partial) toast('Sin conexión: el respaldo solo incluye lo sincronizado recientemente');
-  // Pequeño retraso entre cada descarga para que el navegador no bloquee
-  // las descargas múltiples como si fueran pop-ups.
-  datasets.forEach((d, i)=> setTimeout(()=>downloadCSV(`pdm-${d.name}.csv`, d.rows), i*300));
-  if(!partial) toast('Respaldo CSV descargado');
 }
 async function exportOTs(){
   const all = db ? await fetchAllDocs(db.collection('ots')) : null;
@@ -3744,7 +4058,12 @@ function setTheme(mode){
   try{ localStorage.setItem(THEME_KEY, mode); }catch(_){}
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', mode==='light' ? '#F2F2F7' : '#000000');
-  document.querySelectorAll('#theme-seg button').forEach(b=>b.classList.toggle('on', b.dataset.v===mode));
+  // Interruptor junto a "Sesión": encendido (verde) = modo oscuro.
+  const sw = document.getElementById('theme-toggle');
+  if(sw) sw.setAttribute('aria-checked', mode==='light' ? 'false' : 'true');
+}
+function toggleTheme(){
+  setTheme(document.documentElement.getAttribute('data-theme')==='light' ? 'dark' : 'light');
 }
 function initTheme(){
   let saved = 'dark';
