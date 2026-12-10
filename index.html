@@ -429,9 +429,9 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   /* ---------- Módulo QR de refacciones ---------- */
   .scan-btn{flex-shrink:0; width:40px; height:40px; margin:-6px -8px -6px 0; border:none; border-radius:10px;
     background:var(--card-2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;}
-  .chip-row-sys{align-items:center;}
+  .chip-row-area{align-items:center;}
   .chip-sep{flex-shrink:0; width:1px; height:24px; background:var(--divider); margin:0 4px;}
-  .chip-row-sys .chip{min-height:38px; padding:8px 14px; font-size:13.5px;}
+  .chip-row-area .chip{min-height:38px; padding:8px 14px; font-size:13.5px;}
   .chip .sys-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px;}
   /* Acciones secundarias del detalle (admin): chicas y en una línea, para
      que "Registrar salida" sea el botón principal. */
@@ -489,11 +489,8 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     .lbl .loc{font-size:.88em; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   }
 
-  /* Inventario: Importar / Exportar / + Agregar en la misma fila */
-  .inv-actions .pill-btn, .inv-actions .pill-btn-ghost{padding:12px 14px;}
+  /* Encabezado de Inventario/Equipos en pantallas angostas: el título se recorta. */
   @media (max-width:420px){
-    .inv-actions{gap:6px;}
-    .inv-actions .pill-btn, .inv-actions .pill-btn-ghost{padding:10px 11px; font-size:13.5px;}
     #screen-inventario .row-head .label, #screen-equipos .row-head .label{font-size:19px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:8px;}
   }
   /* Vista previa de importación */
@@ -579,11 +576,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sticky-head">
         <div class="row-head">
           <span class="label" id="cat-label">Todos</span>
-          <div class="row-head-actions inv-actions">
-            <button class="pill-btn-ghost admin-only" onclick="openImportItems()" title="Importar desde Excel o CSV">Importar</button>
-            <button class="pill-btn-ghost admin-only" onclick="exportInventoryXLSX()" title="Exportar a Excel">Exportar</button>
-            <button class="pill-btn admin-only" onclick="openAddItem()">+ Agregar</button>
-          </div>
+          <button class="pill-btn admin-only" onclick="openAddItem()">+ Agregar</button>
         </div>
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -592,7 +585,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M7 12h10"/></svg>
           </button>
         </div>
-        <div class="chip-row chip-row-sys" id="sys-chips"></div>
+        <div class="chip-row chip-row-area" id="area-chips"></div>
       </div>
       <div id="inventario-list"></div>
 
@@ -606,11 +599,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sticky-head">
         <div class="row-head">
           <span class="label" id="eq-cat-label">Todos</span>
-          <div class="row-head-actions inv-actions">
-            <button class="pill-btn-ghost admin-only" onclick="openEquiposIO(true)" title="Importar equipos desde Excel o CSV">Importar</button>
-            <button class="pill-btn-ghost admin-only" onclick="exportEquiposXLSX()" title="Exportar equipos a Excel">Exportar</button>
-            <button class="pill-btn admin-only" onclick="openAddEquipo()">+ Equipo</button>
-          </div>
+          <button class="pill-btn admin-only" onclick="openAddEquipo()">+ Equipo</button>
         </div>
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -701,6 +690,11 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <div class="body"><div class="title">Equipos</div><div class="desc">Consulta y administra el catálogo de equipos (UMA, TUMA, chillers, bombas, etc.).</div></div>
         <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
       </div>
+      <div class="card admin-only" onclick="openCatalogos()">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
+        <div class="body"><div class="title">Catálogos en Excel</div><div class="desc">Importa o exporta en un solo archivo las refacciones, los equipos y los técnicos de cada área.</div></div>
+        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
       <div class="card admin-only" onclick="openOTQRCode()">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v.01"/></svg></div>
         <div class="body"><div class="title">QR para crear OT</div><div class="desc">Genera un código QR para que producción reporte fallas y cree OTs directamente.</div></div>
@@ -761,7 +755,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       </label>
       <label class="field"><span>Nombre</span><input id="f-name" placeholder="Ej. Filtro de aire 20x20"></label>
       <div class="field-row">
-        <label class="field"><span>Área</span><select id="f-sistema"></select></label>
+        <label class="field"><span>Área</span><select id="f-area"></select></label>
         <label class="field"><span>Categoría</span><select id="f-cat"></select></label>
       </div>
       <div class="field-row">
@@ -842,7 +836,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="field"><span class="qty-label">Frecuencia de mantenimiento</span>
         <div class="chip-row" id="eq-frec-chips" style="flex-wrap:wrap; padding-bottom:0;"></div>
       </div>
-      <label class="field"><span>Área</span><select id="eq-sistema"></select></label>
+      <label class="field"><span>Área</span><select id="eq-area"></select></label>
       <label class="field"><span>Descripción</span><input id="eq-name" placeholder="Ej. Unidad manejadora piso 2"></label>
       <label class="field"><span>Ubicación</span><input id="eq-loc" placeholder="Ej. Azotea - Zona B"></label>
       <button class="btn btn-primary" onclick="saveEquipo()">Guardar equipo</button>
@@ -859,6 +853,8 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <button class="btn btn-ghost admin-only" onclick="editEquipoFromDetail()">Editar equipo</button>
       <div class="row-head"><span class="label sm">Historial de OT</span></div>
       <div id="eqd-ot-history"></div>
+      <div class="row-head"><span class="label sm">Historial de checklists</span></div>
+      <div id="eqd-checklists"></div>
       <div class="row-head"><span class="label sm">Refacciones usadas</span></div>
       <div id="eqd-moves"></div>
     </div>
@@ -878,11 +874,11 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <label class="field"><span>Área</span>
           <select id="ot-area" onchange="onAreaChange('ot')"><option>HVAC</option><option>Pest Control</option><option>SCI</option><option>Instalaciones</option></select>
         </label>
-        <label class="field"><span>Maquinaria</span>
-          <select id="ot-machinery" onchange="onMachineryChange('ot')"><option>Compresor</option><option>Chiller</option><option>TUMA</option><option>Bombas</option></select>
+        <label class="field"><span>Equipo</span>
+          <select id="ot-equipo" onchange="onEquipoChange('ot')"></select>
         </label>
       </div>
-      <label class="field"><span>Equipo ID</span><select id="ot-equipoid"></select></label>
+      <label class="field"><span>ID del equipo</span><select id="ot-equipoid"></select></label>
       <label class="field"><span>Estado del equipo</span>
         <select id="ot-equipo-estado">
           <option>Operativo</option>
@@ -914,16 +910,16 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-title"><span>Nuevo checklist</span><span class="close" onclick="closeOverlay('overlay-checklist-new')">✕</span></div>
-      <div class="sheet-sub">Registra un checklist de mantenimiento preventivo listo para llenar. Una vez creado, sus datos (Área, Maquinaria, Equipo ID, Asignado) ya no se pueden editar.</div>
+      <div class="sheet-sub">Registra un checklist de mantenimiento preventivo listo para llenar. Área, Equipo e ID salen del catálogo de Equipos. Una vez creado, estos datos y el asignado ya no se pueden editar.</div>
       <div class="field-row">
         <label class="field"><span>Área</span>
           <select id="cl-new-area" onchange="onAreaChange('cl')"><option>HVAC</option><option>Pest Control</option><option>SCI</option><option>Instalaciones</option></select>
         </label>
-        <label class="field"><span>Maquinaria</span>
-          <select id="cl-new-machinery" onchange="onMachineryChange('cl')"><option>Compresor</option><option>Chiller</option><option>TUMA</option><option>Bombas</option></select>
+        <label class="field"><span>Equipo</span>
+          <select id="cl-new-equipo" onchange="onEquipoChange('cl')"></select>
         </label>
       </div>
-      <label class="field"><span>Equipo ID</span><select id="cl-new-equipoid"></select></label>
+      <label class="field"><span>ID del equipo</span><select id="cl-new-equipoid"></select></label>
       <label class="field"><span>Asignado a</span><select id="cl-new-assigned"></select></label>
       <button class="btn btn-primary" onclick="saveChecklist()">Crear Checklist</button>
     </div>
@@ -1033,19 +1029,24 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
           <option value="pdm">PDM</option>
         </select>
       </label>
+      <div class="field"><span class="qty-label">Áreas del técnico (ninguna = todas)</span>
+        <div class="chip-row" id="u-areas" style="flex-wrap:wrap; padding-bottom:0;"></div>
+      </div>
       <button class="btn btn-primary" onclick="saveNewUser()">Crear usuario</button>
     </div>
   </div>
 
-  <!-- SHEET: Elegir tipo de maquinaria para exportar checklists -->
+  <!-- SHEET: Elegir tipo de equipo para exportar checklists -->
   <div class="overlay" id="overlay-export-checklists">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-title"><span>Exportar checklists</span><span class="close" onclick="closeOverlay('overlay-export-checklists')">✕</span></div>
-      <div class="sheet-sub">Elige qué tipo de maquinaria exportar (con todos sus campos)</div>
-      <button class="btn btn-primary" onclick="exportChecklistsByMachinery('Chiller')">Chiller</button>
-      <button class="btn btn-ghost" onclick="exportChecklistsByMachinery('Compresor')">Compresor</button>
-      <button class="btn btn-ghost" onclick="exportChecklistsByMachinery('TUMA')">TUMA</button>
+      <div class="sheet-sub">Elige qué tipo de equipo exportar (con todos sus campos)</div>
+      <button class="btn btn-primary" onclick="exportChecklistsByPlantilla('Chiller')">Chiller</button>
+      <button class="btn btn-ghost" onclick="exportChecklistsByPlantilla('Compresor')">Compresor</button>
+      <button class="btn btn-ghost" onclick="exportChecklistsByPlantilla('TUMA')">TUMA</button>
+      <button class="btn btn-ghost" onclick="exportChecklistsByPlantilla('Bombas')">Bombas</button>
+      <button class="btn btn-ghost" onclick="exportChecklistsByPlantilla('Otro')">Otros equipos</button>
     </div>
   </div>
 
@@ -1063,7 +1064,7 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <label class="imp-check"><input type="checkbox" id="lbl-qr-only" onchange="onLabelSizeChange()"><span>Solo QR (sin nombre, SKU ni ubicación)</span></label>
       <label class="imp-check"><input type="checkbox" id="lbl-cut" onchange="onLabelSizeChange()"><span>Guías punteadas para cortar</span></label>
       <div class="sheet-sub" id="lbl-layout-info" style="margin:0 0 14px;"></div>
-      <div class="chip-row" id="labels-sys-chips"></div>
+      <div class="chip-row" id="labels-area-chips"></div>
       <div class="labels-tools">
         <button class="pill-btn-ghost" type="button" onclick="setAllLabelChecks(true)">Todas</button>
         <button class="pill-btn-ghost" type="button" onclick="setAllLabelChecks(false)">Ninguna</button>
@@ -1090,29 +1091,17 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   <!-- Área de impresión de etiquetas (solo visible al imprimir) -->
   <div id="print-area"></div>
 
-  <!-- SHEET: Importar refacciones desde Excel / CSV -->
-  <div class="overlay" id="overlay-import-items">
+  <!-- SHEET: Catálogos en Excel (Ajustes): refacciones, equipos y técnicos -->
+  <div class="overlay" id="overlay-catalogos">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Importar refacciones</span><span class="close" onclick="closeOverlay('overlay-import-items')">✕</span></div>
-      <div class="sheet-sub">Sube un archivo de Excel (.xlsx) o CSV con el formato del catálogo de refacciones. Las refacciones nuevas se crean y las que ya existen (mismo SKU o mismo nombre) se actualizan.</div>
-      <input type="file" id="import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="onImportFileSelected(this)">
-      <button class="btn btn-primary" id="import-pick-btn" onclick="document.getElementById('import-file').click()">Elegir archivo</button>
-      <button class="btn btn-ghost" onclick="downloadInventoryTemplate()">Descargar plantilla</button>
-      <div id="import-preview"></div>
-    </div>
-  </div>
-
-  <!-- SHEET: Importar / exportar equipos (Ajustes) -->
-  <div class="overlay" id="overlay-equipos-io">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Importar equipos</span><span class="close" onclick="closeOverlay('overlay-equipos-io')">✕</span></div>
-      <div class="sheet-sub">Sube un archivo (.xlsx o CSV) con el formato de la plantilla. Columnas: ID, Equipo, Frecuencia, Área, Descripción, Ubicación. Los equipos se identifican por su <b>ID</b>: si ya existe se actualiza, si no, se crea. Ningún equipo se borra.</div>
-      <input type="file" id="eq-import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="onEquiposImportFileSelected(this)">
-      <button class="btn btn-primary" id="eq-import-pick-btn" onclick="document.getElementById('eq-import-file').click()">Importar desde archivo</button>
-      <button class="btn btn-ghost" onclick="downloadEquiposTemplate()">Descargar plantilla</button>
-      <div id="eq-import-preview"></div>
+      <div class="sheet-title"><span>Catálogos en Excel</span><span class="close" onclick="closeOverlay('overlay-catalogos')">✕</span></div>
+      <div class="sheet-sub">Un solo archivo con 3 hojas: <b>Refacciones</b> (por SKU), <b>Equipos</b> (por ID) y <b>Técnicos</b> (por usuario, con sus áreas). Al importar, lo que ya existe se actualiza y lo nuevo se crea; las hojas que no traiga el archivo no se tocan y nada se borra.</div>
+      <button class="btn btn-primary" onclick="exportCatalogosXLSX()">Exportar catálogos</button>
+      <input type="file" id="cat-import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="onCatalogFileSelected(this)">
+      <button class="btn btn-ghost" id="cat-import-pick-btn" onclick="document.getElementById('cat-import-file').click()">Importar archivo</button>
+      <button class="btn btn-ghost" onclick="downloadCatalogTemplate()">Descargar plantilla</button>
+      <div id="cat-import-preview"></div>
     </div>
   </div>
 
@@ -1141,20 +1130,20 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
 const SESSION_KEY = 'pdm_session_v1';
 const NEW_OT_HASH = '#nueva-ot';
 
+// Cuentas fijas: siempre funcionan (aunque no haya red ni base de datos).
 const USERS = {
   admin: {user:'aa', pass:'aa', role:'admin', label:'Administrador', title:'Jefe Sr de Mantenimiento'},
-  pdm:   {user:'cc', pass:'cc', role:'pdm', label:'PDM', title:'Usuario PDM'},
-  // Cuentas individuales de técnico: cada una inicia sesión con su propio
-  // usuario/contraseña, así que al cerrar una OT queda registrado el nombre
-  // de quien de verdad la cerró (currentSession.label), no un campo de texto
-  // libre editable por cualquiera. Mismos nombres que TECNICOS_BY_AREA.
-  tec_jan:   {user:'jan',   pass:'jan',   role:'user', label:'Jan',   title:'Técnico de Mantenimiento'},
-  tec_pedro: {user:'pedro', pass:'pedro', role:'user', label:'Pedro', title:'Técnico de Mantenimiento'},
-  tec_silva: {user:'silva', pass:'silva', role:'user', label:'Silva', title:'Técnico de Mantenimiento'},
-  tec_chan:  {user:'chan',  pass:'chan',  role:'user', label:'Chan',  title:'Técnico de Mantenimiento'},
-  tec_sas:   {user:'sas',   pass:'sas',   role:'user', label:'SAs',   title:'Técnico de Mantenimiento'},
-  tec_bb:    {user:'bb',    pass:'bb',    role:'user', label:'BB',    title:'Técnico de Mantenimiento'}
+  pdm:   {user:'cc', pass:'cc', role:'pdm', label:'PDM', title:'Usuario PDM'}
 };
+// Técnicos que antes estaban fijos en el código. Ahora todos los técnicos son
+// cuentas de la colección 'users' (con sus áreas) y se administran en Ajustes
+// > Usuarios o con el Excel de catálogos. La migración los copia a Firestore
+// una vez; mientras no exista su cuenta allá, pueden seguir entrando con esto.
+const LEGACY_TECNICOS = [
+  {user:'jan', pass:'jan', label:'Jan'}, {user:'pedro', pass:'pedro', label:'Pedro'},
+  {user:'silva', pass:'silva', label:'Silva'}, {user:'chan', pass:'chan', label:'Chan'},
+  {user:'sas', pass:'sas', label:'SAs'}, {user:'bb', pass:'bb', label:'BB'}
+].map(t=>({...t, role:'user', title:'Técnico de Mantenimiento', areas:[], legacy:true}));
 
 // Rol -> título mostrado y etiqueta corta, usados al crear usuarios nuevos
 // desde la app (Ajustes > Usuarios) además de las cuentas de arriba.
@@ -1217,30 +1206,14 @@ const CHECKLIST_TEMPLATES = {
   Otro:['Inspección visual general','Verificar funcionamiento','Revisar conexiones eléctricas']
 };
 
-const MACHINERY_ICONS = {
+const PLANTILLA_ICONS = {
   Compresor:'<circle cx="9" cy="15" r="5"/><path d="M9 10V5h6l3 3h-3v2"/><path d="M14 8h4v4h-4"/>',
   Chiller: TYPE_ICONS.CH,
   TUMA: TYPE_ICONS.TUMA,
   Bombas: '<path d="M12 3s6 6.5 6 11a6 6 0 11-12 0c0-4.5 6-11 6-11z"/>'
 };
 
-const EQUIPO_IDS_BY_MACHINERY = {
-  Compresor: ['COMP001','COMP002'],
-  Chiller: ['CH001','CH002'],
-  TUMA: ['TUMA001','TUMA002'],
-  Bombas: ['BOMB001','BOMB002']
-};
 
-// Técnicos que aparecen en "Asignado a" según el Área de la OT/checklist.
-// Las áreas son las mismas de equipos e inventario. PENDIENTE: repartir a
-// cada técnico en su área; mientras, cada área muestra a todos.
-const TODOS_TECNICOS = ['Jan','Pedro','Silva','Chan','SAs','BB'];
-const TECNICOS_BY_AREA = {
-  'HVAC': TODOS_TECNICOS,
-  'Pest Control': TODOS_TECNICOS,
-  'SCI': TODOS_TECNICOS,
-  'Instalaciones': TODOS_TECNICOS
-};
 
 const firebaseConfig = {
   apiKey: "AIzaSyAoA920GZPopllS6vChcr7jwYDuEftmDV8",
@@ -1371,7 +1344,7 @@ function ensureSync(name){
   const cutoff = syncCutoff();
   if(name==='items'){
     db.collection('items').onSnapshot(snap=>{
-      state.items = snap.docs.map(d=>({...d.data(), id:d.id}));
+      state.items = snap.docs.map(d=>docData(d));
       if(screenActive('inicio')) renderInicio();
       if(screenActive('inventario')) renderInventario();
       migrateLegacyItemImages();
@@ -1380,7 +1353,7 @@ function ensureSync(name){
   }
   if(name==='equipos'){
     db.collection('equipos').onSnapshot(snap=>{
-      state.equipos = snap.docs.map(d=>({...d.data(), id:d.id}));
+      state.equipos = snap.docs.map(d=>docData(d));
       equiposLoaded = true;
       if(screenActive('equipos')) renderEquipos();
       // Si la hoja de salida está abierta, refresca su lista de equipos.
@@ -1388,6 +1361,9 @@ function ensureSync(name){
         const it = state.items.find(i=>i.id===val('move-item-id'));
         if(it){ fillMoveEquipoSelect(it); updateMoveFormForItem(); }
       }
+      // Igual con los formularios de nueva OT / nuevo checklist abiertos.
+      if(document.getElementById('overlay-ot').classList.contains('open')) refreshEquipoSelect('ot', val('ot-equipo'), val('ot-equipoid'));
+      if(document.getElementById('overlay-checklist-new').classList.contains('open')) refreshEquipoSelect('cl', val('cl-new-equipo'), val('cl-new-equipoid'));
       // Solo con datos del servidor: con la copia local (sin red) podría
       // parecer que faltan equipos y se duplicarían.
       if(!(snap.metadata && snap.metadata.fromCache)) ensureDefaultEquipos();
@@ -1404,7 +1380,7 @@ function ensureSync(name){
       if(screenActive('ots')) renderOTs();
       if(screenActive('equipos')) renderEquipos();
     };
-    const fillMap = (map, snap)=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id, {...d.data(), id:d.id})); };
+    const fillMap = (map, snap)=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id, docData(d))); };
     db.collection('ots').where('status','in',['Abierta','Proceso']).onSnapshot(snap=>{
       fillMap(otsOpen, snap); mergeOTs();
     }, err=>syncError('ots', err));
@@ -1414,22 +1390,74 @@ function ensureSync(name){
   }
   if(name==='checklists'){
     db.collection('checklists').where('created','>=',cutoff).onSnapshot(snap=>{
-      state.checklists = snap.docs.map(d=>repairChecklist({...d.data(), id:d.id}));
+      state.checklists = snap.docs.map(d=>repairChecklistdocData(d));
       if(screenActive('checklists')) renderChecklistLog();
     }, err=>syncError('checklists', err));
   }
   if(name==='moves'){
     db.collection('moves').orderBy('date','desc').limit(MOVES_LIMIT).onSnapshot(snap=>{
-      state.moves = snap.docs.map(d=>({...d.data(), id:d.id}));
+      state.moves = snap.docs.map(d=>docData(d));
       if(screenActive('inventario')) renderInventario();
     }, err=>syncError('moves', err));
   }
   if(name==='users'){
     // Cuentas creadas desde Ajustes > Usuarios (además de las fijas en USERS).
     db.collection('users').onSnapshot(snap=>{
-      state.users = snap.docs.map(d=>({...d.data(), id:d.id}));
+      state.users = snap.docs.map(d=>docData(d));
+      usersLoaded = true;
       if(document.getElementById('overlay-users').classList.contains('open')) renderUsersList();
+      if(document.getElementById('overlay-ot').classList.contains('open')) refreshAsignadoSelect('ot', val('ot-assigned'));
+      if(document.getElementById('overlay-checklist-new').classList.contains('open')) refreshAsignadoSelect('cl', val('cl-new-assigned'));
     }, err=>syncError('usuarios', err));
+  }
+}
+
+/* ===== Nombres de campos (v2) =====
+   Antes: `sistema` (refacciones, equipos, movimientos), `machinery` y
+   `equipoNombre` (OTs y checklists). Ahora: `area`, `plantilla` y `equipo`.
+   Todo lo que se lee de Firestore pasa por docData(), que traduce los
+   nombres viejos; así la app funciona igual antes y después de que un
+   admin corra la migración (migrateFieldNamesV2) que los renombra en la base. */
+function normalizeDoc(o){
+  if(o.sistema!==undefined){ if(o.area===undefined) o.area = o.sistema; delete o.sistema; }
+  if(o.machinery!==undefined){ if(o.plantilla===undefined) o.plantilla = o.machinery; delete o.machinery; }
+  if(o.equipoNombre!==undefined){ if(o.equipo===undefined) o.equipo = o.equipoNombre; delete o.equipoNombre; }
+  return o;
+}
+function docData(d){ return normalizeDoc({...d.data(), id:d.id}); }
+const FIELDS_V2_KEY = 'pdm_campos_v2';
+let _fieldsMigrationStarted = false;
+async function migrateFieldNamesV2(){
+  if(_fieldsMigrationStarted || !db || !currentSession || currentSession.role!=='admin') return;
+  if(navigator.onLine === false) return;
+  try{ if(localStorage.getItem(FIELDS_V2_KEY)==='ok') return; }catch(_){}
+  _fieldsMigrationStarted = true;
+  const FV = firebase.firestore.FieldValue;
+  let changed = 0;
+  try{
+    for(const col of ['items','equipos','moves','ots','checklists']){
+      const snap = await db.collection(col).get();
+      const ups = [];
+      snap.docs.forEach(d=>{
+        const o = d.data(), up = {};
+        if(o.sistema!==undefined){ if(o.area===undefined) up.area = o.sistema; up.sistema = FV.delete(); }
+        if(o.machinery!==undefined){ if(o.plantilla===undefined) up.plantilla = o.machinery; up.machinery = FV.delete(); }
+        if(o.equipoNombre!==undefined){ if(o.equipo===undefined) up.equipo = o.equipoNombre; up.equipoNombre = FV.delete(); }
+        if(Object.keys(up).length) ups.push([d.ref, up]);
+      });
+      for(let i=0;i<ups.length;i+=400){
+        const batch = db.batch();
+        ups.slice(i,i+400).forEach(([ref,up])=>batch.update(ref, up));
+        await batch.commit();
+      }
+      changed += ups.length;
+    }
+    await seedLegacyTecnicos();
+    try{ localStorage.setItem(FIELDS_V2_KEY, 'ok'); }catch(_){}
+    if(changed) toast(`Base de datos actualizada: ${changed} registros con los nombres nuevos`);
+  }catch(err){
+    _fieldsMigrationStarted = false; // se reintenta en el próximo inicio de sesión
+    console.warn('Migración de nombres de campos incompleta:', err);
   }
 }
 
@@ -1451,7 +1479,7 @@ function repairChecklist(o){
 async function fetchAllDocs(query){
   try{
     const snap = await query.get();
-    return snap.docs.map(d=>({...d.data(), id:d.id}));
+    return snap.docs.map(d=>docData(d));
   }catch(err){
     console.warn('Consulta completa falló, se usan los datos en memoria:', err);
     return null;
@@ -1499,20 +1527,64 @@ function scrollActiveChipIntoView(containerId){
 
 const CHEVRON = '<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
 
-function refreshEquipoIdSelect(kind, preselect){
-  const machinerySel = document.getElementById(kind==='ot' ? 'ot-machinery' : 'cl-new-machinery');
-  const idSel = document.getElementById(kind==='ot' ? 'ot-equipoid' : 'cl-new-equipoid');
-  const options = EQUIPO_IDS_BY_MACHINERY[machinerySel.value] || [];
-  idSel.innerHTML = options.map(v=>`<option>${v}</option>`).join('');
-  if(preselect && options.includes(preselect)) idSel.value = preselect;
+/* ===== Área → Equipo → ID del equipo en OT y checklist =====
+   Todo sale del catálogo de Equipos: Equipo = valores de "Equipo" de los
+   equipos del Área elegida (Air handler, Chiller, Heater…) e ID del equipo = los
+   IDs de esa Área y Equipo. Al guardar, `plantilla` se normaliza a la
+   plantilla de checklist (Chiller, Compresor, TUMA, Bombas u Otro) y el nombre
+   tal cual se guarda en `equipo`. */
+const EQ_TYPE_LABEL = {UMA:'Air handler', TUMA:'Air turbine', CEN:'Central A/C', CH:'Chiller', HEAT:'Heater',
+  BOMB:'Water Pump', COMP:'Compresor', SCI:'SCI', PC:'Pest Control', Otro:'Otro'};
+const EQ_TYPE_TO_PLANTILLA = {UMA:'TUMA', TUMA:'TUMA', CH:'Chiller', BOMB:'Bombas', COMP:'Compresor'};
+function eqTypeOf(e){ return e.type || inferEqType(e.tag, e.equipo, equipoArea(e)); }
+function eqGroupName(e){ return String(e.equipo||'').trim() || EQ_TYPE_LABEL[eqTypeOf(e)] || 'Otro'; }
+function equipoByTag(tag){ const t = lc(tag).trim(); return t ? state.equipos.find(e=>lc(e.tag).trim()===t) : null; }
+// Plantilla/maquinaria normalizada para un equipo del catálogo (o null si no existe).
+function plantillaForTag(tag){
+  const e = equipoByTag(tag);
+  return e ? (EQ_TYPE_TO_PLANTILLA[eqTypeOf(e)] || 'Otro') : null;
 }
-
-function onMachineryChange(kind){ refreshEquipoIdSelect(kind); }
+function formIds(kind){
+  return kind==='ot' ? {area:'ot-area', mach:'ot-equipo', id:'ot-equipoid'}
+                     : {area:'cl-new-area', mach:'cl-new-equipo', id:'cl-new-equipoid'};
+}
+function catalogEquipos(area){ return state.equipos.filter(e=>e.tag && equipoArea(e)===area); }
+function refreshEquipoSelect(kind, preGroup, preId){
+  const ids = formIds(kind);
+  const sel = document.getElementById(ids.mach);
+  if(!equiposLoaded){
+    sel.innerHTML = '<option value="">Cargando equipos…</option>';
+    document.getElementById(ids.id).innerHTML = '<option value="">Cargando equipos…</option>';
+    return;
+  }
+  const groups = [];
+  catalogEquipos(val(ids.area)).forEach(e=>{ const g = eqGroupName(e); if(!groups.some(x=>lc(x)===lc(g))) groups.push(g); });
+  groups.sort((a,b)=>a.localeCompare(b,'es'));
+  // OT/checklist viejo cuya maquinaria ya no está en el catálogo: se conserva.
+  if(preGroup && !groups.some(x=>lc(x)===lc(preGroup))) groups.unshift(preGroup);
+  sel.innerHTML = groups.length ? groups.map(g=>`<option>${escapeHtml(g)}</option>`).join('')
+    : '<option value="">Sin equipos en esta área</option>';
+  if(preGroup) sel.value = groups.find(x=>lc(x)===lc(preGroup));
+  refreshEquipoIdSelect(kind, preId);
+}
+function refreshEquipoIdSelect(kind, preselect){
+  const ids = formIds(kind);
+  const idSel = document.getElementById(ids.id);
+  if(!equiposLoaded){ idSel.innerHTML = '<option value="">Cargando equipos…</option>'; return; }
+  const group = lc(val(ids.mach));
+  const options = catalogEquipos(val(ids.area)).filter(e=>lc(eqGroupName(e))===group)
+    .map(e=>String(e.tag).trim()).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  if(preselect && !options.includes(preselect)) options.unshift(preselect);
+  idSel.innerHTML = options.length ? options.map(v=>`<option>${escapeHtml(v)}</option>`).join('')
+    : '<option value="">Sin equipos dados de alta</option>';
+  if(preselect) idSel.value = preselect;
+}
+function onEquipoChange(kind){ refreshEquipoIdSelect(kind); }
 
 function refreshAsignadoSelect(kind, preselect){
   const areaSel = document.getElementById(kind==='ot' ? 'ot-area' : 'cl-new-area');
   const asigSel = document.getElementById(kind==='ot' ? 'ot-assigned' : 'cl-new-assigned');
-  const options = (TECNICOS_BY_AREA[areaSel.value] || TODOS_TECNICOS).slice();
+  const options = tecnicosForArea(areaSel.value);
   // OT vieja asignada a alguien fuera de la lista: se conserva.
   if(preselect && !options.includes(preselect)) options.push(preselect);
   asigSel.innerHTML = options.map(v=>`<option>${escapeHtml(v)}</option>`).join('');
@@ -1531,7 +1603,25 @@ function setAreaSelect(id, area){
   sel.value = area || 'HVAC';
 }
 
-function onAreaChange(kind){ refreshAsignadoSelect(kind); }
+/* ===== Técnicos por área =====
+   Técnico = cuenta con rol "user". `areas` = áreas donde trabaja (vacío =
+   todas). "Asignado a" muestra los técnicos del área elegida; si el área aún
+   no tiene ninguno, muestra a todos. */
+let usersLoaded = false;
+function userAreas(u){ return Array.isArray(u.areas) ? u.areas : (u.area ? [u.area] : []); }
+function tecnicoAccounts(){
+  const list = state.users.filter(u=>u.role==='user' && !u.disabled);
+  const taken = new Set(state.users.map(u=>lc(u.user)));
+  LEGACY_TECNICOS.forEach(t=>{ if(!taken.has(t.user)) list.push(t); });
+  return list;
+}
+function tecnicosForArea(area){
+  const all = tecnicoAccounts();
+  let list = all.filter(u=>{ const a = userAreas(u); return !a.length || a.includes(area); });
+  if(!list.length) list = all;
+  return Array.from(new Set(list.map(u=>u.label).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'es'));
+}
+function onAreaChange(kind){ refreshAsignadoSelect(kind); refreshEquipoSelect(kind); }
 
 function closeOverlay(id){ if(id==='overlay-scanner') stopScannerStream(); document.getElementById(id).classList.remove('open'); }
 function openOverlay(id){ document.getElementById(id).classList.add('open'); }
@@ -1666,7 +1756,7 @@ function renderInicio(){
 function kpiGo(which){
   if(which==='dashboard'){ goScreen('dashboard'); return; }
   if(which==='articulos' || which==='stock-bajo'){
-    activeSys = 'Todos'; activeCat = 'Todos';
+    activeArea = 'Todos'; activeCat = 'Todos';
     invLowOnly = which==='stock-bajo';
     setVal('search-input', '');
     goScreen('inventario');
@@ -1688,7 +1778,7 @@ document.querySelectorAll('.kpi-link').forEach(k=>k.addEventListener('keydown', 
    ======================================================= */
 
 /* Categorías del catálogo de refacciones (con su código para el SKU) y los
-   5 sistemas (con su prefijo). Las categorías anteriores (Refacciones,
+   5 áreas (con su prefijo). Las categorías anteriores (Refacciones,
    Herramientas, EPP) se conservan al final para los artículos que ya las
    tienen, hasta que se reclasifiquen. */
 const ITEM_CATEGORIES = [
@@ -1698,7 +1788,7 @@ const ITEM_CATEGORIES = [
   {name:'Consumibles', code:'CON'}, {name:'Otro', code:'OTR'}
 ];
 const LEGACY_CATEGORIES = ['Refacciones','Herramientas','EPP'];
-const ITEM_SISTEMAS = [
+const ITEM_AREAS = [
   {name:'HVAC', prefix:'HVAC'}, {name:'Pest Control', prefix:'PC'}, {name:'SCI', prefix:'SCI'},
   {name:'Instalaciones', prefix:'INS'}, {name:'Ferretería', prefix:'FER'}
 ];
@@ -1714,36 +1804,36 @@ Object.assign(ITEM_ICONS, {
   'Sujeción': '<circle cx="12" cy="6" r="3"/><path d="M12 9v12M9 13h6M9 17h6"/>'
 });
 // Color de cada sistema: chips, tarjetas y franja de las etiquetas impresas.
-const SISTEMA_COLORS = {'HVAC':'#1F6FD1','Pest Control':'#2E9E4A','SCI':'#D23A2E','Instalaciones':'#E8890C','Ferretería':'#7A7A7A'};
+const AREA_COLORS = {'HVAC':'#1F6FD1','Pest Control':'#2E9E4A','SCI':'#D23A2E','Instalaciones':'#E8890C','Ferretería':'#7A7A7A'};
 const FERRETERIA = 'Ferretería';
 // Los equipos pertenecen a 4 sistemas (Ferretería no tiene equipos).
-const EQUIPO_SISTEMAS = ITEM_SISTEMAS.map(s=>s.name).filter(n=>n!==FERRETERIA);
+const EQUIPO_AREAS = ITEM_AREAS.map(s=>s.name).filter(n=>n!==FERRETERIA);
 // Equipos que se dan de alta solos al entrar un admin (si ya existe uno con
 // el mismo tag, solo se le asigna el sistema).
 const DEFAULT_EQUIPOS = [
   ...['CH001','CH002','CH003','CH004','CH005','CH006','CH007','CH008','CH009','CH010'].map((t,i)=>
-    ({tag:t, sistema:'HVAC', type:'CH', name:'Chiller '+(i+1), loc:''})),
-  {tag:'TUMA001', sistema:'HVAC', type:'TUMA', name:'TUMA 1', loc:''},
-  {tag:'TUMA002', sistema:'HVAC', type:'TUMA', name:'TUMA 2', loc:''},
-  {tag:'BOMB001', sistema:'HVAC', type:'BOMB', name:'Bomba 1', loc:''},
-  {tag:'BOMB002', sistema:'HVAC', type:'BOMB', name:'Bomba 2', loc:''},
-  {tag:'Tincat', sistema:'Pest Control', type:'PC', name:'Trampas Tincat', loc:''},
-  {tag:'Stealth Máxima', sistema:'Pest Control', type:'PC', name:'Estaciones Stealth Máxima', loc:''},
-  {tag:'Checkpoint', sistema:'Pest Control', type:'PC', name:'Trampas Checkpoint', loc:''},
-  {tag:'Bomba SCI 1', sistema:'SCI', type:'SCI', name:'Bomba contra incendio 1', loc:''},
-  {tag:'Motor 1', sistema:'SCI', type:'SCI', name:'Motor de bomba SCI', loc:''},
-  {tag:'Riser OW', sistema:'SCI', type:'SCI', name:'Riser OW', loc:''},
-  {tag:'COMP001', sistema:'Instalaciones', type:'COMP', name:'Compresor 1', loc:''},
-  {tag:'COMP002', sistema:'Instalaciones', type:'COMP', name:'Compresor 2', loc:''}
+    ({tag:t, area:'HVAC', type:'CH', name:'Chiller '+(i+1), loc:''})),
+  {tag:'TUMA001', area:'HVAC', type:'TUMA', name:'TUMA 1', loc:''},
+  {tag:'TUMA002', area:'HVAC', type:'TUMA', name:'TUMA 2', loc:''},
+  {tag:'BOMB001', area:'HVAC', type:'BOMB', name:'Bomba 1', loc:''},
+  {tag:'BOMB002', area:'HVAC', type:'BOMB', name:'Bomba 2', loc:''},
+  {tag:'Tincat', area:'Pest Control', type:'PC', name:'Trampas Tincat', loc:''},
+  {tag:'Stealth Máxima', area:'Pest Control', type:'PC', name:'Estaciones Stealth Máxima', loc:''},
+  {tag:'Checkpoint', area:'Pest Control', type:'PC', name:'Trampas Checkpoint', loc:''},
+  {tag:'Bomba SCI 1', area:'SCI', type:'SCI', name:'Bomba contra incendio 1', loc:''},
+  {tag:'Motor 1', area:'SCI', type:'SCI', name:'Motor de bomba SCI', loc:''},
+  {tag:'Riser OW', area:'SCI', type:'SCI', name:'Riser OW', loc:''},
+  {tag:'COMP001', area:'Instalaciones', type:'COMP', name:'Compresor 1', loc:''},
+  {tag:'COMP002', area:'Instalaciones', type:'COMP', name:'Compresor 2', loc:''}
 ];
 // Equipo sin sistema guardado = catálogo anterior = HVAC.
-function equipoSistema(e){ return (e && e.sistema) || 'HVAC'; }
-function sysDot(name){ return `<span class="sys-dot" style="background:${SISTEMA_COLORS[name]||'#888'}"></span>`; }
-(function fillSistemaSelects(){
-  const f = document.getElementById('f-sistema');
-  if(f) f.innerHTML = '<option value="">Elegir…</option>' + ITEM_SISTEMAS.map(s=>`<option>${s.name}</option>`).join('');
-  const e = document.getElementById('eq-sistema');
-  if(e) e.innerHTML = EQUIPO_SISTEMAS.map(n=>`<option>${n}</option>`).join('');
+function equipoArea(e){ return (e && e.area) || 'HVAC'; }
+function areaDot(name){ return `<span class="sys-dot" style="background:${AREA_COLORS[name]||'#888'}"></span>`; }
+(function fillAreaSelects(){
+  const f = document.getElementById('f-area');
+  if(f) f.innerHTML = '<option value="">Elegir…</option>' + ITEM_AREAS.map(s=>`<option>${s.name}</option>`).join('');
+  const e = document.getElementById('eq-area');
+  if(e) e.innerHTML = EQUIPO_AREAS.map(n=>`<option>${n}</option>`).join('');
 })();
 
 (function fillItemCategorySelect(){
@@ -1769,27 +1859,27 @@ let activeCat = 'Todos';
 // Filtros de Inventario en UNA sola fila: primero los sistemas y después las
 // categorías. Se puede combinar uno de cada (ej. HVAC + Filtros); tocar de
 // nuevo un chip activo lo quita. "Todos" limpia ambos filtros.
-const SYS_FILTERS = [...ITEM_SISTEMAS.map(s=>s.name), 'Sin área'];
-let activeSys = 'Todos';
+const AREA_FILTERS = [...ITEM_AREAS.map(s=>s.name), 'Sin área'];
+let activeArea = 'Todos';
 function renderInvChips(){
-  const box = document.getElementById('sys-chips');
+  const box = document.getElementById('area-chips');
   if(!box) return;
-  const hasUnassigned = state.items.some(i=>!i.sistema);
-  const allOn = activeSys==='Todos' && activeCat==='Todos' && !invLowOnly;
+  const hasUnassigned = state.items.some(i=>!i.area);
+  const allOn = activeArea==='Todos' && activeCat==='Todos' && !invLowOnly;
   const lowHtml = `<div class="chip ${invLowOnly?'active':''}" onclick="toggleInvLow()">Stock bajo</div>`;
-  const sysHtml = SYS_FILTERS.filter(s=>s!=='Sin área' || hasUnassigned || activeSys==='Sin área').map(s=>
-    `<div class="chip ${s===activeSys?'active':''}" onclick="setSys('${s}')">${s==='Sin área'?'':sysDot(s)}${s}</div>`).join('');
+  const sysHtml = AREA_FILTERS.filter(s=>s!=='Sin área' || hasUnassigned || activeArea==='Sin área').map(s=>
+    `<div class="chip ${s===activeArea?'active':''}" onclick="setArea('${s}')">${s==='Sin área'?'':areaDot(s)}${s}</div>`).join('');
   const catHtml = CATS.slice(1).map(c=>
     `<div class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
   box.innerHTML = lowHtml + `<div class="chip ${allOn?'active':''}" onclick="clearInvFilters()">Todos</div>`
     + '<span class="chip-sep" aria-hidden="true"></span>'
     + sysHtml + '<span class="chip-sep" aria-hidden="true"></span>' + catHtml;
-  setText('cat-label', allOn ? 'Todos' : [invLowOnly?'Stock bajo':'Todos', activeSys, activeCat].filter(x=>x!=='Todos').join(' · '));
-  scrollActiveChipIntoView('sys-chips');
+  setText('cat-label', allOn ? 'Todos' : [invLowOnly?'Stock bajo':'Todos', activeArea, activeCat].filter(x=>x!=='Todos').join(' · '));
+  scrollActiveChipIntoView('area-chips');
 }
 function setCat(c){ activeCat = activeCat===c ? 'Todos' : c; renderInventario(); }
-function setSys(s){ activeSys = activeSys===s ? 'Todos' : s; renderInventario(); }
-function clearInvFilters(){ activeSys='Todos'; activeCat='Todos'; invLowOnly=false; renderInventario(); }
+function setArea(s){ activeArea = activeArea===s ? 'Todos' : s; renderInventario(); }
+function clearInvFilters(){ activeArea='Todos'; activeCat='Todos'; invLowOnly=false; renderInventario(); }
 // Filtro "Stock bajo" (stock ≤ mínimo, incluye agotados); se activa desde la tarjeta de Inicio.
 let invLowOnly = true; // Inventario abre mostrando solo el stock bajo
 function toggleInvLow(){ invLowOnly = !invLowOnly; renderInventario(); }
@@ -1827,14 +1917,14 @@ function renderInventario(){
   renderInvChips();
   const q = lc(val('search-input')).trim();
   let list = state.items.filter(i=>
-    (activeSys==='Todos' || (activeSys==='Sin área' ? !i.sistema : i.sistema===activeSys)) &&
+    (activeArea==='Todos' || (activeArea==='Sin área' ? !i.area : i.area===activeArea)) &&
     (activeCat==='Todos' || i.category===activeCat) &&
     (!invLowOnly || isLowStock(i)) &&
     (lc(i.name).includes(q) || lc(i.sku).includes(q) || lc(i.location).includes(q))
   ).sort((a,b)=>lc(a.name).localeCompare(lc(b.name),'es'));
   document.getElementById('inventario-list').innerHTML = list.length===0
     ? (invLowOnly && !q
-        ? `<div class="empty"><div class="t">Todo en orden</div>No hay refacciones con stock bajo${activeSys!=='Todos'||activeCat!=='Todos'?' con este filtro':''}. Toca "Todos" para ver el inventario completo.</div>`
+        ? `<div class="empty"><div class="t">Todo en orden</div>No hay refacciones con stock bajo${activeArea!=='Todos'||activeCat!=='Todos'?' con este filtro':''}. Toca "Todos" para ver el inventario completo.</div>`
         : `<div class="empty"><div class="t">Sin resultados</div>Ajusta la búsqueda o el filtro</div>`)
     : list.map(itemCardHTML).join('');
   document.getElementById('recent-moves').innerHTML = movesHTML(state.moves.slice().sort((a,b)=>b.date-a.date).slice(0,4));
@@ -1848,7 +1938,7 @@ function movesHTML(moves){
     const inner = m.type==='in' ? '<path d="M12 19V5M5 12l7-7 7 7"/>' : '<path d="M12 5v14M5 12l7 7 7-7"/>';
     return `<div class="card" style="cursor:default;">
       <div class="icon">${svgIcon(inner)}</div>
-      <div class="body"><div class="title" style="font-size:15px;">${escapeHtml(name)}${m.diferencia?'<span class="move-tag dif">DIFERENCIA</span>':''}</div><div class="desc">${fmtDate(m.date)}${m.by?' · '+escapeHtml(m.by):''}${m.equipoTag?' · '+escapeHtml(m.equipoTag):(m.type==='out'&&m.sistema===FERRETERIA?' · Ferretería':'')}${m.note?' · '+escapeHtml(m.note):''}</div></div>
+      <div class="body"><div class="title" style="font-size:15px;">${escapeHtml(name)}${m.diferencia?'<span class="move-tag dif">DIFERENCIA</span>':''}</div><div class="desc">${fmtDate(m.date)}${m.by?' · '+escapeHtml(m.by):''}${m.equipoTag?' · '+escapeHtml(m.equipoTag):(m.type==='out'&&m.area===FERRETERIA?' · Ferretería':'')}${m.note?' · '+escapeHtml(m.note):''}</div></div>
       <div style="font-weight:700; color:${m.type==='in'?'#8FE3A0':'#FF8A80'};">${m.type==='in'?'+':'-'}${escapeHtml(m.qty)}</div>
     </div>`;
   }).join('');
@@ -2019,7 +2109,7 @@ let itemFormLoadedQty = null; // stock que mostraba el formulario al abrirse (pa
 function openAddItem(){
   setText('item-form-title', 'Nuevo artículo');
   ['f-id','f-name','f-sku','f-location','f-part','f-reorder','f-notes'].forEach(id=>setVal(id, ''));
-  setVal('f-sistema', ITEM_SISTEMAS.some(x=>x.name===activeSys) ? activeSys : '');
+  setVal('f-area', ITEM_AREAS.some(x=>x.name===activeArea) ? activeArea : '');
   setVal('f-cat', CATS.includes(activeCat) && activeCat!=='Todos' ? activeCat : 'Mecánicas');
   fillUnitSelect('pza');
   setVal('f-qty', 0);
@@ -2039,7 +2129,7 @@ function openEditItem(item){
   setVal('f-cat', item.category);
   fillUnitSelect(item.unit);
   setVal('f-sku', item.sku||'');
-  setVal('f-sistema', item.sistema||'');
+  setVal('f-area', item.area||'');
   setVal('f-location', item.location||'');
   setVal('f-part', item.partNumber||'');
   setVal('f-reorder', item.reorder===undefined||item.reorder===null ? '' : item.reorder);
@@ -2067,18 +2157,18 @@ function saveItem(){
   const fMin = Number(val('f-min'))||0, fMax = Number(val('f-max'))||1;
   if(Number(val('f-qty')) < 0){ toast('El stock actual no puede ser negativo'); return; }
   if(fMin > fMax){ toast('El stock mínimo no puede ser mayor que el máximo'); return; }
-  const sistema = val('f-sistema');
-  if(!sistema){ toast('Elige el área de la refacción'); return; }
+  const area = val('f-area');
+  if(!area){ toast('Elige el área de la refacción'); return; }
   const id = val('f-id') || uid();
   const existing = state.items.find(i=>i.id===id) || null;
   const category = val('f-cat');
   let sku = valTrim('f-sku').toUpperCase();
   const skuTaken = sku && state.items.some(i=>i.id!==id && lc(i.sku)===lc(sku));
   if(skuTaken){ toast('Ese SKU ya lo tiene otra refacción'); return; }
-  if(!sku) sku = nextSkuFactory().next(sistema, category);
+  if(!sku) sku = nextSkuFactory().next(area, category);
   const reorderRaw = val('f-reorder');
   const data = {
-    name, sistema, category, sku,
+    name, area, category, sku,
     unit: valTrim('f-unit') || 'pza',
     min: fMin,
     max: Math.max(fMax, 1),
@@ -2132,12 +2222,12 @@ function stepMoveQty(d){
   const el = document.getElementById('move-qty');
   el.value = Math.max(1, (Math.floor(Number(el.value))||0) + d);
 }
-/* Lista de equipos para la salida: SOLO los equipos del sistema de la
+/* Lista de equipos para la salida: SOLO los equipos del área de la
    refacción (ej. una refacción de SCI solo muestra Bomba SCI 1, Motor 1...).
-   - Nunca se mezclan equipos de otro sistema.
-   - Si el sistema aún no tiene equipos dados de alta, la salida se registra
+   - Nunca se mezclan equipos de otra área.
+   - Si el área aún no tiene equipos dados de alta, la salida se registra
      sin equipo (con aviso) en vez de mostrar equipos que no corresponden.
-   - Solo si la refacción NO tiene sistema se muestran todos agrupados. */
+   - Solo si la refacción NO tiene área se muestran todos agrupados. */
 let moveEquipoRequired = true;
 function fillMoveEquipoSelect(item){
   const sel = document.getElementById('move-equipo');
@@ -2145,8 +2235,8 @@ function fillMoveEquipoSelect(item){
   const optionsFor = eqs => eqs.slice()
     .sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}))
     .map(e=>`<option value="${escapeHtml(e.id)}">${escapeHtml(e.tag)}</option>`).join('');
-  const hasSys = EQUIPO_SISTEMAS.includes(item.sistema);
-  const own = hasSys ? state.equipos.filter(e=>equipoSistema(e)===item.sistema) : [];
+  const hasArea = EQUIPO_AREAS.includes(item.area);
+  const own = hasArea ? state.equipos.filter(e=>equipoArea(e)===item.area) : [];
   moveEquipoRequired = true;
   if(!equiposLoaded){
     // Aún no llega la lista de equipos (se carga al abrir esta hoja).
@@ -2154,17 +2244,17 @@ function fillMoveEquipoSelect(item){
     return;
   }
   let html;
-  if(hasSys && !own.length){
+  if(hasArea && !own.length){
     moveEquipoRequired = false;
-    sel.innerHTML = `<option value="">Sin equipos de ${escapeHtml(item.sistema)} dados de alta</option>`;
+    sel.innerHTML = `<option value="">Sin equipos de ${escapeHtml(item.area)} dados de alta</option>`;
     sel.value = '';
     return;
   }
   if(own.length){
     html = optionsFor(own);
   } else {
-    html = EQUIPO_SISTEMAS.map(sys=>{
-      const eqs = state.equipos.filter(e=>equipoSistema(e)===sys);
+    html = EQUIPO_AREAS.map(sys=>{
+      const eqs = state.equipos.filter(e=>equipoArea(e)===sys);
       return eqs.length ? `<optgroup label="${escapeHtml(sys)}">${optionsFor(eqs)}</optgroup>` : '';
     }).join('');
   }
@@ -2175,12 +2265,12 @@ function updateMoveFormForItem(){
   const item = state.items.find(i=>i.id===val('move-item-id'));
   if(!item) return;
   const isOut = currentMoveType==='out';
-  const ferre = item.sistema===FERRETERIA;
+  const ferre = item.area===FERRETERIA;
   const noEq = !ferre && !moveEquipoRequired;
   document.getElementById('move-equipo-field').style.display = (isOut && !ferre && !noEq) ? '' : 'none';
   const note = document.getElementById('move-ferreteria-note');
   note.textContent = ferre ? 'Ferretería: se registra sin equipo.'
-    : `Aún no hay equipos de ${item.sistema} dados de alta: se registra sin equipo. Agrégalos en Equipos.`;
+    : `Aún no hay equipos de ${item.area} dados de alta: se registra sin equipo. Agrégalos en Equipos.`;
   note.style.display = (isOut && (ferre || noEq)) ? '' : 'none';
   setText('move-submit-btn', isOut ? 'Registrar salida' : 'Registrar entrada');
 }
@@ -2210,9 +2300,9 @@ function openItemDetail(id, source){
   return true;
 }
 /* Registrar salida (técnicos, PDM y admin) o entrada (solo admin).
-   - Salida: pide equipo, salvo refacciones de Ferretería. El sistema del
+   - Salida: pide equipo, salvo refacciones de Ferretería. El área del
      consumo es el del equipo (o Ferretería).
-   - Si la salida es mayor que el stock en el sistema, se pide confirmar y se
+   - Si la salida es mayor que el stock en el área, se pide confirmar y se
      registra marcada como "diferencia de inventario": la pieza ya salió
      físicamente y bloquear el registro solo haría que el inventario quedara peor. */
 function registerMove(){
@@ -2227,7 +2317,7 @@ function registerMove(){
   const qty = Math.floor(Number(val('move-qty')));
   if(!qty || qty<=0){ toast('Ingresa una cantidad válida'); return; }
   let equipo = null;
-  if(type==='out' && item.sistema!==FERRETERIA && moveEquipoRequired){
+  if(type==='out' && item.area!==FERRETERIA && moveEquipoRequired){
     equipo = state.equipos.find(e=>e.id===val('move-equipo')) || null;
     if(!equipo){ toast('Elige el equipo donde se usa la refacción'); document.getElementById('move-equipo').focus(); return; }
   }
@@ -2249,7 +2339,7 @@ function commitMove(item, type, qty, equipo, diferencia){
     by: currentSession.label || currentSession.user || '', source: currentMoveSource,
     sku: item.sku||'', itemName: item.name};
   if(type==='out'){
-    move.sistema = equipo ? equipoSistema(equipo) : (item.sistema||'');
+    move.area = equipo ? equipoArea(equipo) : (item.area||'');
     if(equipo){ move.equipoId = equipo.id; move.equipoTag = equipo.tag; }
     if(diferencia){ move.diferencia = true; move.stockAntes = Number(item.qty)||0; }
   }
@@ -2277,7 +2367,7 @@ function editFromDetail(){
    - Importar: lee ese mismo formato. Crea las refacciones nuevas y
      actualiza las que ya existen (mismo SKU o, si no trae SKU, mismo
      nombre). Si una fila no trae SKU, la app lo genera:
-     prefijo del sistema - código de categoría - consecutivo.
+     prefijo del área - código de categoría - consecutivo.
    La librería SheetJS (~900 KB) se descarga solo al usar estas opciones;
    después el service worker la deja guardada en el celular.
    ======================================================= */
@@ -2302,7 +2392,7 @@ function loadXLSXLib(){
 const INV_COLUMNS = [
   {key:'sku',         header:'SKU',                  width:16, aliases:['sku','codigo','clave']},
   {key:'name',        header:'Descripción',          width:38, aliases:['descripcion','nombre','articulo','refaccion']},
-  {key:'sistema',     header:'Área',                 width:15, aliases:['area','sistema']},
+  {key:'area',     header:'Área',                 width:15, aliases:['area','sistema']},
   {key:'category',    header:'Categoría',            width:15, aliases:['categoria']},
   {key:'unit',        header:'Unidad',               width:10, aliases:['unidad','um']},
   {key:'partNumber',  header:'No. de parte / Marca', width:24, aliases:['nodepartemarca','nodeparte','numerodeparte','numparte','marca']},
@@ -2330,34 +2420,16 @@ function itemToRow(it){
   const estado = itemStockStatus(it);
   const max = Number(it.max)||0, qty = Number(it.qty)||0;
   return {
-    sku: it.sku||'', name: it.name||'', sistema: it.sistema||'', category: it.category||'', unit: it.unit||'',
+    sku: it.sku||'', name: it.name||'', area: it.area||'', category: it.category||'', unit: it.unit||'',
     partNumber: it.partNumber||'', location: it.location||'', qty, min: Number(it.min)||0,
     reorder: (it.reorder===undefined||it.reorder===null||it.reorder==='') ? '' : Number(it.reorder),
     max, critical: it.critical ? 'Sí' : 'No', estado, aPedir: estado==='OK' ? 0 : Math.max(max-qty, 0),
     notes: it.notes||''
   };
 }
-function buildRefaccionesSheet(rows){
-  const aoa = [INV_COLUMNS.map(c=>c.header), ...rows.map(r=>INV_COLUMNS.map(c=>r[c.key]===undefined?'':r[c.key]))];
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = INV_COLUMNS.map(c=>({wch:c.width}));
-  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:Math.max(aoa.length-1,1), c:INV_COLUMNS.length-1}})};
-  return ws;
-}
-function buildListasSheet(){
-  const n = Math.max(ITEM_SISTEMAS.length, ITEM_CATEGORIES.length);
-  const aoa = [['Área','Prefijo SKU','','Categoría','Código SKU','','Crítica']];
-  for(let i=0;i<n;i++){
-    const s = ITEM_SISTEMAS[i], c = ITEM_CATEGORIES[i];
-    aoa.push([s?s.name:'', s?s.prefix:'', '', c?c.name:'', c?c.code:'', '', i===0?'Sí':(i===1?'No':'')]);
-  }
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [{wch:15},{wch:12},{wch:3},{wch:15},{wch:12},{wch:3},{wch:9}];
-  return ws;
-}
-
+function buildRefaccionesSheet(rows){ return buildSheet(INV_COLUMNS, rows); }
 /* Hoja "Movimientos" con el histórico completo (en memoria solo están los
-   últimos MOVES_LIMIT). La usan el Excel de inventario y el de solo movimientos. */
+   últimos MOVES_LIMIT). La usa el botón Exportar de "Movimientos recientes" en Inventario. */
 async function buildMovimientosSheet(){
   const allMoves = (db ? await fetchAllDocs(db.collection('moves')) : null) || state.moves;
   const byId = new Map(state.items.map(i=>[i.id,i]));
@@ -2365,7 +2437,7 @@ async function buildMovimientosSheet(){
   allMoves.slice().sort((a,b)=>(b.date||0)-(a.date||0)).forEach(m=>{
     const it = byId.get(m.itemId);
     movAoa.push([m.date ? new Date(m.date) : '', it ? (it.sku||'') : (m.sku||''), it ? it.name : (m.itemName||'Artículo eliminado'),
-      m.type==='in' ? 'Entrada' : 'Salida', Number(m.qty)||0, it ? (it.unit||'') : '', m.equipoTag||'', m.sistema||'', m.by||'',
+      m.type==='in' ? 'Entrada' : 'Salida', Number(m.qty)||0, it ? (it.unit||'') : '', m.equipoTag||'', m.area||'', m.by||'',
       m.source==='qr' ? 'QR' : 'App', m.diferencia ? 'Sí' : '', m.note||'']);
   });
   const ws = XLSX.utils.aoa_to_sheet(movAoa, {cellDates:true, dateNF:'dd/mm/yyyy hh:mm'});
@@ -2387,69 +2459,12 @@ async function exportMovesXLSX(){
 }
 
 // Orden de refacciones para Excel y etiquetas: sistema (en el orden de
-// ITEM_SISTEMAS), luego SKU, luego nombre.
-function sistemaOrder(n){ const i = ITEM_SISTEMAS.findIndex(s=>s.name===n); return i<0 ? 99 : i; }
-function compareItemsBySistema(a, b){
-  return sistemaOrder(a.sistema)-sistemaOrder(b.sistema) || lc(a.sku||'~').localeCompare(lc(b.sku||'~')) || lc(a.name).localeCompare(lc(b.name),'es');
+// ITEM_AREAS), luego SKU, luego nombre.
+function areaOrder(n){ const i = ITEM_AREAS.findIndex(s=>s.name===n); return i<0 ? 99 : i; }
+function compareItemsByArea(a, b){
+  return areaOrder(a.area)-areaOrder(b.area) || lc(a.sku||'~').localeCompare(lc(b.sku||'~')) || lc(a.name).localeCompare(lc(b.name),'es');
 }
-async function exportInventoryXLSX(){
-  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar el inventario'); return; }
-  toast('Preparando Excel...');
-  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
-  const rows = state.items.slice()
-    .sort(compareItemsBySistema)
-    .map(itemToRow);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet(rows), 'Refacciones');
-  XLSX.utils.book_append_sheet(wb, (await buildMovimientosSheet()).ws, 'Movimientos');
-  XLSX.utils.book_append_sheet(wb, buildListasSheet(), 'Listas');
-  XLSX.writeFile(wb, `Inventario PDM ${todayISO()}.xlsx`);
-  toast(`Inventario exportado: ${rows.length} refacciones`);
-}
-async function downloadInventoryTemplate(){
-  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
-  const example = {sku:'', name:'Filtro plisado 24x24x2 MERV 8', sistema:'HVAC', category:'Filtros', unit:'pza',
-    partNumber:'AAF PerfectPleat', location:'A1-N2', qty:36, min:12, reorder:20, max:48, critical:'No',
-    estado:'', aPedir:'', notes:'FILA DE EJEMPLO: bórrala o sobrescríbela (no se importa)'};
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet([example]), 'Refacciones');
-  XLSX.utils.book_append_sheet(wb, buildListasSheet(), 'Listas');
-  XLSX.writeFile(wb, 'Plantilla refacciones PDM.xlsx');
-}
-
-/* ---------- Importar ---------- */
-let pendingImport = null; // {plan:[...], errors:[...], warnings:[...], fileName}
-function openImportItems(){
-  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede importar refacciones'); return; }
-  pendingImport = null;
-  document.getElementById('import-preview').innerHTML = '';
-  document.getElementById('import-pick-btn').textContent = 'Elegir archivo';
-  openOverlay('overlay-import-items');
-  loadXLSXLib().catch(()=>{}); // se adelanta la descarga mientras eligen el archivo
-}
-async function onImportFileSelected(input){
-  const file = input.files && input.files[0];
-  input.value = '';
-  if(!file) return;
-  const box = document.getElementById('import-preview');
-  box.innerHTML = '<div class="sheet-sub" style="margin:14px 0 0;">Leyendo archivo...</div>';
-  try{
-    await loadXLSXLib();
-    const buf = await file.arrayBuffer();
-    const wb = /\.csv$/i.test(file.name) || /text\/csv/i.test(file.type)
-      ? XLSX.read(decodeCsvText(buf), {type:'string'})
-      : XLSX.read(buf, {type:'array'});
-    const sheetName = wb.SheetNames.find(n=>normKey(n)==='refacciones') || wb.SheetNames[0];
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {header:1, defval:null, raw:true, blankrows:false});
-    pendingImport = buildImportPlan(rows);
-    pendingImport.fileName = file.name;
-    renderImportPreview();
-  }catch(err){
-    console.error(err);
-    pendingImport = null;
-    box.innerHTML = `<div class="imp-warn" style="margin-top:14px;">No se pudo leer el archivo: ${escapeHtml(err.message||err)}</div>`;
-  }
-}
+/* ---------- Importar (lo usa el Excel de catálogos, en Ajustes) ---------- */
 /* Un CSV puede venir en UTF-8 (Google Sheets, "CSV UTF-8" de Excel) o en
    Windows-1252 (el "CSV" normal de Excel en español). Leído como bytes
    sueltos, "Descripción" llegaba como "DescripciÃ³n" y no se reconocía. */
@@ -2475,8 +2490,8 @@ function nextSkuFactory(){
   state.items.forEach(i=>note(i.sku));
   return {
     note,
-    next(sistema, category){
-      const s = ITEM_SISTEMAS.find(x=>x.name===sistema);
+    next(area, category){
+      const s = ITEM_AREAS.find(x=>x.name===area);
       const c = ITEM_CATEGORIES.find(x=>x.name===category);
       if(!s || !c) return '';
       const base = s.prefix+'-'+c.code;
@@ -2500,7 +2515,7 @@ function buildImportPlan(rows){
     if(map.name!==undefined){ headerIdx = r; colMap = map; }
   }
   if(headerIdx<0) throw new Error('No se encontró la columna "Descripción" (o "Nombre"). Usa la plantilla.');
-  const missing = ['sistema','category','qty'].filter(k=>colMap[k]===undefined).map(k=>INV_COLUMNS.find(c=>c.key===k).header);
+  const missing = ['area','category','qty'].filter(k=>colMap[k]===undefined).map(k=>INV_COLUMNS.find(c=>c.key===k).header);
   if(missing.length) warnings.push('El archivo no trae las columnas: '+missing.join(', ')+'.');
 
   const bySku = new Map(), byName = new Map();
@@ -2520,10 +2535,10 @@ function buildImportPlan(rows){
     const rowErrors = [], rowWarn = [];
     const data = {name};
 
-    const sistemaRaw = text(cell(row,'sistema'));
-    if(sistemaRaw){
-      const s = ITEM_SISTEMAS.find(x=>normKey(x.name)===normKey(sistemaRaw));
-      if(s) data.sistema = s.name; else rowWarn.push(`área "${sistemaRaw}" no reconocida`);
+    const areaRaw = text(cell(row,'area'));
+    if(areaRaw){
+      const s = ITEM_AREAS.find(x=>normKey(x.name)===normKey(areaRaw));
+      if(s) data.area = s.name; else rowWarn.push(`área "${areaRaw}" no reconocida`);
     }
     const catRaw = text(cell(row,'category'));
     if(catRaw){
@@ -2568,90 +2583,11 @@ function buildImportPlan(rows){
   // de leer todo el archivo, para no repetir consecutivos ya usados en él).
   plan.forEach(p=>{
     if(!p.merged.sku){
-      const s = sku.next(p.merged.sistema, p.merged.category);
+      const s = sku.next(p.merged.area, p.merged.category);
       if(s){ p.data.sku = s; p.merged.sku = s; p.skuGenerated = true; }
     }
   });
   return {plan, errors, warnings};
-}
-function renderImportPreview(){
-  const box = document.getElementById('import-preview');
-  const {plan, errors, warnings, fileName} = pendingImport;
-  const nNew = plan.filter(p=>!p.existing).length, nUpd = plan.length - nNew;
-  const stockChanges = plan.filter(p=>p.existing && p.data.qty!==undefined && Number(p.data.qty)!==Number(p.existing.qty)).length;
-  const listRows = [
-    ...errors.map(e=>`<div class="imp-row"><span class="tag err">Error</span><span>Fila ${e.line}: ${escapeHtml(e.name)} <span class="msg">— ${escapeHtml(e.msg)}</span></span></div>`),
-    ...plan.slice(0,200).map(p=>`<div class="imp-row"><span class="tag ${p.existing?'upd':'new'}">${p.existing?'Actualiza':'Nueva'}</span>
-      <span class="sku">${escapeHtml(p.merged.sku||'sin SKU')}</span><span>${escapeHtml(p.merged.name)}${p.warn.length?` <span class="msg">— ${escapeHtml(p.warn.join('; '))}</span>`:''}</span></div>`)
-  ];
-  if(plan.length>200) listRows.push(`<div class="imp-row"><span class="msg">…y ${plan.length-200} más</span></div>`);
-  box.innerHTML = `
-    <div class="sheet-sub" style="margin:16px 0 0;">Archivo: <b>${escapeHtml(fileName)}</b></div>
-    <div class="imp-summary">
-      <div><b>${nNew}</b><span>Nuevas</span></div>
-      <div><b>${nUpd}</b><span>Se actualizan</span></div>
-      <div><b>${errors.length}</b><span>Con error (se omiten)</span></div>
-    </div>
-    ${warnings.length ? `<div class="imp-warn">${warnings.length} aviso${warnings.length>1?'s':''}: revisa la lista.</div>` : ''}
-    ${listRows.length ? `<div class="imp-list">${listRows.join('')}</div>` : ''}
-    ${stockChanges ? `<label class="imp-check"><input type="checkbox" id="import-update-stock">
-      <span>Actualizar también el stock de ${stockChanges} refacci${stockChanges>1?'ones':'ón'} que ya existe${stockChanges>1?'n':''}. Se registra como movimiento "Ajuste por importación".</span></label>` : ''}
-    ${plan.length ? `<button class="btn btn-primary" id="import-confirm-btn" onclick="confirmImportItems()">Importar ${plan.length} refacci${plan.length>1?'ones':'ón'}</button>` :
-      `<div class="imp-warn">No hay filas para importar.</div>`}`;
-  document.getElementById('import-pick-btn').textContent = 'Elegir otro archivo';
-}
-async function confirmImportItems(){
-  if(!pendingImport || !dbReady()) return;
-  const btn = document.getElementById('import-confirm-btn');
-  if(btn){ btn.disabled = true; btn.textContent = 'Importando...'; }
-  const updateStock = !!(document.getElementById('import-update-stock')||{}).checked;
-  const by = currentSession.label || currentSession.user || '';
-  const ops = []; // [{ref, data, kind}]
-  let nNew = 0, nUpd = 0, nAdj = 0;
-  pendingImport.plan.forEach(p=>{
-    if(!p.existing){
-      const data = {...p.data};
-      data.unit = p.merged.unit; data.category = p.merged.category;
-      data.qty = Number(p.merged.qty)||0; data.min = Number(p.merged.min)||0;
-      data.max = Math.max(Number(p.merged.max)||1, 1);
-      data.importedAt = Date.now();
-      ops.push({kind:'set', ref: db.collection('items').doc(uid()), data});
-      nNew++;
-      return;
-    }
-    const data = {...p.data};
-    delete data.qty; // el stock de lo que ya existe solo cambia si se pidió
-    if(data.max!==undefined) data.max = Math.max(Number(data.max)||1, 1);
-    const ref = db.collection('items').doc(p.existing.id);
-    ops.push({kind:'merge', ref, data});
-    nUpd++;
-    if(updateStock && p.data.qty!==undefined){
-      const delta = Number(p.data.qty) - (Number(p.existing.qty)||0);
-      if(delta){
-        ops.push({kind:'merge', ref, data:{qty: firebase.firestore.FieldValue.increment(delta)}});
-        ops.push({kind:'set', ref: db.collection('moves').doc(), data:{itemId:p.existing.id, type: delta>0?'in':'out',
-          qty: Math.abs(delta), note:'Ajuste por importación', date:Date.now(), by}});
-        nAdj++;
-      }
-    }
-  });
-  try{
-    // Lotes de 400 escrituras (Firestore acepta máximo 500 por lote).
-    const commits = [];
-    for(let i=0;i<ops.length;i+=400){
-      const batch = db.batch();
-      ops.slice(i,i+400).forEach(o=> o.kind==='set' ? batch.set(o.ref, o.data) : batch.set(o.ref, o.data, {merge:true}));
-      commits.push(batch.commit());
-    }
-    closeOverlay('overlay-import-items');
-    toast(`Importadas: ${nNew} nuevas, ${nUpd} actualizadas${nAdj?`, ${nAdj} ajustes de stock`:''}`);
-    pendingImport = null;
-    // Sin red, Firestore guarda los lotes y los sube al reconectar.
-    Promise.all(commits).catch(err=>toast('Error al guardar la importación: '+err.message));
-  }catch(err){
-    toast('Error al importar: '+err.message);
-    if(btn){ btn.disabled = false; btn.textContent = 'Reintentar'; }
-  }
 }
 
 
@@ -2727,15 +2663,15 @@ function onLabelSizeChange(){
 }
 // La hoja de impresión debe colgar directo de <body>: al imprimir se oculta todo lo demás.
 document.body.appendChild(document.getElementById('print-area'));
-let labelsSys = 'Todos';
+let labelsArea = 'Todos';
 let labelsChecked = new Set();
 function labelItemsFiltered(){
-  return state.items.filter(i=>labelsSys==='Todos' || i.sistema===labelsSys)
-    .sort(compareItemsBySistema);
+  return state.items.filter(i=>labelsArea==='Todos' || i.area===labelsArea)
+    .sort(compareItemsByArea);
 }
 function openLabelsSheet(onlyIds){
   if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador imprime etiquetas'); return; }
-  labelsSys = 'Todos';
+  labelsArea = 'Todos';
   labelsChecked = new Set(onlyIds || state.items.map(i=>i.id));
   setVal('lbl-w', labelPrefs.w); setVal('lbl-h', labelPrefs.h);
   document.getElementById('lbl-qr-only').checked = !!labelPrefs.qrOnly;
@@ -2746,15 +2682,15 @@ function openLabelsSheet(onlyIds){
   openOverlay('overlay-labels');
   loadQRLib().catch(()=>{});
 }
-function setLabelsSys(s){ labelsSys = s; renderLabelsSheet(); }
+function setLabelsArea(s){ labelsArea = s; renderLabelsSheet(); }
 function setAllLabelChecks(on){
   labelItemsFiltered().forEach(i=> on ? labelsChecked.add(i.id) : labelsChecked.delete(i.id));
   renderLabelsSheet();
 }
 function toggleLabelCheck(id, on){ on ? labelsChecked.add(id) : labelsChecked.delete(id); updateLabelsCount(); }
 function renderLabelsSheet(){
-  document.getElementById('labels-sys-chips').innerHTML = ['Todos', ...ITEM_SISTEMAS.map(s=>s.name)].map(s=>
-    `<div class="chip ${s===labelsSys?'active':''}" onclick="setLabelsSys('${s}')">${s==='Todos'?'':sysDot(s)}${s}</div>`).join('');
+  document.getElementById('labels-area-chips').innerHTML = ['Todos', ...ITEM_AREAS.map(s=>s.name)].map(s=>
+    `<div class="chip ${s===labelsArea?'active':''}" onclick="setLabelsArea('${s}')">${s==='Todos'?'':areaDot(s)}${s}</div>`).join('');
   const list = labelItemsFiltered();
   document.getElementById('labels-list').innerHTML = list.length===0
     ? '<div class="imp-row"><span class="msg">No hay refacciones en esta área</span></div>'
@@ -2919,11 +2855,11 @@ function handleScannedText(text){
    ======================================================= */
 
 // Filtro de equipos por Área (campo `sistema` en Firestore).
-const EQ_CATS = ['Todos', ...EQUIPO_SISTEMAS];
+const EQ_CATS = ['Todos', ...EQUIPO_AREAS];
 let activeEqCat = 'Todos';
 function renderEqChips(){
   document.getElementById('eq-chips').innerHTML = EQ_CATS.map(c=>
-    `<div class="chip ${c===activeEqCat?'active':''}" onclick="setEqCat('${c}')">${c==='Todos'?'':sysDot(c)}${c}</div>`).join('');
+    `<div class="chip ${c===activeEqCat?'active':''}" onclick="setEqCat('${c}')">${c==='Todos'?'':areaDot(c)}${c}</div>`).join('');
   setText('eq-cat-label', activeEqCat);
   scrollActiveChipIntoView('eq-chips');
 }
@@ -2958,7 +2894,7 @@ function equipoCardHTML(e){
   const tag = lc(e.tag).trim();
   const openOTs = state.ots.filter(o=>o.status!=='Cerrada' && o.equipoId && lc(o.equipoId).trim()===tag).length;
   const frec = eqFrecList(e);
-  const line1 = [equipoSistema(e), e.equipo, frec.join(', ')].filter(Boolean).map(escapeHtml).join(' · ');
+  const line1 = [equipoArea(e), e.equipo, frec.join(', ')].filter(Boolean).map(escapeHtml).join(' · ');
   const line2 = [e.name, e.loc].filter(Boolean).map(escapeHtml).join(' · ');
   return `<div class="card" onclick="openEqDetail('${e.id}')">
     <div class="icon">${svgIcon(TYPE_ICONS[e.type]||TYPE_ICONS.Otro)}</div>
@@ -2974,7 +2910,7 @@ function renderEquipos(){
   renderEqChips();
   const q = lc(val('eq-search')).trim();
   let list = state.equipos.filter(e =>
-    (activeEqCat==='Todos' || equipoSistema(e)===activeEqCat) &&
+    (activeEqCat==='Todos' || equipoArea(e)===activeEqCat) &&
     [e.tag, e.loc, e.name, e.equipo, eqFrecList(e).join(' ')].some(f=>lc(f).includes(q))
   ).sort((a,b)=>lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true}));
   document.getElementById('equipos-list').innerHTML = list.length===0
@@ -2987,7 +2923,7 @@ function openAddEquipo(){
   setVal('eq-tag', '');
   setVal('eq-type', 'UMA');
   setVal('eq-equipo', '');
-  setVal('eq-sistema', EQUIPO_SISTEMAS.includes(activeEqCat) ? activeEqCat : 'HVAC');
+  setVal('eq-area', EQUIPO_AREAS.includes(activeEqCat) ? activeEqCat : 'HVAC');
   setVal('eq-name', ''); setVal('eq-loc', '');
   eqFormFrec = new Set(); renderEqFrecChips(); fillEqEquipoDatalist();
   openOverlay('overlay-equipo');
@@ -2998,7 +2934,7 @@ function editEquipo(e){
   setVal('eq-tag', e.tag);
   setVal('eq-type', e.type || 'Otro');
   setVal('eq-equipo', e.equipo || '');
-  setVal('eq-sistema', equipoSistema(e));
+  setVal('eq-area', equipoArea(e));
   setVal('eq-name', e.name || '');
   setVal('eq-loc', e.loc || '');
   eqFormFrec = new Set(eqFrecList(e)); renderEqFrecChips(); fillEqEquipoDatalist();
@@ -3012,7 +2948,7 @@ function saveEquipo(){
   const id0 = val('eq-id');
   if(state.equipos.some(x=>x.id!==id0 && lc(x.tag).trim()===lc(tag))){ toast('Ya existe un equipo con ese ID'); return; }
   const data = {tag, type:val('eq-type'), equipo:valTrim('eq-equipo'), frecuencia:sortFrec(Array.from(eqFormFrec)),
-    sistema:val('eq-sistema'), name:valTrim('eq-name'), loc:valTrim('eq-loc')};
+    area:val('eq-area'), name:valTrim('eq-name'), loc:valTrim('eq-loc')};
   db.collection('equipos').doc(id).set(data)
     .then(()=>toast('Equipo guardado'))
     .catch(err=>toast('Error al guardar: '+err.message));
@@ -3020,7 +2956,7 @@ function saveEquipo(){
 }
 /* Da de alta (una vez, al entrar un admin) los equipos de Pest Control, SCI
    e Instalaciones. Si ya existe uno con el mismo tag (p. ej. COMP001), solo
-   se le asigna su sistema; nunca se duplica ni se cambia nada más. */
+   se le asigna su área; nunca se duplica ni se cambia nada más. */
 let _defaultEquiposChecked = false;
 function ensureDefaultEquipos(){
   if(_defaultEquiposChecked || !db || !currentSession || currentSession.role!=='admin') return;
@@ -3029,7 +2965,7 @@ function ensureDefaultEquipos(){
   DEFAULT_EQUIPOS.forEach(d=>{
     const found = state.equipos.find(e=>lc(e.tag).trim()===lc(d.tag));
     if(!found){ batch.set(db.collection('equipos').doc(uid()), {...d}); n++; }
-    else if(found.sistema!==d.sistema){ batch.set(db.collection('equipos').doc(found.id), {sistema:d.sistema}, {merge:true}); n++; }
+    else if(found.area!==d.area){ batch.set(db.collection('equipos').doc(found.id), {area:d.area}, {merge:true}); n++; }
   });
   if(n) batch.commit().catch(err=>console.warn('No se pudieron dar de alta los equipos:', err));
 }
@@ -3039,7 +2975,7 @@ function openEqDetail(id){
   const e = equipoById(id);
   if(!e) return;
   setText('eqd-tag', e.tag);
-  setText('eqd-meta', [equipoSistema(e), e.equipo, eqFrecList(e).length?'Frecuencia: '+eqFrecList(e).join(', '):'', e.name, e.loc?'Ubicación '+e.loc:''].filter(Boolean).join(' · '));
+  setText('eqd-meta', [equipoArea(e), e.equipo, eqFrecList(e).length?'Frecuencia: '+eqFrecList(e).join(', '):'', e.name, e.loc?'Ubicación '+e.loc:''].filter(Boolean).join(' · '));
   const tag = lc(e.tag).trim();
   const paint = (list)=>{
     const hist = list.filter(o=>o.equipoId && lc(o.equipoId).trim()===tag).sort((a,b)=>(b.created||0)-(a.created||0));
@@ -3056,6 +2992,15 @@ function openEqDetail(id){
       : movesHTML(ms.slice(0,50));
   };
   paintMoves(state.moves);
+  // Checklists de este equipo (los recientes al instante; los viejos se consultan abajo).
+  const paintCl = (list)=>{
+    const cls = list.filter(o=>o.equipoId && lc(o.equipoId).trim()===tag).sort((a,b)=>(b.created||0)-(a.created||0));
+    document.getElementById('eqd-checklists').innerHTML = cls.length===0
+      ? `<div class="empty"><div class="t">Sin checklists</div>Este equipo aún no tiene checklists</div>`
+      : cls.slice(0,50).map(checklistLogCardHTML).join('');
+  };
+  ensureSync('checklists');
+  paintCl(state.checklists);
   if(db) fetchAllDocs(db.collection('moves').where('equipoId','==',id)).then(all=>{
     if(all && currentEqDetailId===id){
       const merged = new Map(all.map(m=>[m.id,m])); state.moves.forEach(m=>merged.set(m.id,m));
@@ -3073,22 +3018,27 @@ function openEqDetail(id){
     state.ots.forEach(o=>merged.set(o.id,o));
     paint(Array.from(merged.values()));
   });
+  fetchAllDocs(db.collection('checklists').where('equipoId','in',tagVariants)).then(older=>{
+    if(!older || currentEqDetailId!==id) return;
+    // Se agregan a memoria para poder abrirlos desde aquí (openChecklistDetail).
+    older.forEach(o=>{ if(!state.checklists.some(x=>x.id===o.id)) state.checklists.push(repairChecklist(o)); });
+    paintCl(state.checklists);
+  });
 }
 function editEquipoFromDetail(){
   const e = equipoById(currentEqDetailId);
   closeOverlay('overlay-eq-detail');
   if(e) editEquipo(e);
 }
-const EQ_TYPE_TO_MACHINERY = {UMA:'TUMA', TUMA:'TUMA', CH:'Chiller', BOMB:'Bombas'};
 function newOTforEquipo(){
   const e = equipoById(currentEqDetailId);
   if(!e) return;
   closeOverlay('overlay-eq-detail');
-  openAddOT({equipoId:e.tag, machinery:EQ_TYPE_TO_MACHINERY[e.type], area:equipoSistema(e)});
+  openAddOT({equipoId:e.tag, area:equipoArea(e)});
 }
 
 /* =======================================================
-   IMPORTAR / EXPORTAR EQUIPOS (pantalla Equipos, solo admin)
+   EQUIPOS EN EXCEL (hoja "Equipos" del Excel de catálogos, en Ajustes)
    - Exportar: .xlsx con la pestaña "Equipos" (ID, Equipo, Frecuencia, Área,
      Descripción, Ubicación) y la pestaña "Listas" con los valores válidos.
    - Importar: mismo formato (.xlsx o CSV). Se identifica por ID (sin
@@ -3097,10 +3047,10 @@ function newOTforEquipo(){
    Reutiliza loadXLSXLib(), normKey() y decodeCsvText() de Inventario.
    ======================================================= */
 const EQ_COLUMNS = [
-  {key:'tag',        header:'ID',          width:14, aliases:['id','tag','idequipo','equipoid','clave']},
+  {key:'tag',        header:'ID',          width:14, aliases:['id','tag','idequipo','equipoid']},
   {key:'equipo',     header:'Equipo',      width:18, aliases:['equipo','tipodeequipo']},
   {key:'frecuencia', header:'Frecuencia',  width:20, aliases:['frecuencia','frecuencias','periodicidad']},
-  {key:'sistema',    header:'Área',        width:15, aliases:['area','sistema']},
+  {key:'area',    header:'Área',        width:15, aliases:['area','sistema']},
   {key:'name',       header:'Descripción', width:36, aliases:['descripcion','nombredescripcion','nombre']},
   {key:'loc',        header:'Ubicación',   width:24, aliases:['ubicacion','localizacion','loc']}
 ];
@@ -3110,18 +3060,18 @@ function eqTypeCodes(){ return Array.from(document.querySelectorAll('#eq-type op
 const EQ_TYPE_BY_EQUIPO = {airhandler:'UMA', manejadora:'UMA', unidadmanejadora:'UMA', airturbine:'TUMA',
   centralac:'CEN', centralaire:'CEN', chiller:'CH', heater:'HEAT', calentador:'HEAT', waterpump:'BOMB', bomba:'BOMB',
   bombadeagua:'BOMB', compresor:'COMP', compressor:'COMP', aircompressor:'COMP'};
-function inferEqType(tag, equipo, sistema){
+function inferEqType(tag, equipo, area){
   const m = /^([A-Za-z]+)/.exec(String(tag||'').trim());
   if(m){ const c = eqTypeCodes().find(x=>x.toUpperCase()===m[1].toUpperCase()); if(c) return c; }
   const byName = EQ_TYPE_BY_EQUIPO[normKey(equipo)];
   if(byName) return byName;
-  return sistema==='Pest Control' ? 'PC' : sistema==='SCI' ? 'SCI' : 'Otro';
+  return area==='Pest Control' ? 'PC' : area==='SCI' ? 'SCI' : 'Otro';
 }
 // Acepta el nombre del sistema ("Pest Control") o su prefijo ("PC", "INS").
-function parseEqSistema(raw){
+function parseEqArea(raw){
   const k = normKey(raw);
   if(!k) return null;
-  const s = ITEM_SISTEMAS.find(x=>normKey(x.name)===k || normKey(x.prefix)===k);
+  const s = ITEM_AREAS.find(x=>normKey(x.name)===k || normKey(x.prefix)===k);
   return s ? s.name : undefined; // puede ser Ferretería: se valida aparte
 }
 // "Mensual, Anual" → ['Mensual','Anual']. Las no reconocidas se guardan tal cual (con aviso).
@@ -3133,8 +3083,8 @@ function parseFrecuencias(raw, warn){
     return x.charAt(0).toUpperCase()+x.slice(1);
   });
 }
-function compareEquiposBySistema(a, b){
-  const ia = EQUIPO_SISTEMAS.indexOf(equipoSistema(a)), ib = EQUIPO_SISTEMAS.indexOf(equipoSistema(b));
+function compareEquiposByArea(a, b){
+  const ia = EQUIPO_AREAS.indexOf(equipoArea(a)), ib = EQUIPO_AREAS.indexOf(equipoArea(b));
   return ia-ib || lc(a.tag).localeCompare(lc(b.tag),'es',{numeric:true});
 }
 // Espera a que llegue la lista de equipos (se sincroniza solo al usarla).
@@ -3149,89 +3099,11 @@ function waitEquiposLoaded(ms){
     }, 200);
   });
 }
-function buildEquiposSheet(rows){
-  const aoa = [EQ_COLUMNS.map(c=>c.header), ...rows.map(r=>EQ_COLUMNS.map(c=>r[c.key]==null?'':r[c.key]))];
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = EQ_COLUMNS.map(c=>({wch:c.width}));
-  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:Math.max(aoa.length-1,1), c:EQ_COLUMNS.length-1}})};
-  return ws;
-}
-function buildEquiposListasSheet(){
-  const sistemas = ITEM_SISTEMAS.filter(s=>s.name!==FERRETERIA);
-  const n = Math.max(sistemas.length, EQ_FRECUENCIAS.length, EQ_EQUIPO_SUGERIDOS.length);
-  const aoa = [['Área','Prefijo','','Frecuencia','','Equipo (ejemplos)']];
-  for(let i=0;i<n;i++){
-    const s = sistemas[i];
-    aoa.push([s?s.name:'', s?s.prefix:'', '', EQ_FRECUENCIAS[i]||'', '', EQ_EQUIPO_SUGERIDOS[i]||'']);
-  }
-  aoa.push([], ['Varias frecuencias en un equipo: sepáralas con coma (ej. "Quincenal, Mensual") o repite el ID en otra fila.']);
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [{wch:15},{wch:9},{wch:3},{wch:12},{wch:3},{wch:20}];
-  return ws;
-}
-let pendingEqImport = null;
-// pickFile=true (botón "Importar" de la pantalla Equipos): abre la hoja y de
-// una vez el selector de archivo; la vista previa aparece en la hoja.
-function openEquiposIO(pickFile){
-  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede importar o exportar equipos'); return; }
-  pendingEqImport = null;
-  document.getElementById('eq-import-preview').innerHTML = '';
-  setText('eq-import-pick-btn', 'Importar desde archivo');
-  ensureSync('equipos');
-  openOverlay('overlay-equipos-io');
-  if(pickFile===true) document.getElementById('eq-import-file').click();
-  loadXLSXLib().catch(()=>{}); // se adelanta la descarga
-}
-async function exportEquiposXLSX(){
-  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador puede exportar los equipos'); return; }
-  toast('Preparando Excel...');
-  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
-  if(!await waitEquiposLoaded()){ toast('No se pudo cargar la lista de equipos (revisa tu conexión)'); return; }
-  const rows = state.equipos.slice().sort(compareEquiposBySistema).map(e=>({
-    tag:e.tag||'', equipo:e.equipo||'', frecuencia:sortFrec(eqFrecList(e)).join(', '),
-    sistema:equipoSistema(e), name:e.name||'', loc:e.loc||''}));
-  if(!rows.length){ toast('No hay equipos para exportar'); return; }
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, buildEquiposSheet(rows), 'Equipos');
-  XLSX.utils.book_append_sheet(wb, buildEquiposListasSheet(), 'Listas');
-  XLSX.writeFile(wb, `Equipos PDM ${todayISO()}.xlsx`);
-  toast(`Equipos exportados: ${rows.length}`);
-}
-async function downloadEquiposTemplate(){
-  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, buildEquiposSheet([]), 'Equipos');
-  XLSX.utils.book_append_sheet(wb, buildEquiposListasSheet(), 'Listas');
-  XLSX.writeFile(wb, 'Plantilla equipos PDM.xlsx');
-}
-async function onEquiposImportFileSelected(input){
-  const file = input.files && input.files[0];
-  input.value = '';
-  if(!file) return;
-  const box = document.getElementById('eq-import-preview');
-  box.innerHTML = '<div class="sheet-sub" style="margin:14px 0 0;">Leyendo archivo...</div>';
-  try{
-    await loadXLSXLib();
-    if(!await waitEquiposLoaded()) throw new Error('no se pudo cargar la lista actual de equipos (revisa tu conexión)');
-    const buf = await file.arrayBuffer();
-    const wb = /\.csv$/i.test(file.name) || /text\/csv/i.test(file.type)
-      ? XLSX.read(decodeCsvText(buf), {type:'string'})
-      : XLSX.read(buf, {type:'array'});
-    const sheetName = wb.SheetNames.find(n=>normKey(n)==='equipos') || wb.SheetNames[0];
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {header:1, defval:null, raw:false, blankrows:false});
-    pendingEqImport = buildEquiposImportPlan(rows);
-    pendingEqImport.fileName = file.name;
-    renderEquiposImportPreview();
-  }catch(err){
-    console.error(err);
-    pendingEqImport = null;
-    box.innerHTML = `<div class="imp-warn" style="margin-top:14px;">No se pudo leer el archivo: ${escapeHtml(err.message||err)}</div>`;
-  }
-}
+function buildEquiposSheet(rows){ return buildSheet(EQ_COLUMNS, rows); }
 /* Un mismo ID puede venir en varias filas (una por frecuencia, como
    "CH001 · Quincenal" y "CH001 · Mensual"): se juntan en un solo equipo con
    todas sus frecuencias. Los demás datos se toman de la primera fila que los
-   traiga; si dos filas del mismo ID dicen sistemas distintos, es error. */
+   traiga; si dos filas del mismo ID dicen áreas distintas, es error. */
 function buildEquiposImportPlan(rows){
   const errors = [], warnings = [];
   let headerIdx = -1, colMap = {};
@@ -3244,7 +3116,7 @@ function buildEquiposImportPlan(rows){
     if(map.tag!==undefined){ headerIdx = r; colMap = map; }
   }
   if(headerIdx<0) throw new Error('No se encontró la columna "ID". Usa la plantilla.');
-  if(colMap.sistema===undefined) warnings.push('El archivo no trae la columna "Área": los equipos nuevos no se podrán crear.');
+  if(colMap.area===undefined) warnings.push('El archivo no trae la columna "Área": los equipos nuevos no se podrán crear.');
 
   const text = v => v==null ? '' : String(v).trim();
   const cell = (row,key)=> colMap[key]===undefined ? '' : text(row[colMap[key]]);
@@ -3255,13 +3127,13 @@ function buildEquiposImportPlan(rows){
     const tag = cell(row,'tag');
     if(!tag) continue;
     const key = lc(tag);
-    if(!groups.has(key)) groups.set(key, {tag, line:r+1, lines:[], errs:[], warn:[], frec:[], sisRaw:''});
+    if(!groups.has(key)) groups.set(key, {tag, line:r+1, lines:[], errs:[], warn:[], frec:[], areaRaw:''});
     const g = groups.get(key);
     g.lines.push(r+1);
-    const sisRaw = cell(row,'sistema');
-    if(sisRaw){
-      if(g.sisRaw && normKey(g.sisRaw)!==normKey(sisRaw)) g.errs.push(`áreas distintas en filas del mismo ID ("${g.sisRaw}" y "${sisRaw}")`);
-      else g.sisRaw = sisRaw;
+    const areaRaw = cell(row,'area');
+    if(areaRaw){
+      if(g.areaRaw && normKey(g.areaRaw)!==normKey(areaRaw)) g.errs.push(`áreas distintas en filas del mismo ID ("${g.areaRaw}" y "${areaRaw}")`);
+      else g.areaRaw = areaRaw;
     }
     ['equipo','name','loc'].forEach(k=>{ const v = cell(row,k); if(v && g[k]===undefined) g[k] = v; });
     g.frec.push(...parseFrecuencias(cell(row,'frecuencia'), g.warn));
@@ -3273,81 +3145,364 @@ function buildEquiposImportPlan(rows){
   groups.forEach((g, key)=>{
     const existing = byTag.get(key) || null;
     const lineTxt = g.lines.length>1 ? `Filas ${g.lines.join(', ')}` : `Fila ${g.line}`;
-    let sistema = null;
-    if(g.sisRaw){
-      const s = parseEqSistema(g.sisRaw);
-      if(s===undefined) g.errs.push(`área "${g.sisRaw}" no reconocida (usa ${EQUIPO_SISTEMAS.join(', ')})`);
+    let area = null;
+    if(g.areaRaw){
+      const s = parseEqArea(g.areaRaw);
+      if(s===undefined) g.errs.push(`área "${g.areaRaw}" no reconocida (usa ${EQUIPO_AREAS.join(', ')})`);
       else if(s===FERRETERIA) g.errs.push('Ferretería no lleva equipos');
-      else sistema = s;
+      else area = s;
     } else if(!existing) g.errs.push('falta el área');
     if(g.errs.length){ errors.push({lineTxt, tag:g.tag, msg:Array.from(new Set(g.errs)).join('; ')}); return; }
     const frec = sortFrec(g.frec);
     const warn = Array.from(new Set(g.warn));
     if(existing){
       const diff = {};
-      if(sistema && (sistema!==equipoSistema(existing) || !existing.sistema)) diff.sistema = sistema;
+      if(area && (area!==equipoArea(existing) || !existing.area)) diff.area = area;
       ['equipo','name','loc'].forEach(k=>{ if(g[k]!==undefined && g[k]!==(existing[k]||'')) diff[k] = g[k]; });
       // Frecuencia: si el archivo trae alguna, reemplaza la lista del equipo.
       if(frec.length && frec.join('|')!==sortFrec(eqFrecList(existing)).join('|')) diff.frecuencia = frec;
-      if(!existing.type) diff.type = inferEqType(existing.tag, g.equipo||existing.equipo, sistema||equipoSistema(existing));
+      if(!existing.type) diff.type = inferEqType(existing.tag, g.equipo||existing.equipo, area||equipoArea(existing));
       if(!Object.keys(diff).length){ unchanged++; return; }
-      plan.push({existing, data:diff, tag:existing.tag, sistema:diff.sistema || equipoSistema(existing), warn,
-        sistemaChange: diff.sistema && existing.sistema ? `${existing.sistema} → ${diff.sistema}` : ''});
+      plan.push({existing, data:diff, tag:existing.tag, area:diff.area || equipoArea(existing), warn,
+        areaChange: diff.area && existing.area ? `${existing.area} → ${diff.area}` : ''});
     } else {
-      const data = {tag:g.tag, sistema, type:inferEqType(g.tag, g.equipo, sistema), equipo:g.equipo||'',
+      const data = {tag:g.tag, area, type:inferEqType(g.tag, g.equipo, area), equipo:g.equipo||'',
         frecuencia:frec, name:g.name||'', loc:g.loc||''};
-      plan.push({existing:null, data, tag:g.tag, sistema, warn});
+      plan.push({existing:null, data, tag:g.tag, area, warn});
     }
     if(warn.length) warnings.push(`${lineTxt} (${g.tag}): ${warn.join('; ')}`);
   });
   return {plan, errors, warnings, unchanged};
 }
-function renderEquiposImportPreview(){
-  const box = document.getElementById('eq-import-preview');
-  const {plan, errors, warnings, unchanged, fileName} = pendingEqImport;
-  const nNew = plan.filter(p=>!p.existing).length, nUpd = plan.length - nNew;
-  const listRows = [
-    ...errors.map(e=>`<div class="imp-row"><span class="tag err">Error</span><span>${escapeHtml(e.lineTxt)}: ${escapeHtml(e.tag)} <span class="msg">— ${escapeHtml(e.msg)}</span></span></div>`),
-    ...plan.slice(0,200).map(p=>{
-      const frec = p.data.frecuencia ? p.data.frecuencia.join(', ') : '';
-      const extra = [p.sistemaChange ? 'área '+p.sistemaChange : '', ...p.warn].filter(Boolean).join('; ');
-      return `<div class="imp-row"><span class="tag ${p.existing?'upd':'new'}">${p.existing?'Actualiza':'Nuevo'}</span>
-        <span class="sku">${sysDot(p.sistema)}${escapeHtml(p.sistema)}</span><span>${escapeHtml(p.tag)}${frec?` <span class="msg">· ${escapeHtml(frec)}</span>`:''}${extra?` <span class="msg">— ${escapeHtml(extra)}</span>`:''}</span></div>`;
-    })
+
+
+/* =======================================================
+   CATÁLOGOS EN EXCEL (Ajustes, solo admin)
+   Un solo archivo con las hojas Refacciones, Equipos y Técnicos (+ Listas
+   con los valores válidos). Exportar lo descarga con lo que hay en la app;
+   Importar procesa las hojas que traiga el archivo (puede traer solo una).
+   - Refacciones: por SKU (o nombre). Ver buildImportPlan().
+   - Equipos: por ID. Ver buildEquiposImportPlan().
+   - Técnicos: cuentas de acceso con rol Técnico, por Usuario. La contraseña
+     vacía no cambia la actual (al exportar no se incluyen contraseñas).
+   ======================================================= */
+const TEC_COLUMNS = [
+  {key:'label', header:'Nombre',     width:22, aliases:['nombre','tecnico','nombredeltecnico']},
+  {key:'user',  header:'Usuario',    width:14, aliases:['usuario','user','login']},
+  {key:'pass',  header:'Contraseña', width:14, aliases:['contrasena','password','pass']},
+  {key:'areas', header:'Área',       width:34, aliases:['area','areas']}
+];
+const CATALOG_SHEETS = {refacciones:'Refacciones', equipos:'Equipos', tecnicos:'Técnicos'};
+function waitUsersLoaded(ms){
+  ensureSync('users');
+  if(usersLoaded) return Promise.resolve(true);
+  return new Promise(res=>{
+    const t0 = Date.now();
+    const iv = setInterval(()=>{
+      if(usersLoaded){ clearInterval(iv); res(true); }
+      else if(Date.now()-t0 > (ms||12000)){ clearInterval(iv); res(false); }
+    }, 200);
+  });
+}
+function buildSheet(columns, rows){
+  const aoa = [columns.map(c=>c.header), ...rows.map(r=>columns.map(c=>r[c.key]==null?'':r[c.key]))];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = columns.map(c=>({wch:c.width}));
+  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:Math.max(aoa.length-1,1), c:columns.length-1}})};
+  return ws;
+}
+function buildCatalogListasSheet(){
+  const lists = [
+    ['Área', ITEM_AREAS.map(a=>a.name)],
+    ['Prefijo SKU', ITEM_AREAS.map(a=>a.prefix)],
+    ['Categoría', ITEM_CATEGORIES.map(c=>c.name)],
+    ['Código SKU', ITEM_CATEGORIES.map(c=>c.code)],
+    ['Unidad', ITEM_UNITS],
+    ['Crítica', ['Sí','No']],
+    ['Frecuencia', EQ_FRECUENCIAS],
+    ['Equipo (ejemplos)', EQ_EQUIPO_SUGERIDOS]
   ];
-  if(plan.length>200) listRows.push(`<div class="imp-row"><span class="msg">…y ${plan.length-200} más</span></div>`);
-  box.innerHTML = `
-    <div class="sheet-sub" style="margin:16px 0 0;">Archivo: <b>${escapeHtml(fileName)}</b>${unchanged?` · ${unchanged} sin cambios`:''}</div>
-    <div class="imp-summary">
+  const n = Math.max(...lists.map(l=>l[1].length));
+  const aoa = [lists.map(l=>l[0])];
+  for(let i=0;i<n;i++) aoa.push(lists.map(l=>l[1][i]||''));
+  aoa.push([], ['Notas:'],
+    ['• Ferretería es área solo de refacciones (no lleva equipos ni técnicos).'],
+    ['• Equipos: varias frecuencias se separan con coma (ej. "Quincenal, Mensual") o se repite el ID en otra fila.'],
+    ['• Técnicos: varias áreas se separan con coma; "Todas" o vacío = todas las áreas. Contraseña vacía = no se cambia.'],
+    ['• Las hojas que no traigas no se tocan. Nada se borra al importar.']);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = lists.map(()=>({wch:16}));
+  return ws;
+}
+function tecnicoToRow(u){ return {label:u.label||'', user:u.user||'', pass:'', areas: userAreas(u).length ? userAreas(u).join(', ') : 'Todas'}; }
+
+function openCatalogos(){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador administra los catálogos'); return; }
+  pendingCatalog = null;
+  document.getElementById('cat-import-preview').innerHTML = '';
+  setText('cat-import-pick-btn', 'Importar archivo');
+  ensureSync('equipos'); ensureSync('users');
+  openOverlay('overlay-catalogos');
+  loadXLSXLib().catch(()=>{}); // se adelanta la descarga
+}
+async function exportCatalogosXLSX(){
+  toast('Preparando Excel...');
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  const [eqOk, usOk] = await Promise.all([waitEquiposLoaded(), waitUsersLoaded()]);
+  if(!eqOk || !usOk){ toast('No se pudieron cargar los catálogos (revisa tu conexión)'); return; }
+  const items = state.items.slice().sort(compareItemsByArea).map(itemToRow);
+  const equipos = state.equipos.slice().sort(compareEquiposByArea).map(e=>({
+    tag:e.tag||'', equipo:e.equipo||'', frecuencia:sortFrec(eqFrecList(e)).join(', '),
+    area:equipoArea(e), name:e.name||'', loc:e.loc||''}));
+  const tecnicos = tecnicoAccounts().slice().sort((a,b)=>lc(a.label).localeCompare(lc(b.label),'es')).map(tecnicoToRow);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet(items), CATALOG_SHEETS.refacciones);
+  XLSX.utils.book_append_sheet(wb, buildEquiposSheet(equipos), CATALOG_SHEETS.equipos);
+  XLSX.utils.book_append_sheet(wb, buildSheet(TEC_COLUMNS, tecnicos), CATALOG_SHEETS.tecnicos);
+  XLSX.utils.book_append_sheet(wb, buildCatalogListasSheet(), 'Listas');
+  XLSX.writeFile(wb, `Catalogos PDM ${todayISO()}.xlsx`);
+  toast(`Exportado: ${items.length} refacciones, ${equipos.length} equipos, ${tecnicos.length} técnicos`);
+}
+async function downloadCatalogTemplate(){
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildRefaccionesSheet([]), CATALOG_SHEETS.refacciones);
+  XLSX.utils.book_append_sheet(wb, buildEquiposSheet([]), CATALOG_SHEETS.equipos);
+  XLSX.utils.book_append_sheet(wb, buildSheet(TEC_COLUMNS, []), CATALOG_SHEETS.tecnicos);
+  XLSX.utils.book_append_sheet(wb, buildCatalogListasSheet(), 'Listas');
+  XLSX.writeFile(wb, 'Plantilla catalogos PDM.xlsx');
+}
+
+/* ---------- Importar catálogos ---------- */
+let pendingCatalog = null; // {fileName, refacciones?, equipos?, tecnicos?}
+// Qué catálogo trae una hoja: por su nombre y, si no se reconoce, por sus encabezados.
+function catalogKindOfSheet(name, rows){
+  const n = normKey(name);
+  if(n==='listas') return null;
+  if(['refacciones','inventario','articulos'].includes(n)) return 'refacciones';
+  if(n==='equipos') return 'equipos';
+  if(['tecnicos','usuarios'].includes(n)) return 'tecnicos';
+  for(let r=0; r<Math.min(rows.length,10); r++){
+    const hs = (rows[r]||[]).map(normKey);
+    if(hs.some(h=>TEC_COLUMNS[1].aliases.includes(h))) return 'tecnicos';
+    if(hs.some(h=>EQ_COLUMNS[0].aliases.includes(h))) return 'equipos';
+    if(hs.some(h=>INV_COLUMNS[1].aliases.includes(h))) return 'refacciones';
+  }
+  return null;
+}
+async function onCatalogFileSelected(input){
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  const box = document.getElementById('cat-import-preview');
+  box.innerHTML = '<div class="sheet-sub" style="margin:14px 0 0;">Leyendo archivo...</div>';
+  try{
+    await loadXLSXLib();
+    const [eqOk, usOk] = await Promise.all([waitEquiposLoaded(), waitUsersLoaded()]);
+    if(!eqOk || !usOk) throw new Error('no se pudieron cargar los catálogos actuales (revisa tu conexión)');
+    const buf = await file.arrayBuffer();
+    const wb = /\.csv$/i.test(file.name) || /text\/csv/i.test(file.type)
+      ? XLSX.read(decodeCsvText(buf), {type:'string'})
+      : XLSX.read(buf, {type:'array'});
+    const result = {fileName:file.name};
+    const builders = {refacciones:buildImportPlan, equipos:buildEquiposImportPlan, tecnicos:buildTecnicosImportPlan};
+    wb.SheetNames.forEach(name=>{
+      const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:null, raw:true, blankrows:false});
+      const kind = catalogKindOfSheet(name, rawRows);
+      if(!kind || result[kind]) return; // una hoja por catálogo
+      // Equipos y técnicos se leen como texto (un usuario "001" no pierde ceros).
+      const rows = kind==='refacciones' ? rawRows
+        : XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:null, raw:false, blankrows:false});
+      try{ result[kind] = builders[kind](rows); }
+      catch(err){ result[kind] = {plan:[], errors:[], warnings:[], fatal: err.message}; }
+    });
+    if(!result.refacciones && !result.equipos && !result.tecnicos)
+      throw new Error('no se encontró ninguna hoja de Refacciones, Equipos o Técnicos. Usa la plantilla.');
+    pendingCatalog = result;
+    renderCatalogPreview();
+  }catch(err){
+    console.error(err);
+    pendingCatalog = null;
+    box.innerHTML = `<div class="imp-warn" style="margin-top:14px;">No se pudo leer el archivo: ${escapeHtml(err.message||err)}</div>`;
+  }
+}
+function parseTecAreas(raw){
+  const parts = String(raw||'').split(/[,;/\n]+|\s+y\s+/i).map(x=>x.trim()).filter(Boolean);
+  if(parts.some(x=>['todas','todos','all'].includes(normKey(x)))) return {areas:[]};
+  const areas = [], bad = [];
+  parts.forEach(x=>{
+    const a = parseEqArea(x);
+    if(a && a!==FERRETERIA){ if(!areas.includes(a)) areas.push(a); } else bad.push(x);
+  });
+  return bad.length ? {error:`área no válida: ${bad.join(', ')} (usa ${EQUIPO_AREAS.join(', ')} o Todas)`}
+                    : {areas: EQUIPO_AREAS.filter(a=>areas.includes(a))};
+}
+function buildTecnicosImportPlan(rows){
+  const errors = [], warnings = [];
+  let headerIdx = -1, colMap = {};
+  for(let r=0; r<Math.min(rows.length,10) && headerIdx<0; r++){
+    const map = {};
+    (rows[r]||[]).forEach((h,ci)=>{
+      const col = TEC_COLUMNS.find(c=>c.aliases.includes(normKey(h)));
+      if(col && map[col.key]===undefined) map[col.key] = ci;
+    });
+    if(map.user!==undefined){ headerIdx = r; colMap = map; }
+  }
+  if(headerIdx<0) throw new Error('no se encontró la columna "Usuario"');
+  const text = v => v==null ? '' : String(v).trim();
+  const cell = (row,key)=> colMap[key]===undefined ? '' : text(row[colMap[key]]);
+  const byUser = new Map(state.users.map(u=>[lc(u.user).trim(), u]));
+  const seen = new Set(), plan = [];
+  let unchanged = 0;
+  for(let r=headerIdx+1; r<rows.length; r++){
+    const row = rows[r] || [];
+    const user = lc(cell(row,'user'));
+    if(!user) continue;
+    const line = r+1, errs = [];
+    if(seen.has(user)) errs.push('usuario repetido en el archivo');
+    seen.add(user);
+    if(/\s/.test(user)) errs.push('el usuario no puede llevar espacios');
+    if(Object.values(USERS).some(u=>lc(u.user)===user)) errs.push('es una cuenta fija (Administrador/PDM), no se cambia aquí');
+    const existing = byUser.get(user) || null;
+    if(existing && !existing.disabled && existing.role!=='user') errs.push(`es una cuenta de ${ROLE_LABELS[existing.role]||existing.role}, no de técnico`);
+    const legacy = legacyTecnico(user);
+    const label = cell(row,'label'), pass = cell(row,'pass'), areaCell = cell(row,'areas');
+    const parsed = areaCell ? parseTecAreas(areaCell) : null;
+    if(parsed && parsed.error) errs.push(parsed.error);
+    const isNew = !existing || !!existing.disabled;
+    const active = existing && !existing.disabled ? existing : null;
+    const finalLabel = label || (active && active.label) || (legacy && legacy.label) || '';
+    const finalPass = pass || (active && active.pass) || (legacy && legacy.pass) || '';
+    if(isNew && !finalLabel) errs.push('falta el nombre');
+    if(isNew && !finalPass) errs.push('falta la contraseña (cuenta nueva)');
+    if(errs.length){ errors.push({line, name:user, msg:errs.join('; ')}); continue; }
+    if(isNew){
+      const data = {label:finalLabel, user, pass:finalPass, role:'user', title:ROLE_TITLES.user,
+        areas: parsed ? parsed.areas : [], createdAt:Date.now()};
+      plan.push({line, existing, isNew:true, data, user, label:finalLabel, areas:data.areas, passChange:false});
+    } else {
+      const diff = {};
+      if(label && label!==existing.label) diff.label = label;
+      if(pass && pass!==existing.pass) diff.pass = pass;
+      if(parsed && parsed.areas.join('|')!==userAreas(existing).join('|')) diff.areas = parsed.areas;
+      if(!Object.keys(diff).length){ unchanged++; continue; }
+      plan.push({line, existing, isNew:false, data:diff, user, label: diff.label||existing.label,
+        areas: diff.areas || userAreas(existing), passChange: !!diff.pass});
+    }
+  }
+  return {plan, errors, warnings, unchanged};
+}
+
+function catalogSectionHTML(title, part, rowHTML, extra){
+  if(part.fatal) return `<div class="row-head"><span class="label sm">${title}</span></div><div class="imp-warn">Hoja no válida: ${escapeHtml(part.fatal)}</div>`;
+  const nNew = part.plan.filter(p=>p.isNew!==undefined ? p.isNew : !p.existing).length, nUpd = part.plan.length - nNew;
+  const errRows = part.errors.map(e=>`<div class="imp-row"><span class="tag err">Error</span><span>${escapeHtml(e.lineTxt||('Fila '+e.line))}: ${escapeHtml(e.name||e.tag||'')} <span class="msg">— ${escapeHtml(e.msg)}</span></span></div>`);
+  const list = [...errRows, ...part.plan.slice(0,200).map(rowHTML)];
+  if(part.plan.length>200) list.push(`<div class="imp-row"><span class="msg">…y ${part.plan.length-200} más</span></div>`);
+  return `<div class="row-head"><span class="label sm">${title}</span>${part.unchanged?`<span class="sheet-sub" style="margin:0;">${part.unchanged} sin cambios</span>`:''}</div>
+    <div class="imp-summary" style="margin-top:0;">
       <div><b>${nNew}</b><span>Nuevos</span></div>
       <div><b>${nUpd}</b><span>Se actualizan</span></div>
-      <div><b>${errors.length}</b><span>Con error (se omiten)</span></div>
+      <div><b>${part.errors.length}</b><span>Con error (se omiten)</span></div>
     </div>
-    ${warnings.length ? `<div class="imp-warn">${warnings.length} aviso${warnings.length>1?'s':''}: ${escapeHtml(warnings.slice(0,3).join(' · '))}${warnings.length>3?'…':''}</div>` : ''}
-    ${listRows.length ? `<div class="imp-list">${listRows.join('')}</div>` : ''}
-    ${plan.length ? `<button class="btn btn-primary" id="eq-import-confirm-btn" onclick="confirmEquiposImport()">Importar ${plan.length} equipo${plan.length>1?'s':''}</button>` :
-      `<div class="imp-warn">No hay cambios para importar.</div>`}`;
-  setText('eq-import-pick-btn', 'Elegir otro archivo');
+    ${part.warnings.length ? `<div class="imp-warn">${part.warnings.length} aviso${part.warnings.length>1?'s':''}: ${escapeHtml(part.warnings.slice(0,3).join(' · '))}${part.warnings.length>3?'…':''}</div>` : ''}
+    ${list.length ? `<div class="imp-list">${list.join('')}</div>` : ''}${extra||''}`;
 }
-function confirmEquiposImport(){
-  if(!pendingEqImport || !dbReady()) return;
-  const btn = document.getElementById('eq-import-confirm-btn');
+function renderCatalogPreview(){
+  const box = document.getElementById('cat-import-preview');
+  const c = pendingCatalog;
+  let html = `<div class="sheet-sub" style="margin:16px 0 0;">Archivo: <b>${escapeHtml(c.fileName)}</b></div>`;
+  let total = 0;
+  if(c.refacciones){
+    const r = c.refacciones;
+    const stockChanges = r.plan.filter(p=>p.existing && p.data.qty!==undefined && Number(p.data.qty)!==Number(p.existing.qty)).length;
+    html += catalogSectionHTML('Refacciones', r, p=>`<div class="imp-row"><span class="tag ${p.existing?'upd':'new'}">${p.existing?'Actualiza':'Nueva'}</span>
+      <span class="sku">${escapeHtml(p.merged.sku||'sin SKU')}</span><span>${escapeHtml(p.merged.name)}${p.warn.length?` <span class="msg">— ${escapeHtml(p.warn.join('; '))}</span>`:''}</span></div>`,
+      stockChanges ? `<label class="imp-check"><input type="checkbox" id="import-update-stock">
+      <span>Actualizar también el stock de ${stockChanges} refacci${stockChanges>1?'ones':'ón'} que ya existe${stockChanges>1?'n':''}. Se registra como movimiento "Ajuste por importación".</span></label>` : '');
+    total += r.plan.length;
+  }
+  if(c.equipos){
+    html += catalogSectionHTML('Equipos', c.equipos, p=>{
+      const frec = p.data.frecuencia ? p.data.frecuencia.join(', ') : '';
+      const extra = [p.areaChange ? 'área '+p.areaChange : '', ...p.warn].filter(Boolean).join('; ');
+      return `<div class="imp-row"><span class="tag ${p.existing?'upd':'new'}">${p.existing?'Actualiza':'Nuevo'}</span>
+        <span class="sku">${areaDot(p.area)}${escapeHtml(p.area)}</span><span>${escapeHtml(p.tag)}${frec?` <span class="msg">· ${escapeHtml(frec)}</span>`:''}${extra?` <span class="msg">— ${escapeHtml(extra)}</span>`:''}</span></div>`;
+    });
+    total += c.equipos.plan.length;
+  }
+  if(c.tecnicos){
+    html += catalogSectionHTML('Técnicos', c.tecnicos, p=>`<div class="imp-row"><span class="tag ${p.isNew?'new':'upd'}">${p.isNew?'Nuevo':'Actualiza'}</span>
+      <span class="sku">${escapeHtml(p.user)}</span><span>${escapeHtml(p.label)} <span class="msg">· ${escapeHtml(p.areas.length?p.areas.join(', '):'Todas las áreas')}${p.passChange?' · cambia contraseña':''}</span></span></div>`);
+    total += c.tecnicos.plan.length;
+  }
+  html += total ? `<button class="btn btn-primary" id="cat-import-confirm-btn" onclick="confirmCatalogImport()">Importar ${total} registro${total>1?'s':''}</button>`
+                : `<div class="imp-warn">No hay cambios para importar.</div>`;
+  box.innerHTML = html;
+  setText('cat-import-pick-btn', 'Elegir otro archivo');
+}
+function confirmCatalogImport(){
+  if(!pendingCatalog || !dbReady()) return;
+  const btn = document.getElementById('cat-import-confirm-btn');
   if(btn){ btn.disabled = true; btn.textContent = 'Importando...'; }
-  const plan = pendingEqImport.plan;
-  let nNew = 0, nUpd = 0;
+  const c = pendingCatalog;
+  const updateStock = !!(document.getElementById('import-update-stock')||{}).checked;
+  const by = currentSession.label || currentSession.user || '';
+  const ops = []; // {ref, data, merge}
+  const counts = [];
+  if(c.refacciones && c.refacciones.plan.length){
+    let nAdj = 0;
+    c.refacciones.plan.forEach(p=>{
+      if(!p.existing){
+        const data = {...p.data};
+        data.unit = p.merged.unit; data.category = p.merged.category;
+        data.qty = Number(p.merged.qty)||0; data.min = Number(p.merged.min)||0;
+        data.max = Math.max(Number(p.merged.max)||1, 1);
+        data.importedAt = Date.now();
+        ops.push({ref: db.collection('items').doc(uid()), data});
+        return;
+      }
+      const data = {...p.data};
+      delete data.qty; // el stock de lo que ya existe solo cambia si se pidió
+      if(data.max!==undefined) data.max = Math.max(Number(data.max)||1, 1);
+      const ref = db.collection('items').doc(p.existing.id);
+      ops.push({ref, data, merge:true});
+      if(updateStock && p.data.qty!==undefined){
+        const delta = Number(p.data.qty) - (Number(p.existing.qty)||0);
+        if(delta){
+          ops.push({ref, data:{qty: firebase.firestore.FieldValue.increment(delta)}, merge:true});
+          ops.push({ref: db.collection('moves').doc(), data:{itemId:p.existing.id, type: delta>0?'in':'out',
+            qty: Math.abs(delta), note:'Ajuste por importación', date:Date.now(), by, sku:p.existing.sku||'', itemName:p.existing.name}});
+          nAdj++;
+        }
+      }
+    });
+    counts.push(`${c.refacciones.plan.length} refacciones${nAdj?` (${nAdj} ajustes de stock)`:''}`);
+  }
+  if(c.equipos && c.equipos.plan.length){
+    c.equipos.plan.forEach(p=> ops.push(p.existing
+      ? {ref: db.collection('equipos').doc(p.existing.id), data:p.data, merge:true}
+      : {ref: db.collection('equipos').doc(uid()), data:p.data}));
+    counts.push(`${c.equipos.plan.length} equipos`);
+  }
+  if(c.tecnicos && c.tecnicos.plan.length){
+    c.tecnicos.plan.forEach(p=> ops.push(p.isNew
+      ? {ref: p.existing ? db.collection('users').doc(p.existing.id) : db.collection('users').doc(), data:p.data}
+      : {ref: db.collection('users').doc(p.existing.id), data:p.data, merge:true}));
+    counts.push(`${c.tecnicos.plan.length} técnicos`);
+  }
   try{
+    // Lotes de 400 escrituras (Firestore acepta máximo 500 por lote).
     const commits = [];
-    for(let i=0;i<plan.length;i+=400){
+    for(let i=0;i<ops.length;i+=400){
       const batch = db.batch();
-      plan.slice(i,i+400).forEach(p=>{
-        if(p.existing){ batch.set(db.collection('equipos').doc(p.existing.id), p.data, {merge:true}); nUpd++; }
-        else { batch.set(db.collection('equipos').doc(uid()), p.data); nNew++; }
-      });
+      ops.slice(i,i+400).forEach(o=> o.merge ? batch.set(o.ref, o.data, {merge:true}) : batch.set(o.ref, o.data));
       commits.push(batch.commit());
     }
-    closeOverlay('overlay-equipos-io');
-    toast(`Equipos importados: ${nNew} nuevos, ${nUpd} actualizados`);
-    pendingEqImport = null;
+    closeOverlay('overlay-catalogos');
+    toast('Importado: '+counts.join(', '));
+    pendingCatalog = null;
+    // Sin red, Firestore guarda los lotes y los sube al reconectar.
     Promise.all(commits).catch(err=>toast('Error al guardar la importación: '+err.message));
   }catch(err){
     toast('Error al importar: '+err.message);
@@ -3400,10 +3555,10 @@ function otMatchesFilter(o){
   return activeOTStatus==='Todas' || o.status===activeOTStatus;
 }
 function otCardHTML(o){
-  const icon = MACHINERY_ICONS[o.machinery] || TYPE_ICONS.Otro;
+  const icon = PLANTILLA_ICONS[o.plantilla] || TYPE_ICONS.Otro;
   // Todo lo que viene de Firestore se escapa: antes título, estado, asignado y
   // "creó" se metían tal cual al innerHTML (un "<" en el texto rompía la tarjeta).
-  const meta = `${escapeHtml(o.area||'—')} · ${escapeHtml(o.machinery||'—')}${o.equipoId?' · '+escapeHtml(o.equipoId):''}`;
+  const meta = `${escapeHtml(o.area||'—')} · ${escapeHtml(o.equipo||o.plantilla||'—')}${o.equipoId?' · '+escapeHtml(o.equipoId):''}`;
   const overdue = isOTOverdue(o);
   const due = o.due ? ` · Vence: ${escapeHtml(fmtDue(o.due))}` : '';
   return `<div class="card${overdue?' card-overdue':''}" onclick="openOTDetail('${o.id}')">
@@ -3425,7 +3580,7 @@ function renderOTs(){
   renderOTChips();
   const q = lc(val('ot-search')).trim();
   let list = state.ots.filter(o => otMatchesFilter(o) &&
-    (!q || [o.title, o.equipoId, o.area, o.machinery, o.assigned, o.tecnico, o.workType, o.notes, o.desc]
+    (!q || [o.title, o.equipoId, o.area, o.plantilla, o.equipo, o.assigned, o.tecnico, o.workType, o.notes, o.desc]
       .some(f=>lc(f).includes(q))));
   list = list.slice().sort((a,b)=>(b.created||0)-(a.created||0));
   setText('ot-status-label', `${otSpecialFilter ? OT_SPECIAL_LABELS[otSpecialFilter] : activeOTStatus} · ${list.length}`);
@@ -3434,14 +3589,15 @@ function renderOTs(){
     : list.map(otCardHTML).join('');
 }
 function openAddOT(prefill){
+  ensureSync('equipos'); ensureSync('users');
   setText('ot-form-title', 'Nueva orden de trabajo');
   setText('ot-save-btn', 'Crear OT');
   document.getElementById('ot-created-by').style.display = 'none';
   setVal('ot-id', '');
   setVal('ot-worktype', 'Preventivo');
   setAreaSelect('ot-area', (prefill&&prefill.area) || 'HVAC');
-  setVal('ot-machinery', (prefill&&prefill.machinery) || 'Compresor');
-  refreshEquipoIdSelect('ot', prefill&&prefill.equipoId);
+  const preEq = prefill && prefill.equipoId ? equipoByTag(prefill.equipoId) : null;
+  refreshEquipoSelect('ot', preEq ? eqGroupName(preEq) : null, preEq ? preEq.tag : null);
   refreshAsignadoSelect('ot');
   setVal('ot-equipo-estado', 'Operativo');
   setVal('ot-title', 'Falla mecánica');
@@ -3452,14 +3608,15 @@ function openAddOT(prefill){
   openOverlay('overlay-ot');
 }
 function openEditOT(o){
+  ensureSync('equipos'); ensureSync('users');
   closeOverlay('overlay-ot-detail');
   setText('ot-form-title', 'Editar orden de trabajo');
   setText('ot-save-btn', 'Guardar cambios');
   setVal('ot-id', o.id);
   setVal('ot-worktype', o.workType || 'Preventivo');
   setAreaSelect('ot-area', o.area);
-  setVal('ot-machinery', o.machinery || 'Compresor');
-  refreshEquipoIdSelect('ot', o.equipoId);
+  const eqOT = equipoByTag(o.equipoId);
+  refreshEquipoSelect('ot', eqOT ? eqGroupName(eqOT) : (o.equipo || o.plantilla), o.equipoId);
   refreshAsignadoSelect('ot', o.assigned);
   setVal('ot-equipo-estado', o.equipoEstado || 'Operativo');
   setVal('ot-title', o.title || 'Falla mecánica');
@@ -3483,17 +3640,20 @@ function saveOT(){
   const id = val('ot-id');
   const workType = val('ot-worktype');
   const area = val('ot-area');
-  const machinery = val('ot-machinery');
+  const equipo = val('ot-equipo');
   const equipoId = valTrim('ot-equipoid');
+  if(!equipoId){ toast('Elige el equipo (o dalo de alta en Equipos)'); return; }
+  const prevOT = id ? state.ots.find(x=>x.id===id) : null;
+  const plantilla = plantillaForTag(equipoId) || (prevOT && prevOT.plantilla) || 'Otro';
   const equipoEstado = val('ot-equipo-estado');
   const due = val('ot-due') || '';
   let promise;
   if(id){
-    promise = db.collection('ots').doc(id).update({workType, area, machinery, equipoId, equipoEstado, title, priority:val('ot-priority'),
+    promise = db.collection('ots').doc(id).update({workType, area, plantilla, equipo, equipoId, equipoEstado, title, priority:val('ot-priority'),
       assigned:valTrim('ot-assigned'), due,
       notes:valTrim('ot-notes')});
   } else {
-    promise = db.collection('ots').doc(uid()).set({workType, area, machinery, equipoId, equipoEstado, title, priority:val('ot-priority'), status:'Abierta',
+    promise = db.collection('ots').doc(uid()).set({workType, area, plantilla, equipo, equipoId, equipoEstado, title, priority:val('ot-priority'), status:'Abierta',
       assigned:valTrim('ot-assigned'), created:Date.now(),
       createdBy: currentSession.title || currentSession.label,
       due, notes:valTrim('ot-notes'),
@@ -3519,7 +3679,7 @@ function openOTDetail(id){
   currentOTId = id;
   const o = state.ots.find(x=>x.id===id);
   if(!o) return;
-  const meta = `${o.area||'—'} · ${o.machinery||'—'}${o.equipoId?' · '+o.equipoId:''}${o.equipoEstado?' · Equipo: '+o.equipoEstado:''}`;
+  const meta = `${o.area||'—'} · ${o.equipo||o.plantilla||'—'}${o.equipoId?' · '+o.equipoId:''}${o.equipoEstado?' · Equipo: '+o.equipoEstado:''}`;
   setText('otd-title', o.title);
   setText('otd-meta', `${meta} · ${o.workType||''} · Prioridad ${o.priority||'—'} · ${o.assigned||'Sin asignar'}${o.due?' · Vence: '+fmtDue(o.due)+(isOTOverdue(o)?' (VENCIDA)':''):''}${o.createdBy?' · Creó: '+o.createdBy:''}`);
   otHighlightStatusSeg(o.status);
@@ -3640,27 +3800,29 @@ function doCloseOT(o, fieldsData){
    ======================================================= */
 
 function openAddChecklist(){
+  ensureSync('equipos'); ensureSync('users');
   setVal('cl-new-area', 'HVAC');
-  setVal('cl-new-machinery', 'Compresor');
-  refreshEquipoIdSelect('cl');
+  refreshEquipoSelect('cl');
   refreshAsignadoSelect('cl');
   openOverlay('overlay-checklist-new');
 }
 function saveChecklist(){
   if(!dbReady()) return;
   const area = val('cl-new-area');
-  const machinery = val('cl-new-machinery');
+  const equipo = val('cl-new-equipo');
   const equipoId = valTrim('cl-new-equipoid');
+  if(!equipoId){ toast('Elige el equipo (o dalo de alta en Equipos)'); return; }
+  const plantilla = plantillaForTag(equipoId) || 'Otro'; // define la plantilla del checklist
   const assigned = valTrim('cl-new-assigned');
   const newId = uid();
-  const data = {area, machinery, equipoId, assigned, created:Date.now(), locked:false,
-    checklist:buildChecklist(machinery)};
+  const data = {area, plantilla, equipo, equipoId, assigned, created:Date.now(), locked:false,
+    checklist:buildChecklist(plantilla)};
   state.checklists.push({...data, id:newId}); // inserción local optimista
   closeOverlay('overlay-checklist-new');
   openChecklistDetail(newId);
   db.collection('checklists').doc(newId).set(data)
     .catch(err=>toast('Error al guardar: '+err.message));
-  if(machinery==='Chiller') autofillOutdoorTemp(newId);
+  if(plantilla==='Chiller') autofillOutdoorTemp(newId);
 }
 // Coordenadas de Nuevo Laredo, Tamaulipas. Autorrellena "Temperatura ambiente
 // exterior" en checklists de Chiller con el clima actual (Open-Meteo, sin API
@@ -3691,7 +3853,7 @@ function openChecklistDetail(id){
   currentChecklistId = id;
   const o = state.checklists.find(x=>x.id===id);
   if(!o) return;
-  setText('cld-title', `Checklist · ${o.equipoId||o.machinery||''}`);
+  setText('cld-title', `Checklist · ${o.equipoId||o.plantilla||''}`);
   updateChecklistDetailLockState(o);
   renderChecklistDetailItems();
   openOverlay('overlay-checklist-detail');
@@ -3760,10 +3922,10 @@ function checklistLogCardHTML(o){
   const done = chk.filter(c=>c.status).length;
   const fails = chk.filter(c=>c.invert ? c.status==='ok' : c.status==='fail').length;
   return `<div class="card" onclick="openChecklistDetail('${o.id}')">
-    <div class="icon">${svgIcon(MACHINERY_ICONS[o.machinery]||TYPE_ICONS.Otro)}</div>
+    <div class="icon">${svgIcon(PLANTILLA_ICONS[o.plantilla]||TYPE_ICONS.Otro)}</div>
     <div class="body">
-      <div class="title">${escapeHtml(o.equipoId||o.machinery||'—')} ${fails>0?`<span class="badge priority-alta">${fails} falla${fails>1?'s':''}</span>`:''}${o.locked?'':'<span class="badge status-proceso">EN CAPTURA</span>'}</div>
-      <div class="desc">${escapeHtml(o.area||'—')} · ${done}/${total} puntos revisados · ${escapeHtml(o.assigned||'Sin asignar')} · ${fmtDateTime(o.created)}</div>
+      <div class="title">${escapeHtml(o.equipoId||o.plantilla||'—')} ${fails>0?`<span class="badge priority-alta">${fails} falla${fails>1?'s':''}</span>`:''}${o.locked?'':'<span class="badge status-proceso">EN CAPTURA</span>'}</div>
+      <div class="desc">${escapeHtml(o.area||'—')}${o.equipo?' · '+escapeHtml(o.equipo):''} · ${done}/${total} puntos revisados · ${escapeHtml(o.assigned||'Sin asignar')} · ${fmtDateTime(o.created)}</div>
     </div>
     ${CHEVRON}
   </div>`;
@@ -3967,17 +4129,24 @@ function openExportChecklistsMenu(){ openOverlay('overlay-export-checklists'); }
 // (Chiller/Compresor/TUMA/etc.), uno por columna, tomando el orden y las
 // etiquetas directamente de CHECKLIST_TEMPLATES — así la exportación se
 // mantiene al día sola si la plantilla cambia, sin tocar esta función.
-async function exportChecklistsByMachinery(type){
+async function exportChecklistsByPlantilla(type){
   closeOverlay('overlay-export-checklists');
-  const all = db ? await fetchAllDocs(db.collection('checklists').where('machinery','==',type)) : null;
+  let all = null;
+  if(db){
+    const [nuevos, viejos] = await Promise.all([
+      fetchAllDocs(db.collection('checklists').where('plantilla','==',type)),
+      fetchAllDocs(db.collection('checklists').where('machinery','==',type)) // aún sin migrar
+    ]);
+    if(nuevos) all = Array.from(new Map([...(viejos||[]), ...nuevos].map(o=>[o.id,o])).values());
+  }
   if(!all) toast('Sin conexión: se exportan solo los checklists recientes');
   const docs = (all ? all.map(repairChecklist) : state.checklists)
-    .filter(o=>o.machinery===type)
+    .filter(o=>o.plantilla===type)
     .sort((a,b)=>(a.created||0)-(b.created||0));
   if(docs.length===0){ toast(`No hay checklists de ${type} para exportar`); return; }
   const tpl = buildChecklist(type); // plantilla "vacía": define columnas y su orden
   const rows = docs.map(o=>{
-    const row = {'Fecha': fmtDateTime(o.created), 'ID Equipo': o.equipoId||'', 'Área': o.area||'', 'Asignado a': o.assigned||''};
+    const row = {'Fecha': fmtDateTime(o.created), 'Área': o.area||'', 'Equipo': o.equipo||o.plantilla||'', 'ID del equipo': o.equipoId||'', 'Asignado a': o.assigned||''};
     tpl.forEach(field=>{
       const it = Array.isArray(o.checklist) ? o.checklist.find(x=>x.label===field.label) : null;
       row[field.label] = !it ? '' : (field.isValue||field.isSelect||field.isText) ? (it.note||'') : clStatusLabel(it.status);
@@ -4097,19 +4266,24 @@ function doLogin(){
   if(!firebaseReady){ setText('login-error', 'Conectando...'); whenFirebaseReady(()=>{ setText('login-error',''); lookupDynamicLogin(u, p); }); return; }
   lookupDynamicLogin(u, p);
 }
+function legacyTecnico(user){ return LEGACY_TECNICOS.find(t=>t.user===lc(user).trim()) || null; }
 function lookupDynamicLogin(u, p){
-  if(!db){ setText('login-error', 'Usuario o contraseña incorrectos'); return; }
-  db.collection('users').where('user','==',u).where('pass','==',p).limit(1).get()
+  const fail = ()=>setText('login-error', 'Usuario o contraseña incorrectos');
+  // Técnico de la versión anterior que aún no tiene cuenta en la base.
+  const legacyLogin = ()=>{ const t = legacyTecnico(u); if(t && t.pass===p) loginWithAccount(t); else fail(); };
+  if(!db){ legacyLogin(); return; }
+  db.collection('users').where('user','==',lc(u).trim()).limit(1).get()
     .then(snap=>{
-      if(!snap.empty) loginWithAccount(snap.docs[0].data());
-      else setText('login-error', 'Usuario o contraseña incorrectos');
+      if(snap.empty) return legacyLogin();
+      const acc = snap.docs[0].data();
+      if(!acc.disabled && acc.pass===p) loginWithAccount(acc); else fail();
     })
-    .catch(()=>setText('login-error', 'Usuario o contraseña incorrectos'));
+    .catch(legacyLogin);
 }
 function doLogout(){
   currentSession = null;
   pendingSalidaId = null;
-  invLowOnly = true; activeSys = 'Todos'; activeCat = 'Todos';
+  invLowOnly = true; activeArea = 'Todos'; activeCat = 'Todos';
   document.getElementById('login-notice').style.display = 'none';
   // Que no quede abierta ninguna hoja (ni la cámara) de la sesión anterior.
   document.querySelectorAll('.overlay.open').forEach(ov=>closeOverlay(ov.id));
@@ -4125,7 +4299,10 @@ function applySession(){
   setText('session-user', currentSession.label);
   setText('session-role', currentSession.title || currentSession.label);
   startFirestoreSync();
-  if(currentSession.role==='admin' && state.equipos.length) ensureDefaultEquipos();
+  if(currentSession.role==='admin'){
+    if(state.equipos.length) ensureDefaultEquipos();
+    whenFirebaseReady(migrateFieldNamesV2);
+  }
   const salidaId = readSalidaHash() || pendingSalidaId;
   if(salidaId){
     // Llegó escaneando la etiqueta de una refacción: directo a su hoja de salida.
@@ -4167,7 +4344,7 @@ function tryOpenPendingSalida(){
     db.collection('items').doc(id).get().then(doc=>{
       if(pendingSalidaId!==id) return;
       if(!doc.exists){ pendingSalidaId = null; toast('Este QR no corresponde a ninguna refacción (¿se eliminó?)'); return; }
-      if(!state.items.some(i=>i.id===id)) state.items.push({...doc.data(), id});
+      if(!state.items.some(i=>i.id===id)) state.items.push(docData(doc));
       tryOpenPendingSalida();
     }).catch(()=>toast('Sin conexión: la refacción se abrirá en cuanto carguen los datos'));
   }), 6000);
@@ -4217,10 +4394,16 @@ function restoreDynamicSession(saved){
   if(db){
     db.collection('users').where('user','==',saved.user).where('role','==',saved.role).limit(1).get()
       .then(snap=>{
-        if(!snap.empty){ currentSession = {...saved}; applySession(); }
+        const acc = snap.empty ? null : snap.docs[0].data();
+        if((acc && !acc.disabled) || (!acc && legacyTecnico(saved.user))){ currentSession = {...saved}; applySession(); }
         else { localStorage.removeItem(SESSION_KEY); document.getElementById('login-screen').classList.remove('hidden'); }
       })
-      .catch(()=>document.getElementById('login-screen').classList.remove('hidden'));
+      .catch(()=>{
+        if(legacyTecnico(saved.user)){ currentSession = {...saved}; applySession(); }
+        else document.getElementById('login-screen').classList.remove('hidden');
+      });
+  } else if(legacyTecnico(saved.user)){
+    currentSession = {...saved}; applySession();
   } else {
     document.getElementById('login-screen').classList.remove('hidden');
   }
@@ -4235,27 +4418,39 @@ function restoreDynamicSession(saved){
 
 // Cuentas fijas del código + cuentas creadas desde la app, juntas para
 // validar login y evitar usuarios duplicados.
-function allAccounts(){ return [...Object.values(USERS), ...state.users]; }
-
+// Cuentas fijas + las de la base + técnicos anteriores aún sin migrar.
+function allAccounts(){
+  const taken = new Set(state.users.map(u=>lc(u.user)));
+  return [...Object.values(USERS), ...state.users, ...LEGACY_TECNICOS.filter(t=>!taken.has(t.user))];
+}
+function areasText(u){ const a = userAreas(u); return a.length ? a.join(', ') : 'Todas las áreas'; }
 function userCardHTML(u, isStatic){
   return `<div class="card" style="cursor:default;">
     <div class="icon">${svgIcon('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>')}</div>
     <div class="body">
       <div class="title">${escapeHtml(u.label)} <span class="badge">${ROLE_LABELS[u.role]||u.role}</span></div>
-      <div class="desc">Usuario: ${escapeHtml(u.user)}${isStatic?' · Predefinido':''}</div>
+      <div class="desc">Usuario: ${escapeHtml(u.user)}${u.role==='user'?' · '+escapeHtml(areasText(u)):''}${isStatic?' · Predefinido':''}</div>
     </div>
     ${isStatic ? '' : `<button class="pill-btn-ghost" onclick="confirmDeleteUser('${u.id}')">Eliminar</button>`}
   </div>`;
 }
 function renderUsersList(){
-  const staticHtml = Object.values(USERS).map(u=>userCardHTML(u, true)).join('');
-  const dynamicHtml = state.users.slice().sort((a,b)=>(a.label||'').localeCompare(b.label||''))
+  const taken = new Set(state.users.map(u=>lc(u.user)));
+  const staticHtml = [...Object.values(USERS), ...LEGACY_TECNICOS.filter(t=>!taken.has(t.user))].map(u=>userCardHTML(u, true)).join('');
+  const dynamicHtml = state.users.filter(u=>!u.disabled).sort((a,b)=>(a.label||'').localeCompare(b.label||''))
     .map(u=>userCardHTML(u, false)).join('');
   document.getElementById('users-list').innerHTML = staticHtml + dynamicHtml;
 }
 function openUsersList(){ ensureSync('users'); renderUsersList(); openOverlay('overlay-users'); }
+let newUserAreas = new Set();
+function renderNewUserAreas(){
+  document.getElementById('u-areas').innerHTML = EQUIPO_AREAS.map(a=>
+    `<div class="chip ${newUserAreas.has(a)?'active':''}" onclick="toggleNewUserArea('${a}')">${areaDot(a)}${a}</div>`).join('');
+}
+function toggleNewUserArea(a){ newUserAreas.has(a) ? newUserAreas.delete(a) : newUserAreas.add(a); renderNewUserAreas(); }
 function openAddUser(){
   setVal('u-label', ''); setVal('u-user', ''); setVal('u-pass', ''); setVal('u-role', 'user');
+  newUserAreas = new Set(); renderNewUserAreas();
   openOverlay('overlay-user-new');
 }
 function saveNewUser(){
@@ -4265,11 +4460,27 @@ function saveNewUser(){
   const pass = valTrim('u-pass');
   const role = val('u-role');
   if(!label || !user || !pass){ toast('Completa nombre, usuario y contraseña'); return; }
-  if(allAccounts().some(a=>a.user.toLowerCase()===user)){ toast('Ese usuario ya existe, elige otro'); return; }
-  const data = {label, user, pass, role, title:ROLE_TITLES[role]||'', createdAt:Date.now()};
-  db.collection('users').add(data)
+  if(allAccounts().some(a=>!a.disabled && lc(a.user)===user)){ toast('Ese usuario ya existe, elige otro'); return; }
+  const data = {label, user, pass, role, title:ROLE_TITLES[role]||'', areas: role==='user' ? EQUIPO_AREAS.filter(a=>newUserAreas.has(a)) : [], createdAt:Date.now()};
+  // Si había una cuenta desactivada con ese usuario, se reutiliza.
+  const old = state.users.find(u=>u.disabled && lc(u.user)===user);
+  (old ? db.collection('users').doc(old.id).set(data) : db.collection('users').add(data))
     .then(()=>{ toast('Usuario creado'); closeOverlay('overlay-user-new'); })
     .catch(err=>toast('Error al guardar: '+err.message));
+}
+/* Copia a Firestore (una vez) los técnicos que antes estaban fijos en el
+   código, sin áreas asignadas. Si ya existe una cuenta con ese usuario (aunque
+   esté desactivada) no se toca. La llama migrateFieldNamesV2(). */
+async function seedLegacyTecnicos(){
+  const snap = await db.collection('users').get();
+  const taken = new Set(snap.docs.map(d=>lc(d.data().user)));
+  const batch = db.batch(); let n = 0;
+  LEGACY_TECNICOS.forEach(t=>{
+    if(taken.has(t.user)) return;
+    const {legacy, ...data} = t;
+    batch.set(db.collection('users').doc(), {...data, createdAt:Date.now()}); n++;
+  });
+  if(n) await batch.commit();
 }
 function confirmDeleteUser(id){
   const u = state.users.find(x=>x.id===id);
@@ -4282,7 +4493,9 @@ function confirmDeleteUser(id){
   );
 }
 function doDeleteUser(id){
-  db.collection('users').doc(id).delete()
+  const u = state.users.find(x=>x.id===id);
+  const ref = db.collection('users').doc(id);
+  (u && legacyTecnico(u.user) ? ref.set({disabled:true, pass:''}, {merge:true}) : ref.delete())
     .then(()=>toast('Usuario eliminado'))
     .catch(err=>toast('Error al borrar: '+err.message));
 }
