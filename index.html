@@ -163,6 +163,19 @@
   .kpi .lbl{font-size:10.5px; color:var(--text-dim); margin-top:4px; font-weight:600;}
   .kpi-link{cursor:pointer; transition:background .15s;}
   .kpi-link:active{background:var(--card-2);}
+  /* Preventivo */
+  .mp-kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:12px;}
+  .mp-kpis .kpi{padding:10px 2px;}
+  .mp-kpis .kpi .val{font-size:18px;}
+  .mp-kpis .kpi .lbl{font-size:9.5px; line-height:1.15;}
+  .kpi.kpi-on{box-shadow:inset 0 0 0 2px var(--text-faint);}
+  .mp-week{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+  .mp-week button{min-width:44px; min-height:40px; border:none; border-radius:12px; background:var(--card); color:var(--text); font-size:18px; font-weight:700; cursor:pointer;}
+  .mp-week .mp-week-label{flex:1; text-align:center; font-size:14px; font-weight:700;}
+  .mp-week .mp-hoy{font-size:13px; padding:0 12px;}
+  .mp-day{font-size:13px; font-weight:700; color:var(--text-dim); margin:14px 4px 8px;}
+  .mp-day::first-letter{text-transform:uppercase;}
+  .mp-day.mp-today{color:var(--text);}
   @media (hover:hover){ .kpi-link:hover{background:var(--card-2);} }
   .kpi-dash{display:flex; align-items:center; justify-content:center; gap:12px;}
   .kpi-dash svg{width:28px; height:28px; flex-shrink:0;}
@@ -309,7 +322,8 @@ body.role-admin div.seg.admin-only {display:flex;}
    Admin y técnico ven las 5 pestañas; PDM solo OTs y Ajustes. */
 body.role-pdm .navbtn[data-screen="inicio"],
 body.role-pdm .navbtn[data-screen="inventario"],
-body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
+body.role-pdm .navbtn[data-screen="checklists"],
+body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
 
   body.logged-in #app{display:flex;}
 
@@ -564,6 +578,10 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('ot-vencidas')"><div class="val" id="kpi-ot-vencidas">0</div><div class="lbl">OTs vencidas</div></div>
       </div>
       <div class="kpi-row">
+        <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('mp-semana')"><div class="val" id="kpi-mp-semana">—</div><div class="lbl">MP pendientes esta semana</div></div>
+        <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('mp-vencidos')"><div class="val" id="kpi-mp-vencidos">—</div><div class="lbl">MP vencidos</div></div>
+      </div>
+      <div class="kpi-row">
         <div class="kpi kpi-link kpi-dash" role="button" tabindex="0" onclick="kpiGo('dashboard')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15a8 8 0 1116 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>
           <div><div class="val">Dashboard</div><div class="lbl">Chillers &amp; Compresores</div></div>
@@ -627,6 +645,29 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
         <div class="chip-row" id="ot-chips"></div>
       </div>
       <div id="ots-list"></div>
+    </section>
+
+    <!-- PREVENTIVO (MP programado) -->
+    <section class="screen" id="screen-preventivo">
+      <div class="sticky-head">
+        <div class="row-head">
+          <span class="label sm" id="mp-label">Semana</span>
+          <button class="pill-btn-ghost admin-only" onclick="openMPPrograma()">Programa</button>
+        </div>
+        <div class="mp-kpis" id="mp-kpis"></div>
+        <div class="mp-week" id="mp-week">
+          <button type="button" onclick="mpShiftWeek(-1)" aria-label="Semana anterior">‹</button>
+          <div class="mp-week-label" id="mp-week-label">—</div>
+          <button type="button" class="mp-hoy" onclick="mpShiftWeek(0)">Hoy</button>
+          <button type="button" onclick="mpShiftWeek(1)" aria-label="Semana siguiente">›</button>
+        </div>
+        <div class="searchbar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="mp-search" type="search" placeholder="Buscar por ID, equipo o frecuencia..." oninput="renderPreventivo()">
+        </div>
+        <div class="chip-row" id="mp-chips"></div>
+      </div>
+      <div id="mp-list"></div>
     </section>
 
     <!-- CHECKLISTS -->
@@ -726,6 +767,10 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
     <button class="navbtn" data-screen="ots" onclick="goScreen('ots')" title="Órdenes de trabajo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l1 3H8l1-3z"/><rect x="5" y="6" width="14" height="15" rx="1.5"/><path d="M9 12h6M9 16h6"/></svg>
       <span>OTs</span>
+    </button>
+    <button class="navbtn" data-screen="preventivo" onclick="goScreen('preventivo')" title="Mantenimiento preventivo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg>
+      <span>MP</span>
     </button>
     <button class="navbtn" data-screen="checklists" onclick="goScreen('checklists')" title="Checklist">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8l2 2 3-3M8 14l2 2 3-3"/></svg>
@@ -851,6 +896,8 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
       <div class="sheet-sub" id="eqd-meta"></div>
       <button class="btn btn-primary user-only pdm-only" onclick="newOTforEquipo()">+ Nueva OT para este equipo</button>
       <button class="btn btn-ghost admin-only" onclick="editEquipoFromDetail()">Editar equipo</button>
+      <div class="row-head"><span class="label sm">Preventivo</span></div>
+      <div id="eqd-mp"></div>
       <div class="row-head"><span class="label sm">Historial de OT</span></div>
       <div id="eqd-ot-history"></div>
       <div class="row-head"><span class="label sm">Historial de checklists</span></div>
@@ -1091,6 +1138,38 @@ body.role-pdm .navbtn[data-screen="checklists"] {display:none;}
   <!-- Área de impresión de etiquetas (solo visible al imprimir) -->
   <div id="print-area"></div>
 
+  <!-- SHEET: Detalle de MP -->
+  <div class="overlay" id="overlay-mp">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span id="mpd-title">MP</span><span class="close" onclick="closeOverlay('overlay-mp')">✕</span></div>
+      <div class="sheet-sub" id="mpd-meta"></div>
+      <div class="sheet-sub" id="mpd-info" style="margin-top:-6px;"></div>
+      <div id="mpd-form">
+        <label class="field"><span>Fecha de realización</span><input type="date" id="mpd-fecha"></label>
+        <label class="field"><span>Nota (opcional)</span><input id="mpd-nota" placeholder="Ej. Se cambiaron filtros"></label>
+        <button class="btn btn-primary" onclick="markMPDone()">Marcar realizado</button>
+      </div>
+      <button class="btn btn-ghost" id="mpd-undo" onclick="undoMP()">Regresar a pendiente</button>
+      <button class="btn btn-ghost" onclick="mpNewOT()">Crear OT correctiva para este equipo</button>
+    </div>
+  </div>
+
+  <!-- SHEET: Programa de MP (admin): importar, generar, exportar -->
+  <div class="overlay" id="overlay-mp-programa">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title"><span>Programa de preventivo</span><span class="close" onclick="closeOverlay('overlay-mp-programa')">✕</span></div>
+      <div class="sheet-sub"><b>Importar</b> tu programa de Excel (hoja «Registro MP»: ID, Equipo, Frecuencia, Fecha, Estado, Responsable…). <b>Generar</b> crea el año con la frecuencia de cada equipo del catálogo, siguiendo las fechas del año anterior. Lo que ya existe no se duplica.</div>
+      <label class="field"><span>Año</span><select id="mpp-year"></select></label>
+      <button class="btn btn-primary" onclick="previewGenerateMP()">Generar programa del año</button>
+      <input type="file" id="mpp-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="onMPFileSelected(this)">
+      <button class="btn btn-ghost" onclick="document.getElementById('mpp-file').click()">Importar programa (Excel)</button>
+      <button class="btn btn-ghost" onclick="exportMPXLSX()">Exportar programa del año</button>
+      <div id="mpp-preview"></div>
+    </div>
+  </div>
+
   <!-- SHEET: Catálogos en Excel (Ajustes): refacciones, equipos y técnicos -->
   <div class="overlay" id="overlay-catalogos">
     <div class="sheet">
@@ -1329,6 +1408,7 @@ function startFirestoreSync(){
   };
   ensureSync('items');
   ensureSync('ots');
+  if(currentSession && currentSession.role!=='pdm') ensureMPSync();
   // Pantallas que ya estaban abiertas antes de que Firebase estuviera listo.
   ['inventario','equipos','checklists'].forEach(n=>{ if(screenActive(n)) syncForScreen(n); });
 }
@@ -1708,7 +1788,7 @@ function fmtDateTime(ts){
    en respuesta a clics, no al cargar la página).
    ======================================================= */
 
-const TITLES = {inicio:'Inicio', inventario:'Inventario', equipos:'Equipos', ots:'Órdenes de trabajo', checklists:'Checklists', dashboard:'Dashboard', ajustes:'Ajustes'};
+const TITLES = {preventivo:'Preventivo', inicio:'Inicio', inventario:'Inventario', equipos:'Equipos', ots:'Órdenes de trabajo', checklists:'Checklists', dashboard:'Dashboard', ajustes:'Ajustes'};
 // Equipos ya no tiene botón propio en el menú inferior (se abre desde Ajustes),
 // así que al entrar ahí se resalta "Ajustes" en vez de dejar el menú sin selección.
 // Dashboard tampoco tiene botón propio (se accede desde la tarjeta en Inicio),
@@ -1726,6 +1806,12 @@ function goScreen(name){
   if(name==='equipos') renderEquipos();
   if(name==='ots') renderOTs();
   if(name==='checklists') renderChecklistLog();
+  if(name==='preventivo'){ ensureMPSync(); renderPreventivo(); }
+  if(name==='inicio' && currentSession && currentSession.role!=='pdm' && firestoreSyncStarted){
+    // Inicio cuenta la semana actual: se regresa el programa al año en curso.
+    if(mpViewYear()!==isoWeekInfo(todayISO()).year) mpWeekStart = mondayOf(todayISO());
+    ensureMPSync();
+  }
   // Dashboard: consulta Monday.com SOLO al abrir la pantalla (sin
   // actualizaciones automáticas). Mientras llega, se muestra lo último cargado.
   if(name==='dashboard'){ dashRenderCachedOrLoading(); dashRefresh(); }
@@ -1749,12 +1835,24 @@ function renderInicio(){
   const vencidas = abiertas.filter(isOTOverdue);
   setText('kpi-ot-vencidas', vencidas.length);
   document.getElementById('kpi-ot-vencidas').style.color = vencidas.length ? '#FF8A80' : '';
+  if(mpLoaded){
+    const t = todayISO(), we = addDaysISO(mondayOf(t), 6);
+    const semana = state.mp.filter(m=>m.estado!=='Realizado' && m.fecha>=t && m.fecha<=we).length;
+    const venc = state.mp.filter(m=>mpStatus(m)==='vencido').length;
+    setText('kpi-mp-semana', semana);
+    setText('kpi-mp-vencidos', venc);
+    document.getElementById('kpi-mp-vencidos').style.color = venc ? '#FF8A80' : '';
+  }
   document.getElementById('kpi-stock-bajo').style.color = bajo.some(isOutOfStock) ? '#FF453A' : bajo.length ? '#FFD180' : '';
 }
 
 /* Las tarjetas de Inicio son accesos directos a la lista filtrada o al Dashboard. */
 function kpiGo(which){
   if(which==='dashboard'){ goScreen('dashboard'); return; }
+  if(which==='mp-semana' || which==='mp-vencidos'){
+    mpWeekStart = mondayOf(todayISO()); mpFilter = which==='mp-semana' ? 'semana' : 'vencidas';
+    setVal('mp-search', ''); goScreen('preventivo'); document.querySelector('main').scrollTop = 0; return;
+  }
   if(which==='articulos' || which==='stock-bajo'){
     activeArea = 'Todos'; activeCat = 'Todos';
     invLowOnly = which==='stock-bajo';
@@ -2983,6 +3081,7 @@ function openEqDetail(id){
       ? `<div class="empty"><div class="t">Sin historial</div>Este equipo aún no tiene órdenes de trabajo</div>`
       : hist.map(otCardHTML).join('');
   };
+  ensureMPSync(); paintEqMP(id);
   paint(state.ots); // al instante con lo sincronizado (últimos SYNC_DAYS días + abiertas)
   // Refacciones que se han sacado para este equipo (salidas con QR o desde Inventario).
   const paintMoves = (list)=>{
@@ -4073,6 +4172,465 @@ function setClItemValue(idx, val, el){
     write();
   }, 500);
   _clValueDebounce[currentChecklistId] = {timer, write};
+}
+
+
+/* =======================================================
+   PREVENTIVO.JS — Mantenimiento preventivo (MP) programado
+   Colección 'mp': un documento por cada MP programado.
+     {equipoId (ID del equipo), equipo, area, frecuencia, fecha 'YYYY-MM-DD',
+      anio, estado 'Pendiente'|'Realizado', fechaRealizado, realizadoPor,
+      responsable, notas}
+   El ID del documento es fijo (ID_frecuencia_fecha): importar o generar
+   dos veces no duplica nada.
+   - Se sincroniza solo el año que se está viendo (y, en enero-febrero, los
+     pendientes del año anterior para que cuenten como vencidos).
+   - Vencido = pendiente con fecha anterior a hoy.
+   - % cumplimiento = realizados / programados con fecha hasta hoy (del año).
+   - Lo marcan como realizado el admin y los técnicos (botón con fecha y nota);
+     solo el admin lo puede regresar a pendiente.
+   ======================================================= */
+const MP_COL = 'mp';
+const MP_INTERVALS = {Semanal:{d:7}, Quincenal:{d:14}, Mensual:{m:1}, Bimestral:{m:2}, Trimestral:{m:3}, Semestral:{m:6}, Anual:{m:12}};
+state.mp = [];
+let mpLoaded = false;
+let mpYear = null;                 // año sincronizado
+let mpUnsubs = [];
+const mpYearMap = new Map(), mpPrevMap = new Map();
+let mpWeekStart = null;            // lunes de la semana que se ve
+let mpFilter = 'semana';           // semana | vencidas | pendientes | realizados | anio
+let currentMPId = null;
+
+/* ---- Fechas (siempre texto 'YYYY-MM-DD', hora local) ---- */
+function isoToDate(s){ const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); }
+function dateToISO(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function addDaysISO(s, n){ const d = isoToDate(s); d.setDate(d.getDate()+n); return dateToISO(d); }
+function addMonthsISO(s, n, day){
+  const d = isoToDate(s), y = d.getFullYear(), m = d.getMonth()+n;
+  const last = new Date(y, m+1, 0).getDate();
+  return dateToISO(new Date(y, m, Math.min(day || d.getDate(), last)));
+}
+function mondayOf(s){ const d = isoToDate(s); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return dateToISO(d); }
+function isoWeekInfo(s){ // semana ISO (lunes a domingo), como la del Excel
+  const d = isoToDate(s); d.setDate(d.getDate() + 3 - ((d.getDay()+6)%7)); // jueves de esa semana
+  const y = d.getFullYear(), jan4 = new Date(y,0,4);
+  const week = 1 + Math.round(((d - jan4)/86400000 - 3 + ((jan4.getDay()+6)%7)) / 7);
+  return {week, year:y};
+}
+function fmtDay(s){ return isoToDate(s).toLocaleDateString('es-MX', {weekday:'long', day:'2-digit', month:'short'}); }
+function nextMPDate(iso, frec, day){
+  const it = MP_INTERVALS[frec];
+  return it.d ? addDaysISO(iso, it.d) : addMonthsISO(iso, it.m, day);
+}
+function mpDocId(tag, frec, fecha){ return `${tag}_${frec}_${fecha}`.replace(/[^\w\-]+/g, '_'); }
+
+/* ---- Sincronización ---- */
+function subscribeMP(year){
+  if(!firestoreSyncStarted || !db) return;
+  if(mpYear===year && mpUnsubs.length) return;
+  mpUnsubs.forEach(u=>u()); mpUnsubs = [];
+  mpYear = year; mpLoaded = false; mpYearMap.clear(); mpPrevMap.clear();
+  const merge = ()=>{
+    const all = new Map();
+    mpPrevMap.forEach((v,k)=>{ if(v.estado!=='Realizado') all.set(k,v); }); // solo pendientes del año anterior
+    mpYearMap.forEach((v,k)=>all.set(k,v));
+    state.mp = Array.from(all.values());
+    mpLoaded = true;
+    if(screenActive('preventivo')) renderPreventivo();
+    if(screenActive('inicio')) renderInicio();
+    if(document.getElementById('overlay-eq-detail').classList.contains('open') && currentEqDetailId) paintEqMP(currentEqDetailId);
+  };
+  const fill = (map, snap)=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id, docData(d))); merge(); };
+  const err = e=>{ if(_syncError) _syncError('preventivo', e); };
+  mpUnsubs.push(db.collection(MP_COL).where('anio','==',year).onSnapshot(s=>fill(mpYearMap, s), err));
+  // En enero-febrero también cuentan los pendientes que quedaron del año anterior.
+  const t = todayISO();
+  if(Number(t.slice(0,4))===year && t.slice(5) < '03-01')
+    mpUnsubs.push(db.collection(MP_COL).where('anio','==',year-1).onSnapshot(s=>fill(mpPrevMap, s), err));
+}
+function mpViewYear(){ return isoWeekInfo(mpWeekStart || todayISO()).year; }
+function ensureMPSync(){ if(!mpWeekStart) mpWeekStart = mondayOf(todayISO()); subscribeMP(mpViewYear()); }
+
+/* ---- Estado e indicadores ---- */
+function mpStatus(m){ return m.estado==='Realizado' ? 'realizado' : (m.fecha < todayISO() ? 'vencido' : 'pendiente'); }
+function mpYearList(){ const y = mpViewYear(); return state.mp.filter(m=>m.anio===y); }
+function mpKPIs(){
+  const t = todayISO(), list = mpYearList();
+  const ws = mpWeekStart, we = addDaysISO(ws, 6);
+  const hastaHoy = list.filter(m=>m.fecha<=t);
+  const real = list.filter(m=>m.estado==='Realizado');
+  const realHastaHoy = hastaHoy.filter(m=>m.estado==='Realizado').length;
+  return {
+    programados: list.length,
+    semana: state.mp.filter(m=>m.fecha>=ws && m.fecha<=we).length,
+    vencidas: state.mp.filter(m=>mpStatus(m)==='vencido').length,
+    realizados: real.length,
+    aTiempo: real.filter(m=>!m.fechaRealizado || m.fechaRealizado<=m.fecha).length,
+    cumplimiento: hastaHoy.length ? Math.floor(realHastaHoy/hastaHoy.length*1000)/10 : null
+  };
+}
+
+/* ---- Pantalla ---- */
+const MP_FILTERS = [['semana','Semana'],['vencidas','Vencidas'],['pendientes','Pendientes del año'],['realizados','Realizados'],['anio','Todo el año']];
+function setMPFilter(f){ mpFilter = f; renderPreventivo(); document.querySelector('main').scrollTop = 0; }
+function mpShiftWeek(n){
+  mpWeekStart = n===0 ? mondayOf(todayISO()) : addDaysISO(mpWeekStart, 7*n);
+  if(mpFilter!=='semana') mpFilter = 'semana';
+  ensureMPSync(); renderPreventivo();
+}
+function mpCardHTML(m){
+  const st = mpStatus(m);
+  const eq = equipoByTag(m.equipoId);
+  const icon = svgIcon(TYPE_ICONS[eq ? eqTypeOf(eq) : 'Otro'] || TYPE_ICONS.Otro);
+  const badge = st==='realizado' ? '<span class="badge status-cerrada">REALIZADO</span>'
+    : st==='vencido' ? '<span class="badge priority-alta">VENCIDO</span>' : '<span class="badge status-abierta">PENDIENTE</span>';
+  const done = st==='realizado' ? ` · Hecho ${escapeHtml(fmtDue(m.fechaRealizado||m.fecha))}${m.realizadoPor?' por '+escapeHtml(m.realizadoPor):''}` : '';
+  return `<div class="card${st==='vencido'?' card-overdue':''}" onclick="openMPDetail('${escapeHtml(m.id)}')">
+    <div class="icon">${icon}</div>
+    <div class="body">
+      <div class="title">${escapeHtml(m.equipoId)} ${badge}<span class="badge">${escapeHtml(m.frecuencia||'')}</span></div>
+      <div class="desc">${escapeHtml(m.equipo||'')}${m.equipo?' · ':''}${escapeHtml(fmtDue(m.fecha))}${done}${m.responsable && (st!=='realizado' || m.responsable!==m.realizadoPor)?' · '+escapeHtml(m.responsable):''}</div>
+    </div>
+    ${CHEVRON}
+  </div>`;
+}
+function renderPreventivo(){
+  if(!mpWeekStart) mpWeekStart = mondayOf(todayISO());
+  const k = mpKPIs(), y = mpViewYear();
+  const kpi = (val, lbl, f, color)=>`<div class="kpi kpi-link${mpFilter===f?' kpi-on':''}" onclick="setMPFilter('${f}')"><div class="val"${color?` style="color:${color}"`:''}>${val}</div><div class="lbl">${lbl}</div></div>`;
+  document.getElementById('mp-kpis').innerHTML =
+    kpi(k.programados, `Programados ${y}`, 'anio') +
+    kpi(k.semana, 'Esta semana', 'semana') +
+    kpi(k.vencidas, 'Vencidas', 'vencidas', k.vencidas?'#FF8A80':'') +
+    kpi(k.realizados, 'Realizados', 'realizados') +
+    kpi(k.cumplimiento==null ? '—' : k.cumplimiento+'%', 'Cumplimiento', 'realizados',
+        k.cumplimiento==null ? '' : k.cumplimiento>=95 ? '#30D158' : k.cumplimiento>=85 ? '#FFD180' : '#FF8A80');
+  const wi = isoWeekInfo(mpWeekStart), we = addDaysISO(mpWeekStart, 6);
+  setText('mp-week-label', `Semana ${wi.week} · ${fmtDue(mpWeekStart)} – ${fmtDue(we)}`);
+  document.getElementById('mp-week').style.display = mpFilter==='semana' ? '' : 'none';
+  document.getElementById('mp-chips').innerHTML = MP_FILTERS.map(([f,l])=>
+    `<div class="chip ${f===mpFilter?'active':''}" onclick="setMPFilter('${f}')">${l}</div>`).join('');
+  const q = lc(val('mp-search')).trim();
+  const t = todayISO();
+  let list = state.mp.filter(m=>{
+    if(q && ![m.equipoId, m.equipo, m.frecuencia, m.area, m.responsable].some(f=>lc(f).includes(q))) return false;
+    if(mpFilter==='semana') return m.fecha>=mpWeekStart && m.fecha<=we;
+    if(mpFilter==='vencidas') return mpStatus(m)==='vencido';
+    if(mpFilter==='pendientes') return m.anio===y && m.estado!=='Realizado';
+    if(mpFilter==='realizados') return m.anio===y && m.estado==='Realizado';
+    return m.anio===y;
+  }).sort((a,b)=> mpFilter==='realizados' ? (b.fecha.localeCompare(a.fecha)) : (a.fecha.localeCompare(b.fecha) || lc(a.equipoId).localeCompare(lc(b.equipoId),'es',{numeric:true})));
+  const label = (MP_FILTERS.find(f=>f[0]===mpFilter)||[])[1];
+  setText('mp-label', `${label} · ${list.length}`);
+  const box = document.getElementById('mp-list');
+  if(!mpLoaded){ box.innerHTML = `<div class="empty"><div class="t">Cargando programa…</div></div>`; return; }
+  if(!list.length){
+    box.innerHTML = `<div class="empty"><div class="t">${state.mp.length||mpFilter!=='anio' ? 'Sin MP' : 'Sin programa '+y}</div>${
+      !mpYearList().length ? `Aún no hay programa de ${y}.${currentSession&&currentSession.role==='admin'?' Créalo en «Programa» (importar o generar).':''}`
+      : mpFilter==='vencidas' ? 'No hay MP vencidos. ¡Al día!' : 'No hay MP con este filtro.'}</div>`;
+    return;
+  }
+  if(mpFilter==='semana' || mpFilter==='vencidas' || mpFilter==='pendientes'){
+    // Agrupado por día
+    let html = '', day = '';
+    list.slice(0,600).forEach(m=>{
+      if(m.fecha!==day){ day = m.fecha; html += `<div class="mp-day${day===t?' mp-today':''}">${escapeHtml(fmtDay(day))}${day===t?' · Hoy':''}</div>`; }
+      html += mpCardHTML(m);
+    });
+    box.innerHTML = html;
+  } else {
+    box.innerHTML = list.slice(0,600).map(mpCardHTML).join('') +
+      (list.length>600 ? `<div class="empty">…y ${list.length-600} más. Usa la búsqueda o exporta el programa.</div>` : '');
+  }
+}
+
+/* ---- Detalle / marcar realizado ---- */
+function openMPDetail(id){
+  const m = state.mp.find(x=>x.id===id);
+  if(!m) return;
+  currentMPId = id;
+  const st = mpStatus(m);
+  setText('mpd-title', `${m.equipoId} · MP ${m.frecuencia}`);
+  setText('mpd-meta', [m.area, m.equipo, `Programado: ${fmtDue(m.fecha)} (semana ${isoWeekInfo(m.fecha).week})`, m.responsable?'Responsable: '+m.responsable:'']
+    .filter(Boolean).join(' · '));
+  const info = document.getElementById('mpd-info');
+  info.innerHTML = st==='realizado'
+    ? `<span class="badge status-cerrada">REALIZADO</span> ${escapeHtml(fmtDue(m.fechaRealizado||m.fecha))}${m.realizadoPor?' · por '+escapeHtml(m.realizadoPor):''}${m.notas?'<br>'+escapeHtml(m.notas):''}`
+    : st==='vencido' ? `<span class="badge priority-alta">VENCIDO</span> Debió hacerse el ${escapeHtml(fmtDue(m.fecha))}`
+    : `<span class="badge status-abierta">PENDIENTE</span>`;
+  const canMark = currentSession && (currentSession.role==='admin' || currentSession.role==='user');
+  document.getElementById('mpd-form').style.display = (st!=='realizado' && canMark) ? '' : 'none';
+  setVal('mpd-fecha', todayISO()); document.getElementById('mpd-fecha').max = todayISO();
+  setVal('mpd-nota', '');
+  document.getElementById('mpd-undo').style.display = (st==='realizado' && currentSession && currentSession.role==='admin') ? '' : 'none';
+  openOverlay('overlay-mp');
+}
+function markMPDone(){
+  if(!dbReady()) return;
+  const m = state.mp.find(x=>x.id===currentMPId);
+  if(!m || m.estado==='Realizado') return;
+  if(!(currentSession.role==='admin' || currentSession.role==='user')){ toast('Solo admin y técnicos marcan MP'); return; }
+  const fecha = val('mpd-fecha') || todayISO();
+  if(fecha > todayISO()){ toast('La fecha de realización no puede ser futura'); return; }
+  const data = {estado:'Realizado', fechaRealizado:fecha, realizadoPor: currentSession.label || currentSession.user, notas: valTrim('mpd-nota'), updated:Date.now()};
+  Object.assign(m, data); // se refleja al instante
+  db.collection(MP_COL).doc(m.id).update(data).catch(err=>toast('Error al guardar: '+err.message));
+  toast(`MP ${m.equipoId} realizado`);
+  closeOverlay('overlay-mp');
+  if(screenActive('preventivo')) renderPreventivo();
+  if(screenActive('inicio')) renderInicio();
+}
+function undoMP(){
+  const m = state.mp.find(x=>x.id===currentMPId);
+  if(!m || !currentSession || currentSession.role!=='admin') return;
+  openConfirm('Regresar a pendiente', `El MP de ${m.equipoId} del ${fmtDue(m.fecha)} volverá a quedar pendiente.`, 'Regresar', ()=>{
+    const FV = firebase.firestore.FieldValue;
+    Object.assign(m, {estado:'Pendiente'}); delete m.fechaRealizado; delete m.realizadoPor;
+    db.collection(MP_COL).doc(m.id).update({estado:'Pendiente', fechaRealizado:FV.delete(), realizadoPor:FV.delete(), updated:Date.now()})
+      .catch(err=>toast('Error al guardar: '+err.message));
+    closeOverlay('overlay-mp');
+    if(screenActive('preventivo')) renderPreventivo();
+  });
+}
+function mpNewOT(){
+  const m = state.mp.find(x=>x.id===currentMPId);
+  if(!m) return;
+  closeOverlay('overlay-mp');
+  goScreen('ots');
+  openAddOT({equipoId:m.equipoId, area:m.area});
+  setVal('ot-worktype', 'Correctivo');
+}
+// Sección "Preventivo" en el detalle del equipo (año sincronizado).
+function paintEqMP(id){
+  const e = equipoById(id), box = document.getElementById('eqd-mp');
+  if(!e || !box) return;
+  const tag = lc(e.tag).trim();
+  const mine = state.mp.filter(m=>lc(m.equipoId).trim()===tag);
+  const next = mine.filter(m=>m.estado!=='Realizado').sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,3);
+  const last = mine.filter(m=>m.estado==='Realizado').sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,3);
+  box.innerHTML = !mpLoaded ? '<div class="empty"><div class="t">Cargando…</div></div>'
+    : !mine.length ? `<div class="empty"><div class="t">Sin MP programado</div>Este equipo no tiene preventivos en ${mpYear||''}</div>`
+    : next.concat(last).map(mpCardHTML).join('');
+}
+
+/* ---- Programa (admin): importar, generar, exportar ---- */
+let pendingMPPlan = null; // {kind:'import'|'generate', year, docs:[{id,data,merge}], ...}
+function openMPPrograma(){
+  if(!currentSession || currentSession.role!=='admin'){ toast('Solo el administrador administra el programa'); return; }
+  const y = Number(todayISO().slice(0,4)), sel = document.getElementById('mpp-year');
+  sel.innerHTML = [y-1, y, y+1].map(v=>`<option value="${v}">${v}</option>`).join('');
+  sel.value = String(mpViewYear());
+  pendingMPPlan = null;
+  document.getElementById('mpp-preview').innerHTML = '';
+  ensureSync('equipos');
+  openOverlay('overlay-mp-programa');
+  loadXLSXLib().catch(()=>{});
+}
+function mpPreviewHTML(title, summary, rows, btnLabel){
+  return `<div class="row-head"><span class="label sm">${title}</span></div>
+    <div class="imp-summary" style="margin-top:0;">${summary.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    ${rows.length ? `<div class="imp-list">${rows.slice(0,200).join('')}${rows.length>200?`<div class="imp-row"><span class="msg">…y ${rows.length-200} más</span></div>`:''}</div>` : ''}
+    ${btnLabel ? `<button class="btn btn-primary" id="mpp-confirm-btn" onclick="confirmMPPlan()">${btnLabel}</button>` : '<div class="imp-warn">No hay nada que guardar.</div>'}`;
+}
+// Genera el programa de un año con la frecuencia de cada equipo del catálogo.
+// Continúa las fechas del año anterior (misma secuencia); si un equipo no tiene
+// historial, reparte sus fechas de inicio para no cargar un solo día.
+async function previewGenerateMP(){
+  if(!dbReady()) return;
+  const year = Number(val('mpp-year'));
+  const box = document.getElementById('mpp-preview');
+  box.innerHTML = '<div class="sheet-sub" style="margin:14px 0 0;">Calculando…</div>';
+  if(!await waitEquiposLoaded()){ box.innerHTML = '<div class="imp-warn">No se pudo cargar el catálogo de equipos.</div>'; return; }
+  const [prev, cur] = await Promise.all([
+    fetchAllDocs(db.collection(MP_COL).where('anio','==',year-1)),
+    fetchAllDocs(db.collection(MP_COL).where('anio','==',year))
+  ]);
+  if(!prev || !cur){ box.innerHTML = '<div class="imp-warn">Sin conexión: no se pudo leer el programa actual.</div>'; return; }
+  const exists = new Set(cur.map(m=>m.id));
+  const covered = new Set(cur.map(m=>lc(m.equipoId).trim()+'|'+m.frecuencia)); // ya programados ese año
+  const lastBy = new Map();
+  prev.forEach(m=>{ const k = lc(m.equipoId).trim()+'|'+m.frecuencia; if(!lastBy.has(k) || m.fecha>lastBy.get(k)) lastBy.set(k, m.fecha); });
+  const start = `${year}-01-01`, end = `${year}-12-31`;
+  const docs = [], skipped = [], perFrec = {};
+  const counters = {};
+  const equipos = state.equipos.slice().sort(compareEquiposByArea);
+  equipos.forEach(e=>{
+    eqFrecList(e).forEach(frec=>{
+      if(!MP_INTERVALS[frec]){ skipped.push(`${e.tag}: frecuencia "${frec}" no estándar`); return; }
+      const key = lc(e.tag).trim()+'|'+frec;
+      if(covered.has(key)) return; // ese equipo/frecuencia ya tiene programa en el año
+      let fecha, day;
+      const last = lastBy.get(key);
+      if(last){
+        day = isoToDate(last).getDate();
+        fecha = nextMPDate(last, frec, day);
+        while(fecha < start) fecha = nextMPDate(fecha, frec, day);
+      } else {
+        // Sin historial: escalonar el inicio dentro del primer periodo.
+        const i = counters[frec] = (counters[frec]||0) + 1;
+        const it = MP_INTERVALS[frec];
+        const span = it.d ? it.d : Math.min(28, it.m*28);
+        fecha = addDaysISO(start, (i-1) % span);
+        day = isoToDate(fecha).getDate();
+      }
+      while(fecha <= end){
+        const id = mpDocId(e.tag, frec, fecha);
+        if(!exists.has(id)){
+          docs.push({id, data:{equipoId:e.tag, equipo:eqGroupName(e), area:equipoArea(e), frecuencia:frec, fecha, anio:year,
+            estado:'Pendiente', responsable:'', notas:'', created:Date.now()}});
+          perFrec[frec] = (perFrec[frec]||0) + 1;
+        }
+        fecha = nextMPDate(fecha, frec, day);
+      }
+    });
+  });
+  pendingMPPlan = {kind:'generate', year, docs};
+  const rows = [
+    ...skipped.map(s=>`<div class="imp-row"><span class="tag err">Omitido</span><span>${escapeHtml(s)}</span></div>`),
+    ...Object.entries(perFrec).map(([f,n])=>`<div class="imp-row"><span class="tag new">${n}</span><span>MP ${escapeHtml(f)}</span></div>`)
+  ];
+  box.innerHTML = mpPreviewHTML(`Generar programa ${year}`,
+    [[docs.length,'MP nuevos'],[new Set(docs.map(d=>d.data.equipoId)).size,'Equipos'],[covered.size,'Ya programados (se respetan)']],
+    rows, docs.length ? `Crear ${docs.length} MP de ${year}` : '');
+}
+// Lee una fecha de Excel: Date, número de serie o texto (dd/mm/aaaa o aaaa-mm-dd).
+function excelDateISO(v){
+  if(v==null || v==='') return null;
+  if(v instanceof Date && !isNaN(v)) return dateToISO(new Date(v.getFullYear(), v.getMonth(), v.getDate()));
+  if(typeof v==='number'){ const d = new Date(Math.round((v-25569)*86400000)); return dateToISO(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
+  const s = String(v).trim();
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if(m) return dateToISO(new Date(+m[1], +m[2]-1, +m[3]));
+  m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(s);
+  if(m){ const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return dateToISO(new Date(y, +m[2]-1, +m[1])); }
+  return null;
+}
+const MP_IMPORT_COLS = [
+  {key:'equipoId', aliases:['id','equipoid','idequipo','tag']},
+  {key:'equipo', aliases:['equipo']},
+  {key:'area', aliases:['area','sistema']},
+  {key:'frecuencia', aliases:['frecuencia']},
+  {key:'fecha', aliases:['fecha','fechaprogramada','programada']},
+  {key:'estado', aliases:['estado','status']},
+  {key:'fechaRealizado', aliases:['fecharealizado','fechaderealizacion','realizadoel']},
+  {key:'realizadoPor', aliases:['realizadopor']},
+  {key:'responsable', aliases:['responsable']},
+  {key:'notas', aliases:['observaciones','notas','nota']}
+];
+async function onMPFileSelected(input){
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  const box = document.getElementById('mpp-preview');
+  box.innerHTML = '<div class="sheet-sub" style="margin:14px 0 0;">Leyendo archivo…</div>';
+  try{
+    await loadXLSXLib();
+    await waitEquiposLoaded();
+    const buf = await file.arrayBuffer();
+    const wb = /\.csv$/i.test(file.name) ? XLSX.read(decodeCsvText(buf), {type:'string'}) : XLSX.read(buf, {type:'array', cellDates:true});
+    // La hoja con ID + Fecha + Frecuencia (en tu archivo: "Registro MP").
+    let rows = null, colMap = null, headerIdx = -1;
+    const names = wb.SheetNames.slice().sort((a,b)=>(normKey(b)==='registromp')-(normKey(a)==='registromp'));
+    for(const name of names){
+      const r = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:null, raw:true, blankrows:false});
+      for(let i=0; i<Math.min(r.length,10); i++){
+        const map = {};
+        (r[i]||[]).forEach((h,ci)=>{ const c = MP_IMPORT_COLS.find(c=>c.aliases.includes(normKey(h))); if(c && map[c.key]===undefined) map[c.key] = ci; });
+        if(map.equipoId!==undefined && map.fecha!==undefined && map.frecuencia!==undefined){ rows = r; colMap = map; headerIdx = i; break; }
+      }
+      if(rows) break;
+    }
+    if(!rows) throw new Error('no se encontró una hoja con las columnas ID, Frecuencia y Fecha');
+    const cell = (row,k)=> colMap[k]===undefined ? null : row[colMap[k]];
+    const txt = v => v==null ? '' : String(v).trim();
+    const docs = [], errors = [], warnSet = new Set(), seen = new Set();
+    let nReal = 0;
+    for(let r=headerIdx+1; r<rows.length; r++){
+      const row = rows[r]||[];
+      const tag = txt(cell(row,'equipoId'));
+      if(!tag) continue;
+      const fecha = excelDateISO(cell(row,'fecha'));
+      const frecRaw = txt(cell(row,'frecuencia'));
+      const frec = EQ_FRECUENCIAS.find(f=>normKey(f)===normKey(frecRaw)) || frecRaw;
+      if(!fecha || !frec){ errors.push(`Fila ${r+1} (${tag}): ${!fecha?'fecha no válida':'falta frecuencia'}`); continue; }
+      const eq = equipoByTag(tag);
+      if(!eq) warnSet.add(tag);
+      const id = mpDocId(eq ? eq.tag : tag, frec, fecha);
+      if(seen.has(id)) continue; seen.add(id);
+      const done = /realiz|hecho|complet|^si$|^sí$|^ok$/i.test(txt(cell(row,'estado')));
+      const areaRaw = txt(cell(row,'area'));
+      const data = {equipoId: eq ? eq.tag : tag, equipo: eq ? eqGroupName(eq) : txt(cell(row,'equipo')),
+        area: eq ? equipoArea(eq) : (parseEqArea(areaRaw) || 'HVAC'), frecuencia:frec, fecha, anio:Number(fecha.slice(0,4)),
+        estado: done ? 'Realizado' : 'Pendiente', responsable: txt(cell(row,'responsable')), notas: txt(cell(row,'notas')), imported:Date.now()};
+      if(done){
+        data.fechaRealizado = excelDateISO(cell(row,'fechaRealizado')) || fecha;
+        data.realizadoPor = txt(cell(row,'realizadoPor')) || data.responsable || '';
+        nReal++;
+      }
+      docs.push({id, data, merge:true});
+    }
+    const years = Array.from(new Set(docs.map(d=>d.data.anio))).sort();
+    pendingMPPlan = {kind:'import', docs};
+    const rowsHTML = [
+      ...errors.map(e=>`<div class="imp-row"><span class="tag err">Error</span><span>${escapeHtml(e)}</span></div>`),
+      ...(warnSet.size ? [`<div class="imp-row"><span class="tag upd">Aviso</span><span>${warnSet.size} ID no están en Equipos: ${escapeHtml(Array.from(warnSet).slice(0,15).join(', '))}${warnSet.size>15?'…':''}</span></div>`] : [])
+    ];
+    box.innerHTML = `<div class="sheet-sub" style="margin:16px 0 0;">Archivo: <b>${escapeHtml(file.name)}</b> · Año${years.length>1?'s':''}: ${years.join(', ')||'—'}</div>` +
+      mpPreviewHTML('Importar programa', [[docs.length,'MP'],[nReal,'Realizados'],[errors.length,'Con error (se omiten)']],
+        rowsHTML, docs.length ? `Importar ${docs.length} MP` : '');
+  }catch(err){
+    console.error(err);
+    pendingMPPlan = null;
+    box.innerHTML = `<div class="imp-warn" style="margin-top:14px;">No se pudo leer el archivo: ${escapeHtml(err.message||err)}</div>`;
+  }
+}
+async function confirmMPPlan(){
+  if(!pendingMPPlan || !dbReady()) return;
+  const btn = document.getElementById('mpp-confirm-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Guardando…'; }
+  const {docs, kind} = pendingMPPlan;
+  const commits = [];
+  for(let i=0;i<docs.length;i+=400){
+    const batch = db.batch();
+    docs.slice(i,i+400).forEach(d=> d.merge ? batch.set(db.collection(MP_COL).doc(d.id), d.data, {merge:true}) : batch.set(db.collection(MP_COL).doc(d.id), d.data));
+    commits.push(batch.commit());
+  }
+  closeOverlay('overlay-mp-programa');
+  toast(kind==='generate' ? `Programa creado: ${docs.length} MP` : `Programa importado: ${docs.length} MP`);
+  pendingMPPlan = null;
+  Promise.all(commits).catch(err=>toast('Error al guardar el programa: '+err.message));
+}
+async function exportMPXLSX(){
+  if(!dbReady()) return;
+  const year = Number(val('mpp-year'));
+  toast('Preparando Excel…');
+  try{ await loadXLSXLib(); }catch(err){ toast(err.message); return; }
+  const list = (await fetchAllDocs(db.collection(MP_COL).where('anio','==',year)) || state.mp.filter(m=>m.anio===year))
+    .sort((a,b)=>a.fecha.localeCompare(b.fecha) || lc(a.equipoId).localeCompare(lc(b.equipoId),'es',{numeric:true}));
+  if(!list.length){ toast(`No hay programa de ${year}`); return; }
+  const t = todayISO();
+  const reg = [['ID','Equipo','Área','Frecuencia','Fecha','Semana','Estado','Fecha realizado','Realizado por','Responsable','Observaciones']];
+  list.forEach(m=>reg.push([m.equipoId, m.equipo||'', m.area||'', m.frecuencia, isoToDate(m.fecha), isoWeekInfo(m.fecha).week,
+    m.estado==='Realizado' ? 'Realizado' : (m.fecha<t ? 'Vencido' : 'Pendiente'), m.fechaRealizado ? isoToDate(m.fechaRealizado) : '',
+    m.realizadoPor||'', m.responsable||'', m.notas||'']));
+  const ws1 = XLSX.utils.aoa_to_sheet(reg, {cellDates:true, dateNF:'dd/mm/yyyy'});
+  ws1['!cols'] = [12,14,13,11,11,8,10,13,16,14,30].map(w=>({wch:w}));
+  ws1['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:reg.length-1, c:reg[0].length-1}})};
+  // Resumen por mes (valores calculados al exportar).
+  const res = [['Mes','Programados','Realizados','Pendientes','Vencidos','% cumplimiento']];
+  for(let mo=1; mo<=12; mo++){
+    const ml = list.filter(m=>Number(m.fecha.slice(5,7))===mo);
+    const r = ml.filter(m=>m.estado==='Realizado').length, v = ml.filter(m=>m.estado!=='Realizado' && m.fecha<t).length;
+    const due = ml.filter(m=>m.fecha<=t).length;
+    res.push([new Date(year, mo-1, 1).toLocaleDateString('es-MX',{month:'long'}), ml.length, r, ml.length-r, v, due ? Math.round(r/due*100)/100 : '']);
+  }
+  const ws2 = XLSX.utils.aoa_to_sheet(res);
+  ws2['!cols'] = [14,12,11,11,10,14].map(w=>({wch:w}));
+  for(let i=2;i<=13;i++){ const c = ws2['F'+i]; if(c && typeof c.v==='number') c.z = '0%'; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, 'Registro MP');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Resumen');
+  XLSX.writeFile(wb, `Programa MP ${year}.xlsx`);
+  toast(`Programa ${year} exportado: ${list.length} MP`);
 }
 
 
