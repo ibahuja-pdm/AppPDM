@@ -221,7 +221,7 @@
     border-radius:10px; padding:8px 10px; font-size:12px; line-height:1.4; white-space:pre-line; box-shadow:0 6px 18px rgba(0,0,0,.3);
     opacity:0; transition:opacity .12s; max-width:240px;}
   .viz-tip.show{opacity:1;}
-  @media (min-width:861px){ #mp-dash{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start;} #mp-dash .viz-card{margin-bottom:0;} }
+  @media (min-width:861px){ #mp-dash{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start;} #mp-dash .viz-card{margin-bottom:0;} #mp-dash .empty{grid-column:1/-1;} }
   .mp-day.mp-today{color:var(--text);}
   @media (hover:hover){ .kpi-link:hover{background:var(--card-2);} }
   .kpi-dash{display:flex; align-items:center; justify-content:center; gap:12px;}
@@ -634,6 +634,12 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
           <div><div class="val">Dashboard</div><div class="lbl">Chillers &amp; Compresores</div></div>
         </div>
       </div>
+      <div class="kpi-row">
+        <div class="kpi kpi-link kpi-dash" role="button" tabindex="0" onclick="kpiGo('dashboard-mp')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4M8 18v-3M12 18v-5M16 18v-2"/></svg>
+          <div><div class="val">Dashboard MP</div><div class="lbl">Mantenimiento preventivo</div></div>
+        </div>
+      </div>
     </section>
 
     <!-- INVENTARIO -->
@@ -701,25 +707,13 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
           <span class="label sm" id="mp-label">Semana</span>
           <button class="pill-btn-ghost admin-only" onclick="openMPPrograma()">Programa</button>
         </div>
-        <div class="seg" id="mp-view-seg" style="margin:0 0 12px;">
-          <button data-v="lista" class="on" onclick="setMPView('lista')">Lista</button>
-          <button data-v="dashboard" onclick="setMPView('dashboard')">Dashboard</button>
-        </div>
         <div class="mp-kpis" id="mp-kpis"></div>
-        <div class="mp-week" id="mp-week">
-          <button type="button" onclick="mpShiftWeek(-1)" aria-label="Semana anterior">‹</button>
-          <div class="mp-week-label" id="mp-week-label">—</div>
-          <button type="button" class="mp-hoy" onclick="mpShiftWeek(0)">Hoy</button>
-          <button type="button" onclick="mpShiftWeek(1)" aria-label="Semana siguiente">›</button>
-        </div>
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input id="mp-search" type="search" placeholder="Buscar por ID, equipo o frecuencia..." oninput="renderPreventivo()">
         </div>
-        <div class="chip-row" id="mp-chips"></div>
       </div>
       <div id="mp-list"></div>
-      <div id="mp-dash" style="display:none;"></div>
     </section>
 
     <!-- CHECKLISTS -->
@@ -753,6 +747,17 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
       <div class="dash-grid" id="dash-grid-compresores" style="display:none;">
         <div class="dash-loading"><div class="dash-spinner"></div><span>Conectando con Monday.com…</span></div>
       </div>
+    </section>
+
+    <!-- DASHBOARD MP (gráficas del programa de preventivo) -->
+    <section class="screen" id="screen-dashboard-mp">
+      <div class="mp-week" style="margin-top:4px;">
+        <button type="button" onclick="mpDashShiftYear(-1)" aria-label="Año anterior">‹</button>
+        <div class="mp-week-label" id="mp-dash-year-label">—</div>
+        <button type="button" class="mp-hoy" onclick="mpDashShiftYear(0)">Hoy</button>
+        <button type="button" onclick="mpDashShiftYear(1)" aria-label="Año siguiente">›</button>
+      </div>
+      <div id="mp-dash"></div>
     </section>
 
     <!-- AJUSTES -->
@@ -1460,7 +1465,10 @@ function startFirestoreSync(){
   };
   ensureSync('items');
   ensureSync('ots');
-  if(currentSession && currentSession.role!=='pdm') ensureMPSync();
+  if(currentSession && currentSession.role!=='pdm'){
+    // Dashboard MP abierto antes de que Firebase terminara de cargar: su año manda.
+    if(screenActive('dashboard-mp')) openMPDashboard(); else ensureMPSync();
+  }
   // Pantallas que ya estaban abiertas antes de que Firebase estuviera listo.
   ['inventario','equipos','checklists'].forEach(n=>{ if(screenActive(n)) syncForScreen(n); });
 }
@@ -1522,7 +1530,7 @@ function ensureSync(name){
   }
   if(name==='checklists'){
     db.collection('checklists').where('created','>=',cutoff).onSnapshot(snap=>{
-      state.checklists = snap.docs.map(d=>repairChecklistdocData(d));
+      state.checklists = snap.docs.map(d=>repairChecklist(docData(d)));
       if(screenActive('checklists')) renderChecklistLog();
     }, err=>syncError('checklists', err));
   }
@@ -1840,12 +1848,12 @@ function fmtDateTime(ts){
    en respuesta a clics, no al cargar la página).
    ======================================================= */
 
-const TITLES = {preventivo:'Preventivo', inicio:'Inicio', inventario:'Inventario', equipos:'Equipos', ots:'Órdenes de trabajo', checklists:'Checklists', dashboard:'Dashboard', ajustes:'Ajustes'};
+const TITLES = {preventivo:'Preventivo', inicio:'Inicio', inventario:'Inventario', equipos:'Equipos', ots:'Órdenes de trabajo', checklists:'Checklists', dashboard:'Dashboard', 'dashboard-mp':'Dashboard MP', ajustes:'Ajustes'};
 // Equipos ya no tiene botón propio en el menú inferior (se abre desde Ajustes),
 // así que al entrar ahí se resalta "Ajustes" en vez de dejar el menú sin selección.
 // Dashboard tampoco tiene botón propio (se accede desde la tarjeta en Inicio),
 // así que se resalta "Inicio".
-const NAV_TAB_FOR_SCREEN = {equipos:'ajustes', dashboard:'inicio'};
+const NAV_TAB_FOR_SCREEN = {equipos:'ajustes', dashboard:'inicio', 'dashboard-mp':'inicio'};
 function goScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
@@ -1858,7 +1866,7 @@ function goScreen(name){
   if(name==='equipos') renderEquipos();
   if(name==='ots') renderOTs();
   if(name==='checklists') renderChecklistLog();
-  if(name==='preventivo'){ ensureMPSync(); renderPreventivo(); }
+  if(name==='preventivo'){ mpWeekStart = mondayOf(todayISO()); ensureMPSync(); renderPreventivo(); } // siempre la semana actual
   if(name==='inicio' && currentSession && currentSession.role!=='pdm' && firestoreSyncStarted){
     // Inicio cuenta la semana actual: se regresa el programa al año en curso.
     if(mpViewYear()!==isoWeekInfo(todayISO()).year) mpWeekStart = mondayOf(todayISO());
@@ -1867,6 +1875,7 @@ function goScreen(name){
   // Dashboard: consulta Monday.com SOLO al abrir la pantalla (sin
   // actualizaciones automáticas). Mientras llega, se muestra lo último cargado.
   if(name==='dashboard'){ dashRenderCachedOrLoading(); dashRefresh(); }
+  if(name==='dashboard-mp') openMPDashboard();
 }
 
 
@@ -1900,7 +1909,8 @@ function renderInicio(){
 
 /* Las tarjetas de Inicio son accesos directos a la lista filtrada o al Dashboard. */
 function kpiGo(which){
-  if(which==='dashboard'){ goScreen('dashboard'); return; }
+  if(which==='dashboard'){ goScreen('dashboard'); document.querySelector('main').scrollTop = 0; return; }
+  if(which==='dashboard-mp'){ goScreen('dashboard-mp'); document.querySelector('main').scrollTop = 0; return; }
   if(which==='mp-semana' || which==='mp-vencidos'){
     mpWeekStart = mondayOf(todayISO()); mpFilter = which==='mp-semana' ? 'semana' : 'vencidas';
     setVal('mp-search', ''); goScreen('preventivo'); document.querySelector('main').scrollTop = 0; return;
@@ -4290,6 +4300,7 @@ function subscribeMP(year){
     mpLoaded = true;
     if(screenActive('preventivo')) renderPreventivo();
     if(screenActive('inicio')) renderInicio();
+    if(screenActive('dashboard-mp')) renderMPDashboard();
     if(document.getElementById('overlay-eq-detail').classList.contains('open') && currentEqDetailId) paintEqMP(currentEqDetailId);
   };
   const fill = (map, snap)=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id, docData(d))); merge(); };
@@ -4325,13 +4336,6 @@ function mpKPIs(){
 /* ---- Pantalla ---- */
 const MP_FILTERS = [['semana','Semana'],['vencidas','Vencidas'],['pendientes','Pendientes del año'],['realizados','Realizados'],['anio','Todo el año']];
 function setMPFilter(f){ mpFilter = f; renderPreventivo(); document.querySelector('main').scrollTop = 0; }
-function mpShiftWeek(n){
-  if(n===0) mpWeekStart = mondayOf(todayISO());
-  else if(mpView==='dashboard') mpWeekStart = mondayOf(addMonthsISO(addDaysISO(mpWeekStart,3), 12*n));
-  else mpWeekStart = addDaysISO(mpWeekStart, 7*n);
-  if(mpFilter!=='semana' && mpView!=='dashboard') mpFilter = 'semana';
-  ensureMPSync(); renderPreventivo();
-}
 function mpCardHTML(m){
   const st = mpStatus(m);
   const eq = equipoByTag(m.equipoId);
@@ -4360,22 +4364,6 @@ function renderPreventivo(){
     kpi(k.cumplimiento==null ? '—' : k.cumplimiento+'%', 'Cumplimiento', 'realizados',
         k.cumplimiento==null ? '' : k.cumplimiento>=95 ? '#30D158' : k.cumplimiento>=85 ? '#FFD180' : '#FF8A80');
   const wi = isoWeekInfo(mpWeekStart), we = addDaysISO(mpWeekStart, 6);
-  const dash = mpView==='dashboard';
-  ['mp-chips','mp-list'].forEach(id=>document.getElementById(id).style.display = dash ? 'none' : '');
-  document.querySelector('#screen-preventivo .searchbar').style.display = dash ? 'none' : '';
-  document.getElementById('mp-dash').style.display = dash ? '' : 'none';
-  if(dash){
-    // En el dashboard las flechas cambian de año.
-    document.getElementById('mp-week').style.display = '';
-    setText('mp-week-label', `Año ${y}`);
-    setText('mp-label', `Dashboard MP ${y}`);
-    renderMPDashboard();
-    return;
-  }
-  setText('mp-week-label', `Semana ${wi.week} · ${fmtDue(mpWeekStart)} – ${fmtDue(we)}`);
-  document.getElementById('mp-week').style.display = mpFilter==='semana' ? '' : 'none';
-  document.getElementById('mp-chips').innerHTML = MP_FILTERS.map(([f,l])=>
-    `<div class="chip ${f===mpFilter?'active':''}" onclick="setMPFilter('${f}')">${l}</div>`).join('');
   const q = lc(val('mp-search')).trim();
   const t = todayISO();
   let list = state.mp.filter(m=>{
@@ -4387,7 +4375,10 @@ function renderPreventivo(){
     return m.anio===y;
   }).sort((a,b)=> mpFilter==='realizados' ? (b.fecha.localeCompare(a.fecha)) : (a.fecha.localeCompare(b.fecha) || lc(a.equipoId).localeCompare(lc(b.equipoId),'es',{numeric:true})));
   const label = (MP_FILTERS.find(f=>f[0]===mpFilter)||[])[1];
-  setText('mp-label', `${label} · ${list.length}`);
+  // Subtítulo: en "Semana" muestra el número y las fechas de la semana actual.
+  setText('mp-label', mpFilter==='semana'
+    ? `Semana ${wi.week} · ${fmtDue(mpWeekStart)} – ${fmtDue(we)}`
+    : `${label} · ${list.length}`);
   const box = document.getElementById('mp-list');
   if(!mpLoaded){ box.innerHTML = `<div class="empty"><div class="t">Cargando programa…</div></div>`; return; }
   if(!list.length){
@@ -4486,11 +4477,18 @@ function paintEqMP(id){
    3) MP por semana por tipo  4) Estatus por tipo de equipo  5) Equipos por tipo (pastel).
    Colores: --viz-s1..s8 (categorías, siempre en el mismo orden) y
    --viz-good/--viz-warn/--viz-crit (estatus). Paleta validada para daltonismo. */
-let mpView = 'lista'; // lista | dashboard
-function setMPView(v){
-  mpView = v;
-  document.querySelectorAll('#mp-view-seg button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
-  renderPreventivo();
+/* Vive en su propia pantalla (Inicio > Dashboard MP), separada de Chillers / Compresores.
+   Tiene su propio año (flechas ‹ ›), independiente de la semana de la lista de MP. */
+let mpDashYear = null;
+function mpDashShiftYear(n){
+  const cur = isoWeekInfo(todayISO()).year;
+  mpDashYear = n===0 ? cur : (mpDashYear||cur) + n;
+  openMPDashboard();
+}
+function openMPDashboard(){
+  if(!mpDashYear) mpDashYear = isoWeekInfo(todayISO()).year;
+  subscribeMP(mpDashYear);
+  renderMPDashboard();
 }
 let VIZ_W = 340; // ancho real (px) del área de la gráfica; se mide al dibujar
 const MP_STATUS_SERIES = [
@@ -4598,8 +4596,10 @@ function vizStackedRows(rows, series){
 }
 function renderMPDashboard(){
   const box = document.getElementById('mp-dash');
-  const y = mpViewYear(), list = mpYearList();
-  if(!mpLoaded){ box.innerHTML = `<div class="empty"><div class="t">Cargando programa…</div></div>`; return; }
+  if(!mpDashYear) mpDashYear = isoWeekInfo(todayISO()).year;
+  const y = mpDashYear, list = state.mp.filter(m=>m.anio===y);
+  setText('mp-dash-year-label', `Año ${y}`);
+  if(!mpLoaded || mpYear!==y){ box.innerHTML = `<div class="empty"><div class="t">Cargando programa…</div></div>`; return; }
   if(!list.length){ box.innerHTML = `<div class="empty"><div class="t">Sin programa ${y}</div>Importa o genera el programa para ver el dashboard.</div>`; return; }
   // Ancho real de cada tarjeta (1 columna en celular, 2 en escritorio) para
   // dibujar las barras 1:1: las letras no crecen al ensanchar la pantalla.
@@ -4661,7 +4661,7 @@ function vizEqualizeCards(){
 }
 let _vizResizeT = null;
 window.addEventListener('resize', ()=>{
-  if(mpView!=='dashboard' || !screenActive('preventivo')) return;
+  if(!screenActive('dashboard-mp')) return;
   clearTimeout(_vizResizeT); _vizResizeT = setTimeout(renderMPDashboard, 150); // se vuelve a dibujar al nuevo ancho
 });
 // Tooltip compartido de las gráficas (mouse y toque).
