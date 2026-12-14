@@ -1,9 +1,14 @@
 /* Service Worker de PDM · Mantenimiento
-   - La app (index.html, manifest, íconos) se abre AL INSTANTE desde la copia
-     guardada en el celular. En segundo plano se descarga la versión del
-     servidor; si cambió, se guarda y se avisa a la página (APP_UPDATED). La
-     página recarga sola si se acaba de abrir y nadie está capturando nada;
-     si no, muestra "Hay una versión nueva · Toca para actualizar".
+   - index.html: RED PRIMERO (desde pdm-v8). Al abrir la app se pide la versión
+     del servidor; si llega en menos de NAV_TIMEOUT_MS se muestra esa, así que
+     cada cambio publicado se ve al abrir (antes, en Safari/iPhone se seguía
+     viendo la copia vieja: el aviso APP_UPDATED llegaba tarde o nunca porque
+     iOS detiene el service worker en cuanto entrega la página).
+     Sin red o con señal lenta se abre la copia guardada al instante; si
+     después llega una versión distinta, se avisa a la página (APP_UPDATED).
+     La página recarga sola si se acaba de abrir y nadie está capturando
+     nada; si no, muestra "Hay una versión nueva · Toca para actualizar".
+   - Manifest e íconos: copia guardada (se renuevan al publicar un sw.js nuevo).
    - También se busca versión nueva cuando la app vuelve del segundo plano
      (la página manda CHECK_UPDATE). Antes solo se revisaba al abrir desde
      cero: en Android la app suele quedarse en memoria y no se enteraba.
@@ -22,7 +27,7 @@
    - Cambios solo en index.html: NO hace falta.
    - Cambios en este sw.js o en los íconos/manifest: SÍ (pdm-v7 → pdm-v8...). */
 
-const CACHE_VERSION = 'pdm-v7';
+const CACHE_VERSION = 'pdm-v8';
 const APP_CACHE = CACHE_VERSION + '-app';     // manifest e íconos
 const SHELL_CACHE = 'pdm-shell';              // index.html (estable entre versiones)
 const CDN_CACHE = 'pdm-cdn';                  // librerías (estable entre versiones)
@@ -34,6 +39,7 @@ const KEEP_CACHES = [APP_CACHE, SHELL_CACHE, CDN_CACHE];
 const INSTALL_FETCH_TIMEOUT_MS = 8000;
 const NO_CACHE_TIMEOUT_MS = 10000;
 const REFRESH_TIMEOUT_MS = 20000;
+const NAV_TIMEOUT_MS = 4000;       // espera máxima a la red antes de abrir la copia guardada
 
 function fetchWithTimeout(url, ms, init) {
   return new Promise((resolve, reject) => {
@@ -98,7 +104,7 @@ self.addEventListener('activate', (event) => {
     await self.clients.claim();
     // Sin await: no debe retrasar la apertura.
     refreshStaticFiles();
-    refreshShell();
+    refreshShell().then((r) => r && r.changed ? notifyUpdated() : null);
   })());
 });
 
@@ -115,7 +121,8 @@ async function refreshStaticFiles() {
 
 // La página pide revisar al volver del segundo plano (y cada 30 min).
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'CHECK_UPDATE') event.waitUntil(refreshShell());
+  if (event.data && event.data.type === 'CHECK_UPDATE')
+    event.waitUntil(refreshShell().then((r) => r && r.changed ? notifyUpdated() : null));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -133,19 +140,37 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    // Toda navegación (/, /index.html, /#nueva-ot...) usa la misma copia.
-    const shell = cachedShell();
-    event.respondWith(shell.then((c) => c || firstLoad(req)));
-    event.waitUntil(shell.then((c) => c ? refreshShell() : null));
+    // Toda navegación (/, /index.html, /#nueva-ot...) usa el mismo index.html.
+    const net = refreshShell(); // una sola descarga; también actualiza la copia
+    event.respondWith(networkFirstShell(req, net));
+    event.waitUntil(net);
     return;
   }
   // manifest, íconos: copia guardada (se renuevan al publicar un sw.js nuevo).
   event.respondWith(caches.match(req, { ignoreSearch: true }).then((c) => c || fetch(req)));
 });
 
+/* Abrir la app: versión del servidor si llega a tiempo; si no, la copia
+   guardada al instante (y si luego llega una distinta, se avisa a la página).
+   Sin copia guardada (primera vez): pantalla de "Conectando". */
+async function networkFirstShell(req, net) {
+  const timeout = new Promise((r) => setTimeout(() => r('timeout'), NAV_TIMEOUT_MS));
+  const first = await Promise.race([net, timeout]);
+  if (first && first !== 'timeout') return shellResponse(first.text);
+  const cached = await cachedShell();
+  if (cached) {
+    if (first === 'timeout') net.then((r) => r && r.changed ? notifyUpdated() : null);
+    return cached;
+  }
+  return firstLoad(req);
+}
+function shellResponse(text) {
+  return new Response(text, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+}
+
 /* Baja index.html del servidor (sin la caché HTTP del navegador, para no
    recibir una copia vieja de GitHub Pages) y, si es distinto del guardado,
-   lo guarda y avisa a la página. Una sola revisión a la vez. */
+   lo guarda. Regresa {text, changed} o null (sin red). Una sola a la vez. */
 let shellCheck = null;
 function refreshShell() {
   if (!shellCheck) shellCheck = doRefreshShell().finally(() => { shellCheck = null; });
@@ -154,14 +179,14 @@ function refreshShell() {
 async function doRefreshShell() {
   try {
     const res = await fetchWithTimeout(SHELL_URL, REFRESH_TIMEOUT_MS, { cache: 'no-cache', credentials: 'same-origin' });
-    if (!res || !res.ok || res.redirected) return;
+    if (!res || !res.ok || res.redirected) return null;
     const shell = await caches.open(SHELL_CACHE);
     const cached = await shell.match(SHELL_URL);
-    const [fresh, old] = await Promise.all([res.clone().text(), cached ? cached.text() : '']);
-    if (fresh === old) return;
-    await shell.put(SHELL_URL, res);
-    await notifyUpdated();
-  } catch (_) { /* sin red: se queda la copia guardada */ }
+    const [fresh, old] = await Promise.all([res.text(), cached ? cached.text() : null]);
+    if (fresh === old) return { text: fresh, changed: false };
+    await shell.put(SHELL_URL, shellResponse(fresh));
+    return { text: fresh, changed: old !== null };
+  } catch (_) { return null; /* sin red: se queda la copia guardada */ }
 }
 
 /* Avisa a las ventanas abiertas. Si la página apenas se está creando

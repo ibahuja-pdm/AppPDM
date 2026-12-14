@@ -5897,6 +5897,15 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (e)=>{
     if(e.data && e.data.type==='APP_UPDATED') onAppUpdated();
   });
+  // Se instaló un service worker nuevo (sw.js cambió): la página sigue con el
+  // viejo hasta recargar. Se recarga sola si no hay nada a medio capturar; si
+  // no, sale el aviso "Toca para actualizar". La primera instalación no cuenta.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(!hadController) return;
+    if(!swIsBusy()) location.reload();
+    else document.getElementById('update-banner').classList.add('show');
+  });
   // Revisión de versión nueva: index.html (lo hace el service worker) y sw.js.
   function checkForAppUpdate(){
     if(navigator.onLine===false) return;
