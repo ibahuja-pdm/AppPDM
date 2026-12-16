@@ -230,15 +230,19 @@
   .kpi-dash .lbl{margin-top:2px;}
   .kpi-dash > div{text-align:left;}
   .chip .chip-x{margin-left:7px; opacity:.7;}
+  .kpi-tile{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:16px 6px; min-height:92px;}
+  .kpi-tile svg{width:28px; height:28px;}
+  .kpi-tile .lbl{margin-top:0; font-size:13px; color:var(--text);}
 
 
   /* Acceso rápido: crear OT desde Inicio (solo roles que pueden crear OTs) */
-  #screen-inicio{padding-bottom:84px;}
+  #screen-inicio{padding-bottom:152px;}
   .fab{position:fixed; bottom:calc(88px + env(safe-area-inset-bottom)); right:max(16px, calc(50% - 224px)); z-index:30;
     background:var(--text); color:var(--on-accent); border:none; border-radius:28px; height:56px; padding:0 22px;
     font-size:16px; font-weight:700; line-height:56px; text-align:center; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.35);}
   .fab:active{transform:scale(.97);}
-  @media (min-width:861px){ .fab{bottom:24px; right:24px;} #screen-inicio{padding-bottom:24px;} }
+  .fab-scan{bottom:calc(156px + env(safe-area-inset-bottom));}
+  @media (min-width:861px){ .fab{bottom:24px; right:24px;} .fab-scan{bottom:92px;} #screen-inicio{padding-bottom:24px;} }
 
   nav.bottomnav{position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
     background:var(--navbar-bg); backdrop-filter:blur(16px); border-top:1px solid var(--divider);
@@ -375,11 +379,11 @@ body.role-admin div.seg.salida-only {display:flex;}
 body.role-admin div.seg.admin-only {display:flex;}
 
 /* Menú inferior: cada rol solo ve las pantallas a las que tiene acceso.
-   Admin y técnico ven las 5 pestañas; PDM solo OTs y Ajustes. */
+   Admin y técnico: Inicio, Inventario y Ajustes (OTs, Preventivo y Checklists desde Inicio); PDM solo OTs y Ajustes. */
 body.role-pdm .navbtn[data-screen="inicio"],
-body.role-pdm .navbtn[data-screen="inventario"],
-body.role-pdm .navbtn[data-screen="checklists"],
-body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
+body.role-pdm .navbtn[data-screen="inventario"] {display:none;}
+/* OTs, Preventivo y Checklists se abren desde Inicio; el menú de OTs queda solo para PDM (que no tiene Inicio). */
+body:not(.role-pdm) .navbtn[data-screen="ots"] {display:none;}
 
   body.logged-in #app{display:flex;}
 
@@ -626,6 +630,20 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
     <!-- INICIO -->
     <section class="screen active" id="screen-inicio">
       <div class="kpi-row">
+        <div class="kpi kpi-link kpi-tile" role="button" tabindex="0" onclick="kpiGo('ots-todas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l1 3H8l1-3z"/><rect x="5" y="6" width="14" height="15" rx="1.5"/><path d="M9 12h6M9 16h6"/></svg>
+          <div class="lbl">Órdenes de trabajo</div>
+        </div>
+        <div class="kpi kpi-link kpi-tile" role="button" tabindex="0" onclick="kpiGo('preventivo')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg>
+          <div class="lbl">Preventivo</div>
+        </div>
+        <div class="kpi kpi-link kpi-tile" role="button" tabindex="0" onclick="kpiGo('checklists')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8l2 2 3-3M8 14l2 2 3-3"/></svg>
+          <div class="lbl">Checklists</div>
+        </div>
+      </div>
+      <div class="kpi-row">
         <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('articulos')"><div class="val" id="kpi-articulos">0</div><div class="lbl">Artículos</div></div>
         <div class="kpi kpi-link" role="button" tabindex="0" onclick="kpiGo('stock-bajo')"><div class="val" id="kpi-stock-bajo">0</div><div class="lbl">Stock bajo</div></div>
       </div>
@@ -649,6 +667,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
           <div><div class="val">Dashboard MP</div><div class="lbl">Mantenimiento preventivo</div></div>
         </div>
       </div>
+      <button type="button" class="fab fab-scan" onclick="openScanner()" aria-label="Escanear código QR del inventario">Escanear QR</button>
       <button type="button" class="fab user-only pdm-only" onclick="openAddOT()" aria-label="Crear nueva orden de trabajo">+ Nueva OT</button>
     </section>
 
@@ -834,14 +853,6 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
     <button class="navbtn" data-screen="ots" onclick="goScreen('ots')" title="Órdenes de trabajo" aria-label="Órdenes de trabajo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l1 3H8l1-3z"/><rect x="5" y="6" width="14" height="15" rx="1.5"/><path d="M9 12h6M9 16h6"/></svg>
       <span>OTs</span>
-    </button>
-    <button class="navbtn" data-screen="preventivo" onclick="goScreen('preventivo')" title="Mantenimiento preventivo" aria-label="Mantenimiento preventivo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg>
-      <span>Preventivo</span>
-    </button>
-    <button class="navbtn" data-screen="checklists" onclick="goScreen('checklists')" title="Checklist" aria-label="Checklist">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8l2 2 3-3M8 14l2 2 3-3"/></svg>
-      <span>Checklist</span>
     </button>
     <button class="navbtn" data-screen="ajustes" onclick="goScreen('ajustes')" title="Ajustes" aria-label="Ajustes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
@@ -1867,7 +1878,8 @@ const NAV_TAB_FOR_SCREEN = {equipos:'ajustes', dashboard:'inicio', 'dashboard-mp
 function goScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
-  const navTab = NAV_TAB_FOR_SCREEN[name] || name;
+  let navTab = NAV_TAB_FOR_SCREEN[name] || name;
+  if(!(currentSession && currentSession.role==='pdm') && ['ots','preventivo','checklists'].includes(navTab)) navTab = 'inicio';
   document.querySelectorAll('.navbtn[data-screen]').forEach(b=>{ const on=b.dataset.screen===navTab; b.classList.toggle('active', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   setText('screen-title', TITLES[name] || name);
   syncForScreen(name);
@@ -1919,6 +1931,9 @@ function renderInicio(){
 
 /* Las tarjetas de Inicio son accesos directos a la lista filtrada o al Dashboard. */
 function kpiGo(which){
+  if(which==='ots-todas'){ otSpecialFilter = null; setVal('ot-search', ''); goScreen('ots'); document.querySelector('main').scrollTop = 0; return; }
+  if(which==='preventivo'){ mpWeekStart = mondayOf(todayISO()); mpFilter = 'semana'; setVal('mp-search', ''); goScreen('preventivo'); document.querySelector('main').scrollTop = 0; return; }
+  if(which==='checklists'){ goScreen('checklists'); document.querySelector('main').scrollTop = 0; return; }
   if(which==='dashboard'){ goScreen('dashboard'); document.querySelector('main').scrollTop = 0; return; }
   if(which==='dashboard-mp'){ goScreen('dashboard-mp'); document.querySelector('main').scrollTop = 0; return; }
   if(which==='mp-semana' || which==='mp-vencidos'){
