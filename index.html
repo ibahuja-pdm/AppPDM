@@ -39,6 +39,7 @@
     --sheet-bg:#151517;
     --handle:#3A3A3C;
     --navbar-bg:rgba(20,20,22,0.94);
+    --navbar-solid:#131315;
     /* Gráficas: categorías (orden fijo) y estatus. Paleta validada para daltonismo. */
     --viz-s1:#338ced; --viz-s2:#e76624; --viz-s3:#00a888; --viz-s4:#d28e05;
     --viz-s5:#e24d8b; --viz-s6:#0aac23; --viz-s7:#9887ef; --viz-s8:#eb6263;
@@ -62,10 +63,16 @@
     --sheet-bg:#FFFFFF;
     --handle:#D0D0D5;
     --navbar-bg:rgba(255,255,255,0.94);
+    --navbar-solid:#FEFEFE;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; padding:0; height:100%; background:var(--bg); color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif; overscroll-behavior:none; overflow:hidden;}
+  @media (max-width:860px){
+    html{background-color:var(--navbar-solid);
+      background-image:linear-gradient(var(--bg),var(--bg)); background-repeat:no-repeat;
+      background-position:top; background-size:100% calc(100% - 60px);}
+  }
   #app{display:none; max-width:480px; margin:0 auto; height:100vh; height:100dvh; display:flex; flex-direction:column; position:relative; overflow:hidden;
     transform-origin:top center;}
 
@@ -247,8 +254,6 @@
   @media (max-width:480px){
     #app{position:fixed; top:0; left:0; right:0; bottom:0; height:auto; margin:0;}
   }
-  /* El fondo del menú se prolonga hacia abajo: si iOS deja una franja bajo la barra, no se ve gris. */
-  nav.bottomnav::after{content:''; position:absolute; left:0; right:0; top:100%; height:240px; background:inherit; pointer-events:none;}
   nav.bottomnav{position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
     background:var(--navbar-bg); backdrop-filter:blur(16px); border-top:1px solid var(--divider);
     display:flex; align-items:center; justify-content:space-around;
