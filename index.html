@@ -78,7 +78,7 @@
   .screen.active{display:block; animation:fadeIn .2s ease;}
   @keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
 
-  .topbar{padding:20px 4px 6px; text-align:center; flex-shrink:0;}
+  .topbar{padding:calc(20px + env(safe-area-inset-top)) 4px 6px; text-align:center; flex-shrink:0;}
   .topbar h1{font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;}
 
   .row-head{display:flex; align-items:center; justify-content:space-between; padding:16px 4px 14px;}
@@ -230,7 +230,7 @@
   .kpi-dash .lbl{margin-top:2px;}
   .kpi-dash > div{text-align:left;}
   .chip .chip-x{margin-left:7px; opacity:.7;}
-  .kpi-tile{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:16px 6px; min-height:92px;}
+  .kpi-tile{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:8px; padding:16px 6px; min-height:96px;}
   .kpi-tile svg{width:28px; height:28px;}
   .kpi-tile .lbl{margin-top:0; font-size:13px; color:var(--text);}
 
@@ -238,12 +238,17 @@
   /* Acceso rápido: crear OT desde Inicio (solo roles que pueden crear OTs) */
   #screen-inicio{padding-bottom:152px;}
   .fab{position:fixed; bottom:calc(88px + env(safe-area-inset-bottom)); right:max(16px, calc(50% - 224px)); z-index:30;
-    background:var(--text); color:var(--on-accent); border:none; border-radius:28px; height:56px; padding:0 22px;
+    background:var(--text); color:var(--on-accent); border:none; border-radius:28px; height:56px; min-width:176px; padding:0 22px;
     font-size:16px; font-weight:700; line-height:56px; text-align:center; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.35);}
   .fab:active{transform:scale(.97);}
   .fab-scan{bottom:calc(156px + env(safe-area-inset-bottom));}
   @media (min-width:861px){ .fab{bottom:24px; right:24px;} .fab-scan{bottom:92px;} #screen-inicio{padding-bottom:24px;} }
 
+  @media (max-width:480px){
+    #app{position:fixed; top:0; left:0; right:0; bottom:0; height:auto; margin:0;}
+  }
+  /* El fondo del menú se prolonga hacia abajo: si iOS deja una franja bajo la barra, no se ve gris. */
+  nav.bottomnav::after{content:''; position:absolute; left:0; right:0; top:100%; height:240px; background:inherit; pointer-events:none;}
   nav.bottomnav{position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
     background:var(--navbar-bg); backdrop-filter:blur(16px); border-top:1px solid var(--divider);
     display:flex; align-items:center; justify-content:space-around;
@@ -410,7 +415,7 @@ body:not(.role-pdm) .navbtn[data-screen="ots"] {display:none;}
     main{padding:0 clamp(20px,3vw,56px) 40px;}
     main > .screen{max-width:none; width:100%;}
 
-    .topbar{text-align:left; padding:32px clamp(20px,3vw,56px) 14px; box-sizing:border-box;}
+    .topbar{text-align:left; padding:calc(32px + env(safe-area-inset-top)) clamp(20px,3vw,56px) 14px; box-sizing:border-box;}
     .topbar h1{font-size:32px;}
 
     nav.bottomnav{
