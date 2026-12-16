@@ -121,7 +121,7 @@
   .card .body{flex:1; min-width:0;}
   .card .title{font-size:18px; font-weight:700; margin-bottom:3px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
   .card .desc{font-size:14.5px; color:var(--text-dim); line-height:1.35;}
-  .badge{display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:0.04em; padding:2.5px 8px;
+  .badge{display:inline-block; font-size:12px; font-weight:700; letter-spacing:0.04em; padding:2.5px 8px;
     border-radius:8px; flex-shrink:0; background:var(--pill); color:var(--text);}
   .badge.priority-alta{background:#3A2020; color:#FF8A80;}
   .badge.priority-media{background:#3A3420; color:#FFD180;}
@@ -169,7 +169,7 @@
   .kpi-row{display:flex; gap:10px; margin-bottom:8px;}
   .kpi{flex:1; background:var(--card); border-radius:18px; padding:14px 6px; text-align:center;}
   .kpi .val{font-size:24px; font-weight:700;}
-  .kpi .lbl{font-size:10.5px; color:var(--text-dim); margin-top:4px; font-weight:600;}
+  .kpi .lbl{font-size:12px; color:var(--text-dim); margin-top:4px; font-weight:600;}
   .kpi-link{cursor:pointer; transition:background .15s;}
   .kpi-link:active{background:var(--card-2);}
   /* Preventivo */
@@ -198,14 +198,14 @@
   .viz-svg{display:block; max-width:100%; height:auto; overflow:visible;}
   .viz-svg .viz-grid{stroke:var(--viz-grid); stroke-width:1;}
   .viz-svg .viz-base{stroke:var(--viz-base); stroke-width:1;}
-  .viz-svg .viz-tick{fill:var(--text-dim); font-size:10.5px; font-variant-numeric:tabular-nums;}
+  .viz-svg .viz-tick{fill:var(--text-dim); font-size:11.5px; font-variant-numeric:tabular-nums;}
   .viz-svg .viz-hl{fill:var(--viz-hl);}
   .viz-circle{display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap;}
   .viz-circle .viz-round{width:min(170px, 46%); flex-shrink:0;}
   @media (min-width:861px){ .viz-circle{gap:36px;} .viz-circle .viz-round{width:220px;} .viz-legend-col{font-size:14px;} }
   .viz-slice{stroke:var(--card); stroke-width:2; stroke-linejoin:round;}
   .viz-c1{fill:var(--text); font-size:22px; font-weight:800;}
-  .viz-c2{fill:var(--text-dim); font-size:10.5px; font-weight:600;}
+  .viz-c2{fill:var(--text-dim); font-size:11.5px; font-weight:600;}
   .viz-legend-col{flex-direction:column; gap:8px; font-size:13px; margin:0;}
   .viz-rows{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
   .viz-row-head{display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;}
@@ -231,12 +231,21 @@
   .kpi-dash > div{text-align:left;}
   .chip .chip-x{margin-left:7px; opacity:.7;}
 
+
+  /* Acceso rápido: crear OT desde Inicio (solo roles que pueden crear OTs) */
+  #screen-inicio{padding-bottom:84px;}
+  .fab{position:fixed; bottom:calc(88px + env(safe-area-inset-bottom)); right:max(16px, calc(50% - 224px)); z-index:30;
+    background:var(--text); color:var(--on-accent); border:none; border-radius:28px; height:56px; padding:0 22px;
+    font-size:16px; font-weight:700; line-height:56px; text-align:center; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.35);}
+  .fab:active{transform:scale(.97);}
+  @media (min-width:861px){ .fab{bottom:24px; right:24px;} #screen-inicio{padding-bottom:24px;} }
+
   nav.bottomnav{position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
     background:var(--navbar-bg); backdrop-filter:blur(16px); border-top:1px solid var(--divider);
     display:flex; align-items:center; justify-content:space-around;
     padding:12px 4px calc(10px + env(safe-area-inset-bottom));}
   .navbtn{flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:5px;
-    color:var(--text-faint); font-size:11px; font-weight:600; cursor:pointer; padding:6px 4px;}
+    color:var(--text-faint); font-size:12px; font-weight:600; cursor:pointer; padding:6px 4px;}
   .navbtn.active{color:var(--text);}
   .navbtn svg{width:26px; height:26px;}
 
@@ -253,7 +262,7 @@
   .sheet-sub{color:var(--text-dim); font-size:13.5px; margin:-10px 0 18px;}
 
   label.field{display:block; margin-bottom:14px;}
-  label.field span{display:block; font-size:12px; color:var(--text-dim); font-weight:600; margin-bottom:6px;}
+  label.field span{display:block; font-size:13px; color:var(--text-dim); font-weight:600; margin-bottom:6px;}
   .field input, .field select, .field textarea{width:100%; background:var(--card-2); border:none; border-radius:12px;
     padding:12px 13px; color:var(--text); font-size:15px; font-family:inherit; outline:none; resize:vertical;}
   .field input:disabled, .field textarea:disabled{opacity:.5; cursor:not-allowed;}
@@ -450,10 +459,10 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   .dash-card-header{display:flex; justify-content:space-between; align-items:flex-start;
     text-align:left; margin-bottom:8px; gap:6px;}
   .dash-card-title{font-size:14px; font-weight:700;}
-  .dash-card-sub{font-size:11px; color:var(--text-dim); margin-top:1px;}
+  .dash-card-sub{font-size:12px; color:var(--text-dim); margin-top:1px;}
 
   .dash-badge{display:inline-flex; align-items:center; gap:4px; flex-shrink:0;
-    font-size:9px; font-weight:700; padding:3px 8px; border-radius:20px; white-space:nowrap;}
+    font-size:11px; font-weight:700; padding:3px 8px; border-radius:20px; white-space:nowrap;}
   .dash-badge-operativo     {background:#1E2E22; color:#8FE3A0;}
   .dash-badge-carga-parcial {background:#3A3420; color:#FFD180;}
   .dash-badge-alarma-activa {background:#3A2C1A; color:#FFB870;}
@@ -469,8 +478,8 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   .dash-metrics{border-top:1px solid var(--divider); padding-top:10px;
     display:flex; flex-direction:column; gap:6px; text-align:left;}
   .dash-mrow{display:flex; justify-content:space-between; align-items:center;}
-  .dash-mlabel{font-size:10.5px; font-weight:600; color:var(--text-dim);}
-  .dash-mval{font-size:11.5px; font-weight:700;}
+  .dash-mlabel{font-size:12px; font-weight:600; color:var(--text-dim);}
+  .dash-mval{font-size:12.5px; font-weight:700;}
   .dash-c-normal {color:#8FE3A0;}
   .dash-c-warning{color:#FFD180;}
   .dash-c-danger {color:#FF8A80;}
@@ -509,7 +518,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
     border:none; border-radius:12px; color:var(--text); font-family:inherit; outline:none;}
   .login-notice{background:#1F3A5F; color:#CFE3FF; border-radius:12px; padding:12px 14px; font-size:14px; margin:0 0 14px; line-height:1.4;}
   html[data-theme="light"] .login-notice{background:#DCEBFF; color:#1F3A5F;}
-  .move-tag{display:inline-block; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:6px; margin-left:6px; vertical-align:1px;}
+  .move-tag{display:inline-block; font-size:12px; font-weight:700; padding:1px 6px; border-radius:6px; margin-left:6px; vertical-align:1px;}
   .move-tag.dif{background:#5A1E1E; color:#FF8A80;}
   html[data-theme="light"] .move-tag.dif{background:#FFE1DE; color:#A3261B;}
   .labels-tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;}
@@ -562,7 +571,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   .imp-list{max-height:34vh; overflow:auto; background:var(--card-2); border-radius:12px; padding:4px 12px; margin-bottom:12px;}
   .imp-row{display:flex; gap:8px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--divider); font-size:13.5px;}
   .imp-row:last-child{border-bottom:none;}
-  .imp-row .tag{flex-shrink:0; font-size:11px; font-weight:700; padding:2px 7px; border-radius:8px; background:var(--card); color:var(--text-dim);}
+  .imp-row .tag{flex-shrink:0; font-size:12px; font-weight:700; padding:2px 7px; border-radius:8px; background:var(--card); color:var(--text-dim);}
   .imp-row .tag.new{background:#1E4D2B; color:#8FE3A0;}
   .imp-row .tag.upd{background:#1F3A5F; color:#9CC8FF;}
   .imp-row .tag.err{background:#5A1E1E; color:#FF8A80;}
@@ -640,6 +649,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
           <div><div class="val">Dashboard MP</div><div class="lbl">Mantenimiento preventivo</div></div>
         </div>
       </div>
+      <button type="button" class="fab user-only pdm-only" onclick="openAddOT()" aria-label="Crear nueva orden de trabajo">+ Nueva OT</button>
     </section>
 
     <!-- INVENTARIO -->
@@ -693,7 +703,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
         </div>
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input id="ot-search" type="search" placeholder="Buscar por equipo, falla, técnico..." oninput="renderOTs()">
+          <input id="ot-search" type="search" placeholder="Buscar por equipo, falla, técnico..." oninput="renderOTs()" aria-label="Buscar por equipo, falla, técnico...">
         </div>
         <div class="chip-row" id="ot-chips"></div>
       </div>
@@ -710,7 +720,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
         <div class="mp-kpis" id="mp-kpis"></div>
         <div class="searchbar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9A9AA1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input id="mp-search" type="search" placeholder="Buscar por ID, equipo o frecuencia..." oninput="renderPreventivo()">
+          <input id="mp-search" type="search" placeholder="Buscar por ID, equipo o frecuencia..." oninput="renderPreventivo()" aria-label="Buscar por ID, equipo o frecuencia...">
         </div>
       </div>
       <div id="mp-list"></div>
@@ -813,27 +823,27 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   </div>
 
   <nav class="bottomnav">
-    <button class="navbtn active" data-screen="inicio" onclick="goScreen('inicio')" title="Inicio">
+    <button class="navbtn active" data-screen="inicio" onclick="goScreen('inicio')" title="Inicio" aria-label="Inicio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
       <span>Inicio</span>
     </button>
-    <button class="navbtn" data-screen="inventario" onclick="goScreen('inventario')" title="Inventario">
+    <button class="navbtn" data-screen="inventario" onclick="goScreen('inventario')" title="Inventario" aria-label="Inventario">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
       <span>Inventario</span>
     </button>
-    <button class="navbtn" data-screen="ots" onclick="goScreen('ots')" title="Órdenes de trabajo">
+    <button class="navbtn" data-screen="ots" onclick="goScreen('ots')" title="Órdenes de trabajo" aria-label="Órdenes de trabajo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6l1 3H8l1-3z"/><rect x="5" y="6" width="14" height="15" rx="1.5"/><path d="M9 12h6M9 16h6"/></svg>
       <span>OTs</span>
     </button>
-    <button class="navbtn" data-screen="preventivo" onclick="goScreen('preventivo')" title="Mantenimiento preventivo">
+    <button class="navbtn" data-screen="preventivo" onclick="goScreen('preventivo')" title="Mantenimiento preventivo" aria-label="Mantenimiento preventivo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg>
-      <span>MP</span>
+      <span>Preventivo</span>
     </button>
-    <button class="navbtn" data-screen="checklists" onclick="goScreen('checklists')" title="Checklist">
+    <button class="navbtn" data-screen="checklists" onclick="goScreen('checklists')" title="Checklist" aria-label="Checklist">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8l2 2 3-3M8 14l2 2 3-3"/></svg>
       <span>Checklist</span>
     </button>
-    <button class="navbtn" data-screen="ajustes" onclick="goScreen('ajustes')" title="Ajustes">
+    <button class="navbtn" data-screen="ajustes" onclick="goScreen('ajustes')" title="Ajustes" aria-label="Ajustes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       <span>Ajustes</span>
     </button>
@@ -843,7 +853,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-item">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="item-form-title">Nuevo artículo</span><span class="close" onclick="closeOverlay('overlay-item')">✕</span></div>
+      <div class="sheet-title"><span id="item-form-title">Nuevo artículo</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-item')">✕</span></div>
       <input type="hidden" id="f-id">
       <label class="field"><span>Foto (opcional)</span>
         <div class="img-picker">
@@ -886,7 +896,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-item-detail">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="detail-name">—</span><span class="close" onclick="closeOverlay('overlay-item-detail')">✕</span></div>
+      <div class="sheet-title"><span id="detail-name">—</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-item-detail')">✕</span></div>
       <img id="detail-img" style="display:none; width:220px; height:220px; object-fit:cover; border-radius:16px; margin:0 auto 14px;">
       <div class="detail-qty"><div class="num" id="detail-num">Disponible: 0</div></div>
       <div class="sheet-sub" id="detail-meta" style="text-align:center;"></div>
@@ -921,7 +931,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-equipo">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="eq-form-title">Nuevo equipo</span><span class="close" onclick="closeOverlay('overlay-equipo')">✕</span></div>
+      <div class="sheet-title"><span id="eq-form-title">Nuevo equipo</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-equipo')">✕</span></div>
       <input type="hidden" id="eq-id">
       <div class="field-row">
         <label class="field"><span>ID</span><input id="eq-tag" placeholder="Ej. UMA005"></label>
@@ -949,7 +959,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-eq-detail">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="eqd-tag">—</span><span class="close" onclick="closeOverlay('overlay-eq-detail')">✕</span></div>
+      <div class="sheet-title"><span id="eqd-tag">—</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-eq-detail')">✕</span></div>
       <div class="sheet-sub" id="eqd-meta"></div>
       <button class="btn btn-primary user-only pdm-only" onclick="newOTforEquipo()">+ Nueva OT para este equipo</button>
       <button class="btn btn-ghost admin-only" onclick="editEquipoFromDetail()">Editar equipo</button>
@@ -968,7 +978,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-ot">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="ot-form-title">Nueva orden de trabajo</span><span class="close" onclick="closeOverlay('overlay-ot')">✕</span></div>
+      <div class="sheet-title"><span id="ot-form-title">Nueva orden de trabajo</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-ot')">✕</span></div>
       <div class="sheet-sub" id="ot-created-by" style="display:none;"></div>
       <input type="hidden" id="ot-id">
       <label class="field"><span>Tipo de trabajo</span>
@@ -1013,7 +1023,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-checklist-new">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Nuevo checklist</span><span class="close" onclick="closeOverlay('overlay-checklist-new')">✕</span></div>
+      <div class="sheet-title"><span>Nuevo checklist</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-checklist-new')">✕</span></div>
       <div class="sheet-sub">Registra un checklist de mantenimiento preventivo listo para llenar. Área, Equipo e ID salen del catálogo de Equipos. Una vez creado, estos datos y el asignado ya no se pueden editar.</div>
       <div class="field-row">
         <label class="field"><span>Área</span>
@@ -1033,7 +1043,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-checklist-detail">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="cld-title">Checklist</span><span class="close" onclick="closeChecklistDetail()">✕</span></div>
+      <div class="sheet-title"><span id="cld-title">Checklist</span><span class="close" role="button" aria-label="Cerrar" onclick="closeChecklistDetail()">✕</span></div>
 
       <div id="cld-checklist" class="user-only"></div>
 
@@ -1049,7 +1059,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-ot-detail">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="otd-title">—</span><span class="close" onclick="closeOverlay('overlay-ot-detail')">✕</span></div>
+      <div class="sheet-title"><span id="otd-title">—</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-ot-detail')">✕</span></div>
       <div class="sheet-sub" id="otd-meta"></div>
 
       <div class="seg user-only pdm-only" id="otd-status-seg">
@@ -1111,7 +1121,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-users">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Usuarios</span><span class="close" onclick="closeOverlay('overlay-users')">✕</span></div>
+      <div class="sheet-title"><span>Usuarios</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-users')">✕</span></div>
       <button class="btn btn-primary" onclick="openAddUser()">+ Nuevo usuario</button>
       <div class="row-head"><span class="label sm">Cuentas</span></div>
       <div id="users-list"></div>
@@ -1122,7 +1132,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-user-new">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Nuevo usuario</span><span class="close" onclick="closeOverlay('overlay-user-new')">✕</span></div>
+      <div class="sheet-title"><span>Nuevo usuario</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-user-new')">✕</span></div>
       <label class="field"><span>Nombre</span><input id="u-label" placeholder="Ej. Carlos Ramírez"></label>
       <label class="field"><span>Usuario</span><input id="u-user" placeholder="Ej. carlos" autocomplete="off"></label>
       <label class="field"><span>Contraseña</span><input id="u-pass" placeholder="Contraseña" autocomplete="new-password"></label>
@@ -1144,7 +1154,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-export-checklists">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Exportar checklists</span><span class="close" onclick="closeOverlay('overlay-export-checklists')">✕</span></div>
+      <div class="sheet-title"><span>Exportar checklists</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-export-checklists')">✕</span></div>
       <div class="sheet-sub">Elige qué tipo de equipo exportar (con todos sus campos)</div>
       <button class="btn btn-primary" onclick="exportChecklistsByPlantilla('Chiller')">Chiller</button>
       <button class="btn btn-ghost" onclick="exportChecklistsByPlantilla('Compresor')">Compresor</button>
@@ -1158,7 +1168,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-labels">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Imprimir etiquetas QR</span><span class="close" onclick="closeOverlay('overlay-labels')">✕</span></div>
+      <div class="sheet-title"><span>Imprimir etiquetas QR</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-labels')">✕</span></div>
       <div class="sheet-sub">Hoja carta. Elige la medida de la etiqueta (por ejemplo, el frente del bin): el QR y el texto se centran solos. Al imprimir, elige tamaño Carta, márgenes Ninguno y escala 100%.</div>
       <div class="field-row">
         <label class="field"><span>Ancho (cm)</span><input id="lbl-w" type="number" min="1" max="20.9" step="0.1" inputmode="decimal" oninput="onLabelSizeChange()"></label>
@@ -1186,7 +1196,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-scanner">
     <div class="sheet scanner-sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Escanear refacción</span><span class="close" onclick="closeScanner()">✕</span></div>
+      <div class="sheet-title"><span>Escanear refacción</span><span class="close" role="button" aria-label="Cerrar" onclick="closeScanner()">✕</span></div>
       <div class="scanner-view"><video id="scanner-video" playsinline muted></video><div class="scanner-frame"></div></div>
       <div class="sheet-sub" id="scanner-status" style="text-align:center; margin-top:12px;">Apunta la cámara al QR de la etiqueta</div>
     </div>
@@ -1199,7 +1209,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-mp">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span id="mpd-title">MP</span><span class="close" onclick="closeOverlay('overlay-mp')">✕</span></div>
+      <div class="sheet-title"><span id="mpd-title">MP</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-mp')">✕</span></div>
       <div class="sheet-sub" id="mpd-meta"></div>
       <div class="sheet-sub" id="mpd-info" style="margin-top:-6px;"></div>
       <div id="mpd-form">
@@ -1216,7 +1226,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-mp-programa">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Programa de preventivo</span><span class="close" onclick="closeOverlay('overlay-mp-programa')">✕</span></div>
+      <div class="sheet-title"><span>Programa de preventivo</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-mp-programa')">✕</span></div>
       <div class="sheet-sub"><b>Importar</b> tu programa de Excel (hoja «Registro MP»: ID, Equipo, Frecuencia, Fecha, Estado, Responsable…). <b>Generar</b> crea el año con la frecuencia de cada equipo del catálogo, siguiendo las fechas del año anterior. Lo que ya existe no se duplica.</div>
       <label class="field"><span>Año</span><select id="mpp-year"></select></label>
       <button class="btn btn-primary" onclick="previewGenerateMP()">Generar programa del año</button>
@@ -1231,7 +1241,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-catalogos">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>Catálogos en Excel</span><span class="close" onclick="closeOverlay('overlay-catalogos')">✕</span></div>
+      <div class="sheet-title"><span>Catálogos en Excel</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-catalogos')">✕</span></div>
       <div class="sheet-sub">Un solo archivo con 3 hojas: <b>Refacciones</b> (por SKU), <b>Equipos</b> (por ID) y <b>Técnicos</b> (por usuario, con sus áreas). Al importar, lo que ya existe se actualiza y lo nuevo se crea; las hojas que no traiga el archivo no se tocan y nada se borra.</div>
       <button class="btn btn-primary" onclick="exportCatalogosXLSX()">Exportar catálogos</button>
       <input type="file" id="cat-import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="onCatalogFileSelected(this)">
@@ -1245,7 +1255,7 @@ body.role-pdm .navbtn[data-screen="preventivo"] {display:none;}
   <div class="overlay" id="overlay-ot-qr">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title"><span>QR para crear OT</span><span class="close" onclick="closeOverlay('overlay-ot-qr')">✕</span></div>
+      <div class="sheet-title"><span>QR para crear OT</span><span class="close" role="button" aria-label="Cerrar" onclick="closeOverlay('overlay-ot-qr')">✕</span></div>
       <div class="sheet-sub">Producción escanea este código, inicia sesión y se abre directo el formulario de Nueva OT.</div>
       <div style="background:#fff; border-radius:16px; padding:16px; display:flex; justify-content:center; margin-bottom:14px;">
         <div id="ot-qr-code"></div>
@@ -1858,7 +1868,7 @@ function goScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
   const navTab = NAV_TAB_FOR_SCREEN[name] || name;
-  document.querySelectorAll('.navbtn[data-screen]').forEach(b=>b.classList.toggle('active', b.dataset.screen===navTab));
+  document.querySelectorAll('.navbtn[data-screen]').forEach(b=>{ const on=b.dataset.screen===navTab; b.classList.toggle('active', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   setText('screen-title', TITLES[name] || name);
   syncForScreen(name);
   if(name==='inicio') renderInicio();
