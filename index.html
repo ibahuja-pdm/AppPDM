@@ -68,6 +68,14 @@
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; padding:0; height:100%; background:var(--bg); color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif; overscroll-behavior:none; overflow:hidden;}
+  /* iPhone (app instalada): iOS a veces mide la ventana más baja que la pantalla (≈ la altura de la
+     barra de estado) y deja una franja abajo. El script mide esa diferencia (--vp-gap) y, solo entonces,
+     estira la página y ancla menú, botones y ventanas dentro de ella en lugar de a la ventana. */
+  html.vp-gap, html.vp-gap body{height:calc(100% + var(--vp-gap));}
+  html.vp-gap body{position:relative;}
+  html.vp-gap #app{position:absolute; top:0; left:0; right:0; bottom:0; height:auto; margin:0;}
+  html.vp-gap nav.bottomnav, html.vp-gap .fab, html.vp-gap .overlay, html.vp-gap .toast,
+  html.vp-gap .update-banner, html.vp-gap #login-screen{position:absolute;}
   @media (max-width:860px){
     html{background-color:var(--navbar-solid);
       background-image:linear-gradient(var(--bg),var(--bg)); background-repeat:no-repeat;
@@ -5869,6 +5877,33 @@ function fitAppWidth(){
 }
 window.addEventListener('resize', fitAppWidth);
 window.addEventListener('orientationchange', ()=>setTimeout(fitAppWidth, 50));
+
+/* Mide si la ventana de iOS (app instalada) es más baja que la pantalla y activa html.vp-gap. */
+function fixViewportGap(){
+  let gap = 0;
+  try{
+    const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    const w = window.innerWidth, h = window.innerHeight;
+    if(standalone && w <= 480 && h > w){
+      let p = document.getElementById('vp-probe');
+      if(!p){
+        p = document.createElement('div'); p.id = 'vp-probe';
+        p.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:0;visibility:hidden;pointer-events:none;';
+        document.body.appendChild(p);
+      }
+      const g = Math.round(Math.max(screen.width, screen.height) - p.getBoundingClientRect().bottom);
+      if(g >= 10 && g <= 70) gap = g;
+    }
+  }catch(_){}
+  const root = document.documentElement;
+  root.style.setProperty('--vp-gap', gap + 'px');
+  root.classList.toggle('vp-gap', gap > 0);
+}
+fixViewportGap();
+window.addEventListener('resize', fixViewportGap);
+window.addEventListener('orientationchange', ()=>setTimeout(fixViewportGap, 120));
+window.addEventListener('pageshow', fixViewportGap);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) fixViewportGap(); });
 
 /* Aviso de "sin conexión". Firestore guarda los cambios localmente y los sube
    al reconectar, pero el técnico no tenía forma de saber que estaba offline. */
