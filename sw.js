@@ -25,15 +25,15 @@
    - Firestore, Monday.com y Open-Meteo NO se tocan (van directo a la red).
    ¿Cuándo cambiar CACHE_VERSION?
    - Cambios solo en index.html: NO hace falta.
-   - Cambios en este sw.js o en los íconos/manifest: SÍ (pdm-v7 → pdm-v8...). */
+   - Cambios en este sw.js o en los íconos/manifest: SÍ (pdm-v8 → pdm-v9...). */
 
-const CACHE_VERSION = 'pdm-v8';
+const CACHE_VERSION = 'pdm-v9';
 const APP_CACHE = CACHE_VERSION + '-app';     // manifest e íconos
 const SHELL_CACHE = 'pdm-shell';              // index.html (estable entre versiones)
 const CDN_CACHE = 'pdm-cdn';                  // librerías (estable entre versiones)
 const SHELL_URL = './index.html';
 
-const STATIC_FILES = ['./manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
+const STATIC_FILES = ['./manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'];
 const CDN_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
 const KEEP_CACHES = [APP_CACHE, SHELL_CACHE, CDN_CACHE];
 const INSTALL_FETCH_TIMEOUT_MS = 8000;

@@ -1,4 +1,6 @@
 {
+  "id": "./index.html",
+  "lang": "es",
   "name": "PDM · Mantenimiento",
   "short_name": "PDM",
   "description": "Gestión de mantenimiento, equipos, inventario y checklists",
